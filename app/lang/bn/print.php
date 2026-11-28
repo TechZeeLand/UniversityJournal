@@ -1,0 +1,23 @@
+<?php
+return [
+  'settings.tab.print' => 'প্রিন্ট',
+  'set.print_enabled' => 'লেখা প্রিন্টের অনুমতি (প্রিন্ট / PDF বাটন)',
+  'set.print_page_size' => 'কাগজের মাপ', 'set.opt.a4' => 'A4', 'set.opt.letter' => 'US Letter',
+  'set.print_font' => 'কাগজে লেখার ধরন', 'set.opt.print_serif' => 'সেরিফ (সংবাদপত্রের ধাঁচ)', 'set.opt.print_sans' => 'সান-সেরিফ (পরিষ্কার ধাঁচ)',
+  'set.print_show_cover' => 'কভার ছবি ছাপুন',
+  'set.print_show_qr' => 'লেখাটি অনলাইনে খোলার QR কোড ছাপুন',
+  'set.print_show_links' => 'লেখার লিংকের পর ওয়েব ঠিকানা ছাপুন',
+  'set.print_footer_note' => 'প্রতিটি ছাপা পাতার নিচের নোট (ইংরেজি)',
+  'set.print_footer_note_bn' => 'প্রতিটি ছাপা পাতার নিচের নোট (বাংলা)',
+  'print.button' => 'প্রিন্ট / PDF',
+  'print.title_suffix' => 'প্রিন্ট',
+  'print.do' => 'প্রিন্ট করুন বা PDF করুন',
+  'print.back' => 'লেখায় ফিরুন',
+  'print.hint' => 'প্রিন্ট উইন্ডোতে প্রিন্টার হিসেবে "Save as PDF" বেছে নিলে PDF ফাইল পাবেন।',
+  'print.opt_cover' => 'কভার ছবি', 'print.opt_qr' => 'QR কোড', 'print.opt_links' => 'লিংকের ঠিকানা',
+  'print.scan' => 'লেখাটি অনলাইনে পড়ুন',
+  'print.printed' => 'ছাপা হয়েছে {date}',
+  'print.by' => 'লেখক {name}',
+  'print.tags' => 'ট্যাগ',
+  'print.page' => 'পাতা',
+];

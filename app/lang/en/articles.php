@@ -17,7 +17,7 @@ return [
 
   // explore
   'explore.title' => 'Explore articles', 'explore.sub' => 'Search, filter and sort everything published here.',
-  'explore.search_ph' => 'Search titles, summaries and authors…', 'explore.sort' => 'Sort by', 'explore.filters' => 'More filters',
+  'explore.search_ph' => 'Search titles, authors and #tags…', 'explore.sort' => 'Sort by', 'explore.filters' => 'More filters',
   'explore.sort_newest' => 'Newest first', 'explore.sort_oldest' => 'Oldest first', 'explore.sort_top_rated' => 'Top rated',
   'explore.sort_most_liked' => 'Most liked', 'explore.sort_most_read' => 'Most read', 'explore.sort_most_discussed' => 'Most discussed',
   'explore.type' => 'Type', 'explore.lang' => 'Language', 'explore.lang_en' => 'English', 'explore.lang_bn' => 'Bangla', 'explore.lang_ar' => 'Arabic',

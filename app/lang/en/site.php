@@ -28,7 +28,7 @@ return [
   'set.font_weights_heading' => 'Heading weights',
   'set.home_show_eyebrow' => 'Show the small label above the title',
   'set.home_cta1_url' => 'First button links to', 'set.home_cta1_url.hint' => 'A path such as /explore or a full web address. The button text is edited under Site content > Texts.',
-  'set.home_cta2_url' => 'Second button links to', 'set.home_show_features' => 'Show the feature cards',
+  'set.home_cta2_url' => 'Second button links to', 'set.home_show_search' => 'Show the search bar on the home page', 'set.home_show_features' => 'Show the feature cards',
   'set.home_icon_publish' => 'Card 1 icon', 'set.home_icon_profile' => 'Card 2 icon', 'set.home_icon_review' => 'Card 3 icon',
   'set.home_icon_lang' => 'Card 4 icon', 'set.home_icon_talk' => 'Card 5 icon', 'set.home_icon_archive' => 'Card 6 icon',
   'set.contact_email' => 'Contact email', 'set.contact_email.hint' => 'Fills {{contact_email}} in your pages.',

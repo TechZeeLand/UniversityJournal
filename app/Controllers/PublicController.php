@@ -20,6 +20,28 @@ final class PublicController
     }
 
     /** /authors: everyone whose public page is switched on and complete. */
+    /** Faculties and their departments, each with the number of published articles and of authors. */
+    public static function departments(): void
+    {
+        $art = [];
+        foreach (DB::all("SELECT a.department_id AS d, COUNT(*) AS n FROM articles a JOIN users u ON u.id = a.author_id
+                           WHERE a.status = 'published' AND u.status = 'active' AND a.department_id IS NOT NULL GROUP BY a.department_id") as $r) $art[(int) $r['d']] = (int) $r['n'];
+        $ppl = [];
+        foreach (DB::all("SELECT p.department_id AS d, COUNT(*) AS n FROM user_profiles p JOIN users u ON u.id = p.user_id
+                           WHERE u.status = 'active' AND p.is_public = 1 AND p.profile_complete = 1 AND p.department_id IS NOT NULL GROUP BY p.department_id") as $r) $ppl[(int) $r['d']] = (int) $r['n'];
+        $bn = \App\Core\I18n::locale() === 'bn';
+        $tree = [];
+        foreach (\App\Services\University::tree() as $f) {
+            $deps = [];
+            foreach ($f['departments'] as $d) {
+                $id = (int) $d['id'];
+                $deps[] = ['id' => $id, 'name' => ($bn && $d['name_bn']) ? $d['name_bn'] : $d['name_en'], 'articles' => $art[$id] ?? 0, 'people' => $ppl[$id] ?? 0];
+            }
+            if ($deps) $tree[] = ['name' => ($bn && $f['name_bn']) ? $f['name_bn'] : $f['name_en'], 'departments' => $deps];
+        }
+        View::render('pages/departments', ['title' => t('nav.departments'), 'tree' => $tree]);
+    }
+
     public static function authors(): void
     {
         $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80);

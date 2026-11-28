@@ -493,3 +493,19 @@ textarea.md-body{min-height:22rem;font-family:ui-monospace,SFMono-Regular,Menlo,
 .theme-preview .alert{margin:.5rem 0 0}
 .theme-checks .badge svg,.theme-checks .badge .zi{vertical-align:-.12em}
 .color-row [data-hex]{min-width:4.6rem}
+
+/* home hero search */
+.hero-search{margin-top:1.6rem;width:100%}
+.hero-search .icon{flex:none;color:var(--muted)}
+
+/* Tech portal: university structure */
+.uni-faculty{margin-bottom:1.2rem}
+.uni-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.6rem .8rem;align-items:end}
+.uni-row .field{margin:0}
+.uni-dept{padding:.8rem 0;border-top:1px solid var(--border)}
+.uni-tools{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:center;margin-top:.5rem}
+.uni-tools form{margin:0}
+.uni-move{display:inline-flex;gap:.2rem}
+.uni-add{margin-top:.8rem;padding-top:.9rem;border-top:1px dashed var(--border)}
+.article-meta .print-link{margin-left:auto;align-self:flex-start}
+@media print{.print-link{display:none!important}}

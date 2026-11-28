@@ -25,7 +25,7 @@ return [
   'set.font_weights_heading' => 'শিরোনামের ওজন',
   'set.home_show_eyebrow' => 'শিরোনামের ওপরের ছোট লেবেল দেখান',
   'set.home_cta1_url' => 'প্রথম বাটন যেখানে নেয়', 'set.home_cta1_url.hint' => '/explore-এর মতো পাথ বা পূর্ণ ওয়েব ঠিকানা। বাটনের লেখা বদলাবেন সাইটের বিষয়বস্তু > লেখা থেকে।',
-  'set.home_cta2_url' => 'দ্বিতীয় বাটন যেখানে নেয়', 'set.home_show_features' => 'ফিচার কার্ড দেখান',
+  'set.home_cta2_url' => 'দ্বিতীয় বাটন যেখানে নেয়', 'set.home_show_search' => 'হোম পেজে সার্চ বার দেখান', 'set.home_show_features' => 'ফিচার কার্ড দেখান',
   'set.home_icon_publish' => 'কার্ড ১ আইকন', 'set.home_icon_profile' => 'কার্ড ২ আইকন', 'set.home_icon_review' => 'কার্ড ৩ আইকন',
   'set.home_icon_lang' => 'কার্ড ৪ আইকন', 'set.home_icon_talk' => 'কার্ড ৫ আইকন', 'set.home_icon_archive' => 'কার্ড ৬ আইকন',
   'set.contact_email' => 'যোগাযোগের ইমেইল', 'set.contact_email.hint' => 'পাতায় {{contact_email}}-এর জায়গায় বসে।',

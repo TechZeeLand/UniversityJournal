@@ -120,9 +120,14 @@ final class Articles
         $params = [];
         $q = trim((string) ($f['q'] ?? ''));
         if ($q !== '') {
+            // A leading # means "a tag" (people type #physics); the tag names and addresses are searched too.
+            $q = ltrim($q, '# ');
             $like = '%' . addcslashes(mb_substr($q, 0, 80), '%_\\') . '%';
-            $where[] = '(a.title LIKE ? OR a.summary LIKE ? OR p.full_name LIKE ? OR p.full_name_bn LIKE ?)';
-            array_push($params, $like, $like, $like, $like);
+            $sl = self::slugify(mb_substr($q, 0, 80));
+            $slugLike = ($sl === 'article' && mb_strtolower($q) !== 'article') ? $like : '%' . addcslashes($sl, '%_\\') . '%';
+            $where[] = '(a.title LIKE ? OR a.summary LIKE ? OR p.full_name LIKE ? OR p.full_name_bn LIKE ?'
+                . ' OR EXISTS (SELECT 1 FROM article_tags qx JOIN tags qg ON qg.id = qx.tag_id WHERE qx.article_id = a.id AND (qg.name LIKE ? OR qg.slug LIKE ?)))';
+            array_push($params, $like, $like, $like, $like, $like, $slugLike);
         }
         if (($f['type'] ?? '') !== '') { $where[] = 't.slug = ?'; $params[] = (string) $f['type']; }
         if (!empty($f['dept'])) { $where[] = 'a.department_id = ?'; $params[] = (int) $f['dept']; }

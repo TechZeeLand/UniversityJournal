@@ -134,3 +134,10 @@ Your requests, in order: (1) footer sticks to the bottom; (2) copy button of the
 - **Footer credit (2026-11-28, third session):** the footer shows a credit line ("Made by TechZeeLand", name clickable). On/off, name and link are Tech portal settings (Settings > General); the surrounding words are the editable text `footer.credit`. Migration 011.
 - **Editing published articles (2026-11-28, decided by you):** edits go to a moderator first; the live article stays unchanged until approval. Setting `published_edit_mode` (off / review = default / live). Every replaced live text is kept as a numbered version that moderators can compare and restore. Tags added (setting `tags_enabled`, `tags_max`). Migration 012.
 
+
+## 14. Fourth session, 2026-11-29: your 6 new requests (recorded; built in this order)
+1. Departments hard-coded: make them configurable, and EVERYTHING about the university and the website configurable from the tech admin. 2. Searching tags in the search bar gives no result (clicking a tag works). 3. Home page needs a search button. 4. Every article needs a print button for an awesome PDF. 5. Moderators and tech admins need a page to select articles, add text and images, add ads and make a printable magazine for the university. 6. Tech admins must have ALL the features and powers of moderators.
+You also said: you have tested every update so far; keep improving, ask questions, fix bugs, keep reporting progress.
+**State:** 1 (faculties, departments, article types, more editable wording, public Departments page), 2, 3, 4 (print page, Printing settings) and 6 (parity audit, emails, Moderation card) are written and untested. 5 (magazine builder) is not started; my questions are in PROGRESS.md. The rest of request 1 (the "still hard-coded" list in PROGRESS.md) continues after you answer.
+**Next (my proposal):** you build and test (newest first); then request 5 (magazine builder: issues, ready page layouts, image ads, browser PDF, optional public magazine page); then the remaining items of request 1; then Phase 1G-b (notification bell, command palette, PWA).
+

@@ -88,6 +88,26 @@ final class ArticleController
         ]);
     }
 
+    /** A clean, paper-style version of one article, to print or to save as a PDF from the browser's print window. */
+    public static function printView(string $id): void
+    {
+        if (setting('print_enabled', '1') !== '1') abort(404);
+        $a = ctype_digit($id) ? Articles::find((int) $id) : null;
+        if ($a === null) abort(404);
+        $u = Auth::user();
+        $published = $a['status'] === 'published' && $a['author_status'] === 'active';
+        if (!$published && ($u === null || ((int) $u['id'] !== (int) $a['author_id'] && !Auth::isAdmin($u)))) abort(404);
+        header('X-Robots-Tag: noindex, nofollow');
+        View::render('pages/article_print', [
+            'title' => (string) $a['title'] . ' - ' . t('print.title_suffix'),
+            'a' => $a,
+            'html' => Markdown::render((string) $a['body']),
+            'authorPath' => Articles::authorPath($a),
+            'tags' => $published ? \App\Services\Tags::forArticle((int) $a['id']) : [],
+            'draft' => !$published,
+        ], false);
+    }
+
     // ---- reactions, comments, share ---------------------------------------------------------------
 
     private static function publishedOr404(string $id): array

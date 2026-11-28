@@ -33,6 +33,9 @@ $label = (string) $a['review_label'];
           <?= icon('eye') ?> <?= e(num_short((int) $a['view_count'])) ?>
         </p>
       </div>
+      <?php if (setting('print_enabled', '1') === '1'): ?>
+        <a class="btn btn-ghost btn-sm print-link" href="/article/<?= (int) $a['id'] ?>/print" target="_blank" rel="noopener"><?= icon('printer') ?> <?= e(t('print.button')) ?></a>
+      <?php endif; ?>
     </div>
   </header>
 

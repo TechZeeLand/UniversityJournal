@@ -1,7 +1,58 @@
 # Progress
 
-Last updated: 2026-11-28 (third session: footer credit line, then Phase 1G-a (tags, moderator-approved edits of published articles, versions) written; 1G-b (notification bell, command palette, PWA) NOT started. Second session: your 5 requests done, Phase 1F "Publishing extras" written. Still written WITHOUT PHP in my sandbox: static checks only, see tools/static-lint.py. Please build and test, newest first.)
+Last updated: 2026-11-29 (fourth session: your 6 new requests; 1 (first part), 2, 3, 4, 6 written, 5 not started). Still written WITHOUT PHP in my sandbox: static checks only, see tools/static-lint.py (passes: 155 PHP files, 1277 language keys per language, EN/BN parity). Please build and test, newest first.
 
+## Your 6 requests of 2026-11-29 (recorded here; the order is the order you gave)
+| # | Request | State |
+|---|---|---|
+| 1 | Departments configurable, and EVERYTHING about the university and the website editable from the tech admin | **Part 1 done** (faculties, departments, article types, more editable texts, public Departments page). The "everything" audit continues, see "Still hard-coded" below |
+| 2 | Searching tags in the search bar gives no result | **Fixed** |
+| 3 | Home page needs a search button | **Done** |
+| 4 | Every article gets a print button for an awesome PDF | **Done** (print page + settings) |
+| 5 | Moderators and tech admins get a page to select articles, add text and images, add ads and build a printable university magazine | **NOT started** (next phase, questions below) |
+| 6 | Tech admins have ALL features and powers of moderators | **Done** (audit below) |
+
+## Done: your requests 1-4 and 6 (2026-11-29, fourth session) - written, UNTESTED
+**2. Tag search.** Cause: the search bar looked only at title, summary and author name; tags live in their own tables, and only the `?tag=` link searched them. Now the search also matches tag names and tag addresses, and a leading `#` is ignored (`#physics` works). Placeholder text now says "Search titles, authors and #tags...".
+**3. Home search.** A search bar with a **Search** button sits in the home hero, above the two big buttons; it opens `/explore?q=...`. Tech portal > Settings > Home page > **Show the search bar on the home page** (on by default).
+**1. University structure (Tech portal > University)** - new menu item and card, tech admins only.
+- **Faculties and departments** (`/tech/university`): add, rename (English + Bangla), change the short code, **move up/down**, delete, and **move a department to another faculty**. Each department row shows how many articles and people use it. Deleting a department asks first; articles and profiles that used it just lose the department, and profile completeness is recalculated (a required department may now be missing). A faculty can only be deleted when it has no departments. Everything is audited. The profile form, article editor, filters, authors list and CSV import read from the same tables, so they follow at once.
+- **Article types** (`/tech/university/types`): add, rename (EN/BN), switch on/off, reorder, delete (only when no article uses it; otherwise switch it off).
+- **Public Departments page** (`/departments`, was a "coming soon" placeholder): every faculty with its departments, article and author counts, links to Explore and Authors filtered by that department.
+- **More editable wording**: Site content > Texts now also has **Articles, explore and printing**, **Writing and review**, **Accounts and dashboards**.
+- University name and logo stay in Settings > Branding (linked from the page).
+**4. Print / PDF.** Every article now has a **Print / PDF** button (in the article header, and the share bar's Print link) that opens `/article/<id>/print`: a paper-style page (masthead with logo, site and university name, article type, title, summary, author, department, date, reading time, cover, text with drop cap, tags, a QR code that opens the article online, print date) with a small toolbar (not printed): switches for cover / QR code / link addresses and a **Print or save as PDF** button. In the browser's print window choose "Save as PDF". Running footer on every page (site name and your note), page numbers in browsers that support them. Web addresses of links are printed after the link text. Paper: A4 or US Letter; serif or sans. **Tech portal > Settings > Printing** (new tab): allow printing, paper size, text style, cover, QR, link addresses, footer note (EN/BN). Drafts can be printed by their author and by moderators only; the print page is never indexed by search engines.
+  *Technical note*: the PDF is made by the browser, not on the server, so there is nothing new to install and Bangla/Arabic text prints correctly.
+**6. Tech admin = moderator + more.** I audited every moderator permission: the moderator portal, review queue, edits, versions, comments, readers, resets and 2FA reset were already open to tech admins (`needRole('moderator','tech_admin')`) and the portal menu shows them. Two gaps fixed: **tech admins now also receive the "article submitted" and "edit waiting" emails** (before, only role `moderator` did), and the **Tech portal front page now has a Moderation card**. Tech admins can also still manage moderators and tech admins, which moderators cannot.
+
+**New files**: `Services/University.php`, `Controllers/UniversityController.php`, views `tech/university.php`, `tech/university_types.php`, `tech/_university_nav.php`, `pages/departments.php`, `pages/article_print.php`, `public/assets/css/print.css`, `public/assets/js/print.js`, `lang/*/university.php`, `lang/*/print.php`. No migration this time (settings have defaults in code).
+
+**Test checklist (newest first)**
+- [ ] Redeploy, hard refresh.
+- [ ] **Search**: give an article the tag `physics`; search `physics` and `#physics` in /explore: found. Home page: search bar and button show; type a word, press Search. Switch it off in Settings > Home page.
+- [ ] **University**: Tech portal > University: add a faculty and a department (with a Bangla name), rename one, move it up/down, move a department to another faculty, check it in /profile, /write/new, /explore filters, /authors and /departments. Delete a department that has articles: the confirmation shows the counts. Try deleting a faculty that has departments (must refuse).
+- [ ] **Article types**: add one, switch one off (writers no longer see it; existing articles keep it), try deleting one in use (refused).
+- [ ] **Print**: open an article, press Print / PDF; try with cover, with and without QR code and link addresses; save as PDF; check Bangla/Arabic articles and a long article (page breaks, running footer). Settings > Printing: A4 vs Letter, sans, footer note, switch printing off (buttons disappear, /print gives 404).
+- [ ] **Texts**: Site content > Texts > Articles, explore and printing: change a wording, see it.
+- [ ] **Tech admin as moderator**: with SMTP, submit an article: tech admins with confirmed emails get the mail too.
+
+## Questions for you (request 5, the magazine builder) - please answer when you can
+1. **Output**: a printable PDF made by the browser (like article printing) is my plan: no server software needed. Is that enough, or do you want a downloadable PDF file made on the server (needs adding a PDF library, which I can include in the Docker image)?
+2. **Page layout**: shall I offer a few ready layouts per page (full-page article, two-column article, cover page, table of contents, ad page, text/image page, photo spread), which the editor picks from? (my proposal, simplest for editors)
+3. **Ads**: simple image ads you upload (with a link and an advertiser name), placed as full page, half page or quarter page? Do you also want an "Advertise" management page (the `/advertise` placeholder), or only ads inside magazines for now?
+4. **Issues**: a magazine = one "issue" (title, issue number, date, cover, editorial note, list of pages). Saved drafts, publish a finished issue so people can read or download it from a public "Collections / Magazine" page (the `/collections` placeholder)?
+Until you answer I will build my proposal (browser PDF, ready layouts, image ads, issues saved as drafts, optional public page).
+
+## Still hard-coded (the "EVERYTHING configurable" audit, request 1; tell me which of these you really want, I will do them in this order)
+- Academic sessions and designations are free text on profiles (no fixed list); a managed list (dropdown) is possible if you want one.
+- The three review labels (none / editor reviewed / peer reviewed) and the comment-report reasons (spam, abuse, off topic, other) are fixed in code; their wording is now editable but the set is not.
+- Share networks (Facebook, X, WhatsApp, Telegram, LinkedIn, email) are fixed; each one cannot be switched off separately yet.
+- Roles are fixed (student, teacher, moderator, tech admin, reader) because permissions depend on them; their display names can be changed under Texts.
+- Wording of the moderator/tech portals themselves is not in the Texts editor (public wording is).
+- Most remaining visual details (spacing, corner radius, header layout) are not settings.
+- A "Settings > Everything" overview page that lists every setting in one searchable place.
+
+## Previous sessions
 ## Done: Phase 1G-a "Tags and editing published articles" (2026-11-28, third session) - written, UNTESTED (static lint passes: 144 PHP files, 1206 language keys per language, EN/BN parity)
 Your decision: edits of published articles go to a moderator first.
 **Editing a published article**

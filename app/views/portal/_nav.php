@@ -14,6 +14,7 @@ $items = [
 $items['security'] = ['/security', t('sec.title')];
 if (($actor['role'] ?? '') === 'tech_admin') {
     $items['tech'] = ['/tech', t('portal.tech_title')];
+    $items['university'] = ['/tech/university', t('uni.title')];
     $items['settings'] = ['/tech/settings', t('settings.title')];
     $items['content'] = ['/tech/pages', t('tech.content')];
     $items['backups'] = ['/tech/backups', t('backups.title')];

@@ -95,13 +95,13 @@ final class Notify
 
     // ---- new submission, to the moderators ---------------------------------------------------------
 
-    /** Tell every active moderator (with a confirmed address who has not opted out) that an article waits for review. */
+    /** Tell every active moderator and tech admin (with a confirmed address who has not opted out) that an article waits for review. */
     public static function articleSubmitted(array $a): void
     {
         if (!Mailer::configured() || Settings::get('notify_moderators_submit', '1') !== '1') return;
         $name = display_name($a);
         $url = abs_url('/moderator/articles/' . (int) $a['id']);
-        foreach (DB::all("SELECT id FROM users WHERE role = 'moderator' AND status = 'active'") as $m) {
+        foreach (DB::all("SELECT id FROM users WHERE role IN ('moderator', 'tech_admin') AND status = 'active'") as $m) {
             $uid = (int) $m['id'];
             if ($uid === (int) $a['author_id']) continue;
             $u = self::target($uid, true, true);
@@ -125,7 +125,7 @@ final class Notify
         if (!Mailer::configured() || Settings::get('notify_moderators_submit', '1') !== '1') return;
         $name = display_name($a);
         $url = abs_url('/moderator/revisions/' . $revId);
-        foreach (DB::all("SELECT id FROM users WHERE role = 'moderator' AND status = 'active'") as $m) {
+        foreach (DB::all("SELECT id FROM users WHERE role IN ('moderator', 'tech_admin') AND status = 'active'") as $m) {
             $uid = (int) $m['id'];
             if ($uid === (int) $a['author_id']) continue;
             $u = self::target($uid, true, true);

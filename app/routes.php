@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AccountController, ArticleController, AuthController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, SiteAdminController, TechController, WriterController};
+use App\Controllers\{AccountController, ArticleController, AuthController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, SiteAdminController, TechController, UniversityController, WriterController};
 use App\Core\{DB, I18n, Theme, View};
 
 /** @var App\Core\Router $router */
@@ -112,6 +112,22 @@ $router->get('/tech/settings/{group}', [TechController::class, 'settings']);
 $router->post('/tech/settings/{group}', [TechController::class, 'settingsSave']);
 $router->post('/tech/branding/{slot}', [TechController::class, 'brandingSave']);
 
+// university structure: faculties, departments, article types (Tech portal)
+$router->get('/tech/university', [UniversityController::class, 'index']);
+$router->post('/tech/university/faculties', [UniversityController::class, 'facultyCreate']);
+$router->post('/tech/university/faculties/{id}', [UniversityController::class, 'facultyUpdate']);
+$router->post('/tech/university/faculties/{id}/delete', [UniversityController::class, 'facultyDelete']);
+$router->post('/tech/university/faculties/{id}/move', [UniversityController::class, 'facultyMove']);
+$router->post('/tech/university/departments', [UniversityController::class, 'departmentCreate']);
+$router->post('/tech/university/departments/{id}', [UniversityController::class, 'departmentUpdate']);
+$router->post('/tech/university/departments/{id}/delete', [UniversityController::class, 'departmentDelete']);
+$router->post('/tech/university/departments/{id}/move', [UniversityController::class, 'departmentMove']);
+$router->get('/tech/university/types', [UniversityController::class, 'types']);
+$router->post('/tech/university/types', [UniversityController::class, 'typeCreate']);
+$router->post('/tech/university/types/{id}', [UniversityController::class, 'typeUpdate']);
+$router->post('/tech/university/types/{id}/delete', [UniversityController::class, 'typeDelete']);
+$router->post('/tech/university/types/{id}/move', [UniversityController::class, 'typeMove']);
+
 // site content: pages, menus, texts, backups (Tech portal)
 $router->get('/tech/pages', [SiteAdminController::class, 'pagesIndex']);
 $router->get('/tech/pages/new', [SiteAdminController::class, 'pageNew']);
@@ -156,6 +172,7 @@ $router->post('/write/{id}/delete', [WriterController::class, 'delete']);
 
 // ---- reading, explore, reacting ----
 $router->get('/explore', [ArticleController::class, 'explore']);
+$router->get('/article/{id}/print', [ArticleController::class, 'printView']);   // before {id}/{slug}
 $router->get('/article/{id}', fn(string $id) => ArticleController::show($id));
 $router->get('/article/{id}/{slug}', fn(string $id, string $slug) => ArticleController::show($id, $slug));
 $router->post('/article/{id}/react', [ArticleController::class, 'react']);
@@ -189,7 +206,8 @@ $router->get('/students/{key}', fn(string $key) => PublicController::profile('st
 $router->get('/teachers/{key}', fn(string $key) => PublicController::profile('teachers', $key));
 
 // Pages planned for later phases show a friendly placeholder instead of a 404.
-foreach (['departments', 'collections', 'advertise', 'community'] as $slug) {
+$router->get('/departments', [PublicController::class, 'departments']);
+foreach (['collections', 'advertise', 'community'] as $slug) {
     $router->get('/' . $slug, fn() => View::render('pages/soon', ['title' => t('nav.' . $slug)]));
 }
 

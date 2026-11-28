@@ -13,6 +13,7 @@ Think of it as a campus magazine that runs itself: writers write, moderators rev
 ### If you are a reader (no account needed)
 - Read the latest stories on a newspaper-style home page, or search and filter everything on the **Explore** page: newest, oldest, top rated, most liked, most read, most discussed; by type, department, language, period or date range.
 - Open an author's public page to see who they are and everything they have published (`/students/<university ID>` and `/teachers/<number>`), or browse the **Authors** directory.
+- Print any article as a clean page or save it as a PDF, and browse the university by faculty and department (`/departments`).
 - Share an article (share sheet, copy link, Facebook, X, WhatsApp, Telegram, LinkedIn, email, print) and follow the site by **RSS** (`/feed.xml`).
 - Use the site in **English or Bangla**, in a **light or dark** theme. Articles can be written in English, Bangla or Arabic (Arabic is shown right to left).
 - Create a free **reader account** (email, or Google if the site offers it) to like, dislike and comment.
@@ -28,7 +29,7 @@ Think of it as a campus magazine that runs itself: writers write, moderators rev
 - Create and manage student and teacher accounts (one by one, or by importing a CSV file), approve password resets, review submitted articles, feature stories, and moderate comments and reader accounts.
 
 ### If you are the technical administrator
-- A separate portal for **everything technical**, so the code rarely needs touching: branding (logo, favicon), the colour theme (palettes, light and dark, every surface and text colour), fonts, home page, menus, your own pages (About, Contact, Privacy, Terms and more, in English and Bangla), every wording on the site, sign-in rules, upload limits, email (SMTP), reader sign-up and Google sign-in, two-step sign-in rules, search and RSS, backups, and an audit log of who changed what.
+- A separate portal for **everything technical**, so the code rarely needs touching: the university's **faculties, departments and article types**, article **printing / PDF** options, branding (logo, favicon), the colour theme (palettes, light and dark, every surface and text colour), fonts, home page, menus, your own pages (About, Contact, Privacy, Terms and more, in English and Bangla), every wording on the site, sign-in rules, upload limits, email (SMTP), reader sign-up and Google sign-in, two-step sign-in rules, search and RSS, backups, and an audit log of who changed what.
 
 ---
 

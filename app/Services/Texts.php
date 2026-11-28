@@ -17,6 +17,9 @@ final class Texts
         'people' => ['pub.'],
         'signin' => ['auth.'],
         'errors' => ['error.', 'soon.'],
+        'articles' => ['art.', 'explore.', 'eng.', 'print.', 'dept.', 'tags.'],
+        'writing' => ['write.', 'rev.', 'review.'],
+        'accounts' => ['dash.', 'profile.', 'reg.', 'acct.'],
     ];
     public const LOCALES = ['en', 'bn'];
     public const MAX_LEN = 1000;

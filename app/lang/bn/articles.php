@@ -14,7 +14,7 @@ return [
   'home.join_t' => 'আলোচনায় যোগ দিন', 'home.join_d' => 'লেখায় লাইক, ডিসলাইক ও মন্তব্য করতে বিনামূল্যে পাঠক অ্যাকাউন্ট খুলুন।',
 
   'explore.title' => 'লেখা খুঁজুন', 'explore.sub' => 'এখানে প্রকাশিত সব লেখা খুঁজুন, ছাঁকুন ও সাজান।',
-  'explore.search_ph' => 'শিরোনাম, সারসংক্ষেপ বা লেখকের নাম খুঁজুন…', 'explore.sort' => 'সাজান', 'explore.filters' => 'আরও ফিল্টার',
+  'explore.search_ph' => 'শিরোনাম, লেখক বা #ট্যাগ খুঁজুন…', 'explore.sort' => 'সাজান', 'explore.filters' => 'আরও ফিল্টার',
   'explore.sort_newest' => 'নতুন আগে', 'explore.sort_oldest' => 'পুরনো আগে', 'explore.sort_top_rated' => 'সেরা রেটিং',
   'explore.sort_most_liked' => 'সবচেয়ে পছন্দের', 'explore.sort_most_read' => 'সবচেয়ে বেশি পড়া', 'explore.sort_most_discussed' => 'সবচেয়ে আলোচিত',
   'explore.type' => 'ধরন', 'explore.lang' => 'ভাষা', 'explore.lang_en' => 'ইংরেজি', 'explore.lang_bn' => 'বাংলা', 'explore.lang_ar' => 'আরবি',

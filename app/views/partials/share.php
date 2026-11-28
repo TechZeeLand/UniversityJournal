@@ -21,5 +21,5 @@ $nets = [
   <?php foreach ($nets as $k => [$label, $href]): ?>
     <a class="share-btn" href="<?= e($href) ?>" target="_blank" rel="noopener noreferrer" data-share-net="<?= e($k) ?>"><?= e($label) ?></a>
   <?php endforeach; ?>
-  <button class="share-btn" type="button" onclick="window.print()"><?= icon('printer') ?> <?= e(t('eng.print')) ?></button>
+  <?php if (setting('print_enabled', '1') === '1'): ?><a class="share-btn" href="/article/<?= (int) $a['id'] ?>/print" target="_blank" rel="noopener"><?= icon('printer') ?> <?= e(t('eng.print')) ?></a><?php else: ?><button class="share-btn" type="button" onclick="window.print()"><?= icon('printer') ?> <?= e(t('eng.print')) ?></button><?php endif; ?>
 </div>

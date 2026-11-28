@@ -5,7 +5,9 @@
     <div class="grid">
       <?php
       $cards = [
+        ['shield-check', 'portal.mod_title', 'tech.mod_d', '/moderator'],
         ['users', 'users.title', 'tech.users_d', '/moderator/users'],
+        ['graduation-cap', 'uni.title', 'uni.card_d', '/tech/university'],
         ['settings', 'tech.settings', 'tech.settings_d', '/tech/settings'],
         ['file-text', 'tech.content', 'tech.content_d', '/tech/pages'],
         ['hard-drive', 'backups.title', 'tech.backups_d', '/tech/backups'],

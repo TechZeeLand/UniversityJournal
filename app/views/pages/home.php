@@ -17,6 +17,13 @@ $wire = array_slice($latest, 6);
     <?php if (setting('home_show_eyebrow', '1') === '1'): ?><p class="eyebrow"><?= icon('sparkles') ?> <?= e(t('hero.eyebrow')) ?></p><?php endif; ?>
     <h1><?= e(t('hero.title')) ?></h1>
     <p class="lead"><?= e(t('hero.sub')) ?></p>
+    <?php if (setting('home_show_search', '1') === '1'): ?>
+    <form class="search-big hero-search" method="get" action="/explore" role="search">
+      <?= icon('search') ?>
+      <input type="search" name="q" placeholder="<?= e(t('explore.search_ph')) ?>" aria-label="<?= e(t('explore.search_ph')) ?>" maxlength="80">
+      <button class="btn btn-primary" type="submit"><?= e(t('ui.search')) ?></button>
+    </form>
+    <?php endif; ?>
     <div class="actions">
       <a class="btn btn-primary btn-lg" href="<?= e(safe_link((string) setting('home_cta1_url', '/explore'), '/explore')) ?>"><?= icon('book-open') ?> <?= e(t('hero.cta_read')) ?></a>
       <a class="btn btn-ghost btn-lg" href="<?= e(safe_link((string) setting('home_cta2_url', '/login'), '/login')) ?>"><?= icon('square-pen') ?> <?= e(t('hero.cta_signin')) ?></a>

@@ -1,0 +1,23 @@
+<?php
+return [
+  'settings.tab.print' => 'Printing',
+  'set.print_enabled' => 'Allow printing articles (Print / Save as PDF button)',
+  'set.print_page_size' => 'Paper size', 'set.opt.a4' => 'A4', 'set.opt.letter' => 'US Letter',
+  'set.print_font' => 'Text style on paper', 'set.opt.print_serif' => 'Serif (newspaper look)', 'set.opt.print_sans' => 'Sans-serif (clean look)',
+  'set.print_show_cover' => 'Print the cover picture',
+  'set.print_show_qr' => 'Print a QR code that opens the article online',
+  'set.print_show_links' => 'Print the web address after links in the text',
+  'set.print_footer_note' => 'Note at the bottom of every printed page (English)',
+  'set.print_footer_note_bn' => 'Note at the bottom of every printed page (Bangla)',
+  'print.button' => 'Print / PDF',
+  'print.title_suffix' => 'Print',
+  'print.do' => 'Print or save as PDF',
+  'print.back' => 'Back to the article',
+  'print.hint' => 'In the print window choose "Save as PDF" as the printer to get a PDF file.',
+  'print.opt_cover' => 'Cover picture', 'print.opt_qr' => 'QR code', 'print.opt_links' => 'Link addresses',
+  'print.scan' => 'Read this article online',
+  'print.printed' => 'Printed {date}',
+  'print.by' => 'By {name}',
+  'print.tags' => 'Tags',
+  'print.page' => 'Page',
+];
