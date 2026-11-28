@@ -1,4 +1,4 @@
-<?php /** @var array $rows @var bool $complete */ use App\Core\{Csrf, DB}; use App\Services\Articles; ?>
+<?php /** @var array $rows @var bool $complete @var array $revs @var string $editMode */ use App\Core\{Csrf, DB}; use App\Services\Articles; ?>
 <section class="section">
   <div class="wrap">
     <div class="toolbar">
@@ -23,11 +23,22 @@
             <td class="actions-cell">
               <?php if ($editable): ?><a class="btn btn-ghost btn-sm" href="/write/<?= (int) $a['id'] ?>"><?= e(t('write.edit')) ?></a>
                 <form method="post" action="/write/<?= (int) $a['id'] ?>/delete" class="inline" data-confirm="<?= e(t('write.confirm_delete')) ?>"><?= Csrf::field() ?><button class="btn btn-ghost btn-sm" type="submit"><?= icon('trash-2') ?></button></form>
+              <?php elseif ($st === 'published' && $editMode !== 'off'): $rs = $revs[(int) $a['id']] ?? null; ?>
+                <?php if ($rs === 'pending'): ?>
+                  <span class="badge badge-warn"><?= e(t('write.rev_status_pending')) ?></span>
+                  <form method="post" action="/write/<?= (int) $a['id'] ?>/revise/withdraw" class="inline"><?= Csrf::field() ?><button class="btn btn-ghost btn-sm" type="submit"><?= e(t('write.rev_withdraw')) ?></button></form>
+                <?php else: ?>
+                  <?php if ($rs): ?><span class="badge <?= $rs === 'rejected' ? 'badge-danger' : 'badge-warn' ?>"><?= e(t('write.rev_status_' . $rs)) ?></span><?php endif; ?>
+                  <a class="btn btn-ghost btn-sm" href="/write/<?= (int) $a['id'] ?>/revise"><?= e(t($rs ? 'write.rev_continue' : 'write.edit')) ?></a>
+                <?php endif; ?>
               <?php elseif ($st === 'submitted'): ?>
                 <form method="post" action="/write/<?= (int) $a['id'] ?>/withdraw" class="inline"><?= Csrf::field() ?><button class="btn btn-ghost btn-sm" type="submit"><?= e(t('write.withdraw')) ?></button></form>
               <?php endif; ?>
             </td>
           </tr>
+          <?php if (in_array($revs[(int) $a['id']] ?? '', ['changes_requested', 'rejected'], true)): $rn = DB::val("SELECT review_note FROM article_revisions WHERE article_id = ? AND status IN ('changes_requested','rejected') ORDER BY id DESC LIMIT 1", [(int) $a['id']]); if ($rn): ?>
+            <tr><td colspan="5"><div class="review-note"><strong><?= e(t('write.reviewer_note')) ?>:</strong> <?= nl2br(e((string) $rn)) ?></div></td></tr>
+          <?php endif; endif; ?>
           <?php if ($a['status'] === 'changes_requested' || $a['status'] === 'rejected'): $n = DB::val('SELECT review_note FROM articles WHERE id = ?', [(int) $a['id']]); if ($n): ?>
             <tr><td colspan="5"><div class="review-note"><strong><?= e(t('write.reviewer_note')) ?>:</strong> <?= nl2br(e((string) $n)) ?></div></td></tr>
           <?php endif; endif; ?>

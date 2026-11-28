@@ -101,7 +101,21 @@ $otherLang = $loc === 'en' ? 'bn' : 'en';
         <?php if ($src = setting('source_repo_url')): ?><a href="<?= e($src) ?>" rel="noopener"><?= e(t('footer.source')) ?></a><?php endif; ?>
       </nav>
     </div>
-    <div class="wrap copy muted">© <?= date('Y') ?> <?= e(university_name()) ?>. <?= e(t('footer.rights')) ?></div>
+    <div class="wrap copy muted">
+      <span>© <?= date('Y') ?> <?= e(university_name()) ?>. <?= e(t('footer.rights')) ?></span>
+      <?php if (setting('credit_enabled', '1') === '1' && ($creditName = trim((string) setting('credit_name', 'TechZeeLand'))) !== ''): ?>
+        <?php
+          $creditUrl = trim((string) setting('credit_url', 'https://github.com/TechZeeLand'));
+          $creditHtml = preg_match('#^https?://#i', $creditUrl) === 1
+              ? '<a href="' . e($creditUrl) . '" target="_blank" rel="noopener">' . e($creditName) . '</a>'
+              : '<strong>' . e($creditName) . '</strong>';
+          // Escape the sentence first, then drop the (already escaped) name in: the editable text can never inject HTML.
+          $creditLine = str_replace('{name}', '<<NAME>>', t('footer.credit'));
+          $creditLine = str_replace('&lt;&lt;NAME&gt;&gt;', $creditHtml, e($creditLine));
+        ?>
+        <span class="credit"><?= $creditLine ?></span>
+      <?php endif; ?>
+    </div>
   </footer>
 </body>
 </html>

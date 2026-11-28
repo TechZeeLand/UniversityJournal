@@ -1,6 +1,44 @@
 # Progress
 
-Last updated: 2026-11-28 (second session: your 5 requests done, Phase 1F "Publishing extras" written. Still written WITHOUT PHP in my sandbox: static checks only, see tools/static-lint.py. Please build and test, newest first.)
+Last updated: 2026-11-28 (third session: footer credit line, then Phase 1G-a (tags, moderator-approved edits of published articles, versions) written; 1G-b (notification bell, command palette, PWA) NOT started. Second session: your 5 requests done, Phase 1F "Publishing extras" written. Still written WITHOUT PHP in my sandbox: static checks only, see tools/static-lint.py. Please build and test, newest first.)
+
+## Done: Phase 1G-a "Tags and editing published articles" (2026-11-28, third session) - written, UNTESTED (static lint passes: 144 PHP files, 1206 language keys per language, EN/BN parity)
+Your decision: edits of published articles go to a moderator first.
+**Editing a published article**
+- Writer's list (`/write`): a published article now has an **Edit** button. It opens a private copy (a "revision") in the normal editor (autosave works on the copy). **The live article does not change.** The author can Save, **Send changes for review**, or **Discard my changes**; after sending, the row shows "Edit waiting for review" with **Withdraw edit**.
+- Moderators: **Articles > Edits (N)** (`/moderator/revisions`; the Articles badge in the menu now counts submitted articles plus waiting edits). The edit page shows a table of changed fields (title, summary, type, department, language, tags, cover) and a **line-by-line text comparison** (green added, red removed, unchanged stretches folded). Buttons: **Approve and publish changes**, **Ask for changes** (note required), **Reject** (note required). The author gets an email (if SMTP is on), and the note shows in their list.
+- **Versions**: every time the live text is replaced, the old text is saved as version 1, 2, 3 ... Moderators see them under an article's **Versions** button (`/moderator/articles/<id>/versions`), compare any version with the live text, and **Restore** it (the current text is saved as a new version first, so nothing is lost).
+- The article page shows "Updated <date>" after an approved edit.
+- Tech portal > Settings > Engagement > **Editing published articles**: Not allowed / **A moderator approves first (default)** / Goes live at once. In "live" mode edits publish immediately but are still versioned.
+- Email: moderators are told when an edit is sent (same switch as new submissions); authors are told of the decision (same switch as article decisions).
+**Tags**
+- Editor field **Tags** (comma separated, default max 5, shows popular tags to click). Tags appear as `#tag` chips under the article; a click opens `/explore?tag=<slug>`. Explore has a removable tag filter chip. Spelling merges by slug (case-insensitive). Tech settings: **Tags on articles** (switch) and **Most tags per article** (1-15).
+**Technical**: migration `012_tags_revisions.sql` (tables `tags`, `article_tags`, `article_revisions` [status draft/pending/changes_requested/rejected/applied/history], column `articles.edited_at`, 3 settings). New `Services/Tags.php`, `Services/Revisions.php` (includes the diff and the transaction that swaps the live text), `lang/*/revisions.php`, views `portal/revisions.php`, `revision_review.php`, `versions.php`, `version_show.php`, `_diff.php`, `_changes.php`. No new icons (`history` exists).
+**Decisions I took (tell me if you disagree)**
+- One open edit per article at a time. A rejected edit stays editable (the author can fix it and send it again).
+- Covers: an edit keeps its own cover picture; a replaced cover file is deleted only when no live article, edit or saved version uses it.
+- If two things change the live text while an edit is waiting (for example a version restore), approving the edit replaces the text with the edit's text; the replaced text is saved as a version, so nothing is lost.
+- Only text-heavy comparison is line based; very long texts (more than about 1.5 million line pairs) show the new text without a comparison.
+**Test checklist 1G-a**
+- [ ] Redeploy (migration 012 applies), hard refresh.
+- [ ] As a student with a published article: /write shows Edit; change the title and text; autosave says saved; the public article is unchanged; press Send changes for review.
+- [ ] As moderator: Articles > Edits shows it; open it: changed-fields table and green/red comparison are right; Ask for changes (note) then check the author's list shows the note and "Continue editing"; send again; Approve: article page shows new text and "Updated <date>".
+- [ ] Versions: moderator opens Versions, compares version 1, Restore: live text is the old one again, and a new version exists.
+- [ ] Tags: add tags in the editor (try a click on a suggestion, Bangla and English), publish, check chips on the article and `/explore?tag=...`.
+- [ ] Settings > Engagement: set Editing to "Not allowed" (Edit button disappears) and "Goes live at once" (edit publishes immediately).
+- [ ] (needs SMTP) emails to moderators and to the author.
+**Still planned = 1G-b**: notification bell (in-app, with unread count), command palette (Ctrl+K) with search-as-you-type, installable app (PWA) with offline reading, toasts and empty states.
+
+
+## Done: footer credit line (2026-11-28, third session) - written, UNTESTED (static lint passes: 134 PHP files, 1114 language keys per language)
+Your request: a credit section in the footer, like the source-code link, editable in the Tech portal, reading "Made by TechZeeLand" with the name clickable.
+- Footer bottom row now shows the copyright on the left and the credit on the right (wraps under it on phones). Only the name is a link (opens in a new tab); the name uses the main colour.
+- **Tech portal > Settings > General > "Credit line (footer)"**: switch on/off, credit name (default `TechZeeLand`), credit link (default `https://github.com/TechZeeLand`; leave empty and the name shows as plain bold text).
+- **The words around the name** are the text `footer.credit` (English `Made by {name}`, Bangla `{name} দ্বারা তৈরি`), editable in **Site content > Texts > Footer**; `{name}` marks where the name goes. Changing the wording or word order never breaks the link, and the text cannot inject HTML.
+- New migration `011_footer_credit.sql` (3 settings). No new icons.
+- **Question for you**: I did not know your real TechZeeLand address, so the default link is your GitHub page. Tell me the right URL (or just change it in the Tech portal).
+- [ ] Test: redeploy (migration 011), scroll to the footer: "Made by TechZeeLand" on the right; click opens the link. Change name/link/switch in Settings > General; change the wording in Texts > Footer; check Bangla.
+
 
 ## Done: your requests of 2026-11-28 + Phase 1F (written, UNTESTED; static lint passes: 134 PHP files, 1106 language keys per language, EN/BN parity)
 
@@ -219,7 +257,7 @@ Last updated: 2026-11-28 (second session: your 5 requests done, Phase 1F "Publis
 
 ## Suggested next phases
 1. **Test what is written** (1B, 1B+, 1E-a, 1C/1D, 1E-a2, 1E-b): each has a checklist above. Send me any error text; I fix first.
-2. **1F Publishing extras** (my proposal): autosave of drafts, editing a published article with versions, tags, bookmarks / reading list, "email moderators when an article is submitted", report-comment button.
+2. **1F Publishing extras**: DONE (autosave, bookmarks, comment reports, moderator alerts). Editing with versions and tags: DONE in 1G-a.
 3. **1G Notifications and polish**: notifications bell, search-as-you-type, command palette in the portals, installable app (PWA) with offline reading, toasts, empty states.
 4. **Phase 2**: community discussions, advertisement page, reviewer assignment and full peer review, citations, PDF export, analytics.
 I will ask you to confirm this order before starting.

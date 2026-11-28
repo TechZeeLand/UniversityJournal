@@ -1,6 +1,6 @@
 # University Journal: full summary
 
-Last updated: 2026-11-28 (second session). Status: Phase 1A built and deployed; Phases 1B, 1B+, 1E-a, 1C/1D first slice, 1E-a2 (email), 1E-b (security), your 5 requests of 2026-11-28 (footer, copy button, README, profile articles, editable colours) and Phase 1F (publishing extras) written, awaiting your build and test (no PHP in my sandbox, so only static checks were possible; `tools/static-lint.py` runs them).
+Last updated: 2026-11-28 (third session: footer credit and Phase 1G-a added). Status: Phase 1A built and deployed; Phases 1B, 1B+, 1E-a, 1C/1D first slice, 1E-a2 (email), 1E-b (security), your 5 requests of 2026-11-28 (footer, copy button, README, profile articles, editable colours) and Phase 1F (publishing extras) written, awaiting your build and test (no PHP in my sandbox, so only static checks were possible; `tools/static-lint.py` runs them).
 
 ## 1. What the project is
 An article publishing site for your university where students and professors publish their work. It is a student initiative; university officials are not involved yet. Licence: **GPL-3.0-or-later** (open source). Code lives on GitHub (also the backup) and is deployed by pulling the repo into Docker through Portainer's repository option, like your other projects.
@@ -70,7 +70,8 @@ I can't see my own token count, so I refresh `PROJECT.md` and `PROGRESS.md` afte
 | 1E-a2 | Email (SMTP) tab with test button, email verification, reset by email, notifications, sitemap/RSS/robots | Written (2026-11-27), needs your test |
 | 1E-b | Security: 2FA by authenticator app and email code, backup codes, trusted browsers, signed-in devices list, admin reset, role requirements | Written (2026-11-28), needs your test |
 | 1F | Publishing extras: autosave, reading list, comment reports, moderator submit alerts (versions and tags still to do) | Written (2026-11-28), needs your test |
-| 1G | Notification bell, search-as-you-type, command palette, PWA, editing published articles with versions, tags | Proposed next |
+| 1G-a | Tags; moderator-approved edits of published articles with versions and restore | Written (2026-11-28), needs your test |
+| 1G-b | Notification bell, search-as-you-type, command palette, PWA, toasts, empty states | Proposed next |
 | 2 | Community discussions, ads page, reviewer assignment, citations, versions, PDF export, analytics | Planned |
 | 3 | Further ideas from your ideas file (collections and journals, ORCID, collaboration, etc.) | Planned |
 
@@ -129,4 +130,7 @@ Built: Security page for everyone (authenticator app with browser-made QR, email
 ## 13. Second session, 2026-11-28
 Your requests, in order: (1) footer sticks to the bottom; (2) copy button of the temporary password works (it failed on plain HTTP; one helper now handles all copy buttons); (3) README rewritten for users; (4) public profile shows the person's published articles; (5) the whole colour theme is editable in Tech portal > Settings > Colours (palettes, tint of the greys, per-colour overrides, live preview, readability table; covers, logo, favicon and emails follow). Then Phase 1F: draft autosave, reading list, report a comment, email to moderators on submission. Details, decisions, test checklist and gaps are at the top of PROGRESS.md; decisions are in PROJECT.md (Decisions added 2026-11-28, second session).
 **Next (my proposal):** you build and test (newest first), then Phase 1G (notification bell, command palette, PWA, editing published articles with versions, tags).
+
+- **Footer credit (2026-11-28, third session):** the footer shows a credit line ("Made by TechZeeLand", name clickable). On/off, name and link are Tech portal settings (Settings > General); the surrounding words are the editable text `footer.credit`. Migration 011.
+- **Editing published articles (2026-11-28, decided by you):** edits go to a moderator first; the live article stays unchanged until approval. Setting `published_edit_mode` (off / review = default / live). Every replaced live text is kept as a numbered version that moderators can compare and restore. Tags added (setting `tags_enabled`, `tags_max`). Migration 012.
 

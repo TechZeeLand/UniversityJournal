@@ -31,7 +31,8 @@
         <?php if ($st === 'submitted'): ?><button class="btn btn-ghost" name="action" value="changes" type="submit"><?= icon('pencil') ?> <?= e(t('review.changes')) ?></button><?php endif; ?>
         <?php if (in_array($st, ['submitted', 'changes_requested'], true)): ?><button class="btn btn-danger" name="action" value="reject" type="submit" data-confirm="<?= e(t('review.confirm_reject')) ?>"><?= e(t('review.reject')) ?></button><?php endif; ?>
         <?php if ($st === 'published'): ?><button class="btn btn-ghost" name="action" value="archive" type="submit" data-confirm="<?= e(t('review.confirm_archive')) ?>"><?= icon('archive') ?> <?= e(t('review.archive')) ?></button>
-          <a class="btn btn-ghost" href="<?= e(Articles::url($a)) ?>"><?= e(t('review.view_live')) ?></a><?php endif; ?>
+          <a class="btn btn-ghost" href="<?= e(Articles::url($a)) ?>"><?= e(t('review.view_live')) ?></a>
+          <a class="btn btn-ghost" href="/moderator/articles/<?= (int) $a['id'] ?>/versions"><?= icon('history') ?> <?= e(t('rev.versions')) ?></a><?php endif; ?>
       </div>
     </form>
 

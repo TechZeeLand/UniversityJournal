@@ -7,7 +7,7 @@ return [
 
   'settings.tab.branding' => 'ব্র্যান্ডিং', 'settings.tab.fonts' => 'ফন্ট', 'settings.tab.home' => 'হোম পাতা', 'settings.tab.contact' => 'যোগাযোগ ও সামাজিক মাধ্যম',
   'settings.tab.urls' => 'প্রকাশ্য ঠিকানা', 'settings.tab.profiles' => 'প্রোফাইলের নিয়ম', 'settings.tab.backups' => 'ব্যাকআপ',
-  'set.h.look' => 'চেহারা', 'set.h.legal' => 'ওপেন সোর্স', 'set.h.social' => 'সামাজিক মাধ্যমের লিংক (ফুটারে দেখায়)', 'set.h.home_icons' => 'ফিচার কার্ডের আইকন',
+  'set.h.look' => 'চেহারা', 'set.h.legal' => 'ওপেন সোর্স', 'set.h.credit' => 'ক্রেডিট লাইন (ফুটার)', 'set.h.social' => 'সামাজিক মাধ্যমের লিংক (ফুটারে দেখায়)', 'set.h.home_icons' => 'ফিচার কার্ডের আইকন',
   'set.default' => 'ডিফল্ট',
   'set.err_link' => 'এই সাইটের পাথ (যেমন /about), পূর্ণ ওয়েব ঠিকানা বা mailto: লিংক দিন।',
   'set.err_email' => 'সঠিক ইমেইল ঠিকানা দিন।', 'set.err_color' => 'একটি রং বেছে নিন।',

@@ -28,6 +28,7 @@ $label = (string) $a['review_label'];
           <?php if ($label !== 'none'): ?><span class="badge badge-ok" title="<?= e(t('art.label_hint')) ?>"><?= icon('shield-check') ?> <?= e(t('art.label_' . $label)) ?></span><?php endif; ?></p>
         <p class="muted small">
           <?php if ($a['published_at']): ?><time datetime="<?= e((string) $a['published_at']) ?>"><?= e(fmt_date($a['published_at'])) ?></time> · <?php endif; ?>
+          <?php if (!empty($a['edited_at']) && $a['status'] === 'published'): ?><span title="<?= e(fmt_dt($a['edited_at'])) ?>"><?= e(t('art.edited', ['date' => fmt_date($a['edited_at'])])) ?></span> · <?php endif; ?>
           <?= e(t('art.min_read', ['n' => num((int) $a['reading_minutes'])])) ?> ·
           <?= icon('eye') ?> <?= e(num_short((int) $a['view_count'])) ?>
         </p>
@@ -39,6 +40,9 @@ $label = (string) $a['review_label'];
 
   <div class="wrap article-wrap">
     <div class="article-body prose"<?= art_attrs($a) ?>><?= $html ?></div>
+    <?php $tagRows = $a['status'] === 'published' ? \App\Services\Tags::forArticle((int) $a['id']) : []; if ($tagRows): ?>
+      <ul class="tag-list" aria-label="<?= e(t('write.tags')) ?>"><?php foreach ($tagRows as $tg): ?><li><a href="/explore?tag=<?= e($tg['slug']) ?>">#<?= e($tg['name']) ?></a></li><?php endforeach; ?></ul>
+    <?php endif; ?>
   </div>
 
   <?php if ($a['status'] === 'published'): ?>

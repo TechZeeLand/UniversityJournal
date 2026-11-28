@@ -7,6 +7,8 @@
       <?php foreach (['submitted', 'changes_requested', 'published', 'rejected', 'archived'] as $s): ?>
         <a href="/moderator/articles?status=<?= $s ?>"<?= $status === $s ? ' aria-current="page"' : '' ?>><?= e(t('art.status_' . $s)) ?> (<?= e(num($counts[$s])) ?>)</a>
       <?php endforeach; ?>
+      <?php $editsN = \App\Services\Revisions::pendingCount(); ?>
+      <a href="/moderator/revisions"><?= e(t('rev.title')) ?> (<?= e(num($editsN)) ?>)</a>
     </nav>
     <?php if (!$rows): ?><p class="muted"><?= e(t('review.none')) ?></p><?php else: ?>
       <div class="table-wrap card"><table class="tbl">

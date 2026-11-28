@@ -90,7 +90,7 @@ final class Articles
 
     public static function find(int $id): ?array
     {
-        return DB::one('SELECT ' . self::SELECT . ', a.body, a.review_note, a.submitted_at ' . self::FROM . ' WHERE a.id = ?', [$id]);
+        return DB::one('SELECT ' . self::SELECT . ', a.body, a.review_note, a.submitted_at, a.edited_at ' . self::FROM . ' WHERE a.id = ?', [$id]);
     }
 
     /** A published article by an active author, or null. */
@@ -128,6 +128,10 @@ final class Articles
         if (!empty($f['dept'])) { $where[] = 'a.department_id = ?'; $params[] = (int) $f['dept']; }
         if (in_array($f['lang'] ?? '', self::LANGS, true)) { $where[] = 'a.lang = ?'; $params[] = (string) $f['lang']; }
         if (!empty($f['author'])) { $where[] = 'a.author_id = ?'; $params[] = (int) $f['author']; }
+        if (($f['tag'] ?? '') !== '') {
+            $where[] = 'EXISTS (SELECT 1 FROM article_tags x JOIN tags g ON g.id = x.tag_id WHERE x.article_id = a.id AND g.slug = ?)';
+            $params[] = (string) $f['tag'];
+        }
         if (isset(self::PERIODS[$f['period'] ?? ''])) {
             $where[] = 'a.published_at >= (NOW() - INTERVAL ' . self::PERIODS[$f['period']] . ' DAY)';
         }

@@ -117,6 +117,47 @@ final class Notify
         }
     }
 
+    // ---- edits of published articles ----------------------------------------------------------------
+
+    /** Tell the moderators that a published article has a proposed edit waiting. */
+    public static function revisionSubmitted(array $a, int $revId): void
+    {
+        if (!Mailer::configured() || Settings::get('notify_moderators_submit', '1') !== '1') return;
+        $name = display_name($a);
+        $url = abs_url('/moderator/revisions/' . $revId);
+        foreach (DB::all("SELECT id FROM users WHERE role = 'moderator' AND status = 'active'") as $m) {
+            $uid = (int) $m['id'];
+            if ($uid === (int) $a['author_id']) continue;
+            $u = self::target($uid, true, true);
+            if ($u === null) continue;
+            I18n::using($u['lang'], function () use ($u, $a, $name, $url, $uid): void {
+                [$text, $html] = Mailer::compose(
+                    t('email.rev_h'),
+                    [t('email.rev_p', ['name' => $name !== '' ? $name : '?', 'title' => (string) $a['title']])],
+                    t('email.rev_btn'), $url, self::footer($uid)
+                );
+                Mailer::later($u['email'], t('email.rev_s', ['title' => mb_substr((string) $a['title'], 0, 80)]), $text, $html, 'article');
+            });
+        }
+    }
+
+    /** @param string $action approve | changes | reject */
+    public static function revisionDecision(array $a, array $rev, string $action, string $note): void
+    {
+        if (!Mailer::configured() || Settings::get('notify_author_status', '1') !== '1') return;
+        if (!in_array($action, ['approve', 'changes', 'reject'], true)) return;
+        $uid = (int) $a['author_id'];
+        $u = self::target($uid, true, true);
+        if ($u === null) return;
+        $url = $action === 'approve' ? abs_url(Articles::url($a)) : abs_url($action === 'changes' ? '/write/' . (int) $a['id'] . '/revise' : '/write');
+        I18n::using($u['lang'], function () use ($u, $a, $action, $note, $url, $uid): void {
+            $lines = [t('email.rev_dec_' . $action, ['title' => (string) $a['title']])];
+            if ($note !== '' && $action !== 'approve') $lines[] = t('email.art_note') . "\n" . $note;
+            [$text, $html] = Mailer::compose(t('email.rev_dec_h_' . $action), $lines, t('email.rev_dec_btn_' . $action), $url, self::footer($uid));
+            Mailer::later($u['email'], t('email.rev_dec_s_' . $action, ['title' => mb_substr((string) $a['title'], 0, 80)]), $text, $html, 'article');
+        });
+    }
+
     // ---- comments -----------------------------------------------------------------------------------
 
     /** Tell the article's author, and the author of the comment being answered, about a new comment. */

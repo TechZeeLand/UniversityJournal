@@ -293,6 +293,17 @@
   });
   ta.addEventListener('input', function () { if (!prev.hidden) { clearTimeout(timer); timer = setTimeout(render, 500); } });
 
+  // Suggested tags: a click adds the tag to the tags box
+  var tagsEl = form.elements['tags'];
+  form.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-tag-add]') : null;
+    if (!b || !tagsEl) return;
+    var tag = b.getAttribute('data-tag-add'), cur = tagsEl.value.split(/[,،;]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (cur.map(function (x) { return x.toLowerCase(); }).indexOf(tag.toLowerCase()) === -1) cur.push(tag);
+    tagsEl.value = cur.join(', ');
+    tagsEl.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
   // Automatic draft saving: a few seconds after typing stops, only the text fields are sent
   var secs = parseInt(form.getAttribute('data-autosave') || '0', 10);
   var stateEl = form.querySelector('[data-save-state]');
@@ -304,9 +315,9 @@
       if (busy) { aTimer = setTimeout(save, 1500); return; }
       busy = true; var mark = changed; say(form.getAttribute('data-s-saving'));
       var fd = new URLSearchParams();
-      ['title', 'summary', 'body', 'lang', 'type_id', 'department_id'].forEach(function (n) { var el = form.elements[n]; if (el) fd.append(n, el.value); });
+      ['title', 'summary', 'body', 'lang', 'type_id', 'department_id', 'tags'].forEach(function (n) { var el = form.elements[n]; if (el) fd.append(n, el.value); });
       fd.append('id', artId);
-      fetch('/write/autosave', { method: 'POST', credentials: 'same-origin', body: fd, headers: { 'X-CSRF-Token': csrf, 'Accept': 'application/json' } })
+      fetch(form.getAttribute('data-autosave-url') || '/write/autosave', { method: 'POST', credentials: 'same-origin', body: fd, headers: { 'X-CSRF-Token': csrf, 'Accept': 'application/json' } })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           busy = false;

@@ -42,6 +42,9 @@ final class TechSettings
                 ['key' => 'university_name_bn', 'type' => 'text', 'max_len' => 120, 'default' => '', 'grp' => 'branding'],
                 ['key' => 'brand_show_name', 'type' => 'bool', 'default' => '1', 'grp' => 'branding', 'heading' => 'set.h.look'],
                 ['key' => 'source_repo_url', 'type' => 'url', 'max_len' => 255, 'default' => '', 'grp' => 'general', 'heading' => 'set.h.legal'],
+                ['key' => 'credit_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'general', 'heading' => 'set.h.credit'],
+                ['key' => 'credit_name', 'type' => 'text', 'max_len' => 60, 'default' => 'TechZeeLand', 'grp' => 'general'],
+                ['key' => 'credit_url', 'type' => 'url', 'max_len' => 255, 'default' => 'https://github.com/TechZeeLand', 'grp' => 'general'],
             ]],
             'colors' => ['icon' => 'palette', 'fields' => [
                 ['key' => 'brand_primary', 'type' => 'color', 'default' => Theme::DEFAULT_PRIMARY, 'grp' => 'colors', 'heading' => 'set.h.colors_main'],
@@ -113,6 +116,9 @@ final class TechSettings
                 ['key' => 'bookmarks_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'engagement'],
                 ['key' => 'publish_needs_review', 'type' => 'bool', 'default' => '1', 'grp' => 'engagement', 'heading' => 'set.h.publishing'],
                 ['key' => 'autosave_seconds', 'type' => 'int', 'min' => 0, 'max' => 300, 'default' => '8', 'grp' => 'engagement'],
+                ['key' => 'published_edit_mode', 'type' => 'select', 'options' => ['off', 'review', 'live'], 'default' => 'review', 'grp' => 'engagement'],
+                ['key' => 'tags_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'engagement', 'heading' => 'set.h.tags'],
+                ['key' => 'tags_max', 'type' => 'int', 'min' => 1, 'max' => 15, 'default' => '5', 'grp' => 'engagement'],
             ]],
             'email' => ['icon' => 'mail', 'fields' => [
                 ['key' => 'smtp_enabled', 'type' => 'bool', 'default' => '0', 'grp' => 'email', 'heading' => 'set.h.smtp'],

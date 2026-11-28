@@ -11,6 +11,7 @@ $active = [];
 if ($f['q'] !== '') $active[] = [t('explore.q') . ': ' . $f['q'], $qs(['q' => ''])];
 foreach ($types as $tp) if ($tp['slug'] === $f['type']) $active[] = [Articles::typeLabel($tp), $qs(['type' => ''])];
 if ($f['dept'] > 0) foreach ($departments as $list) foreach ($list as $d) if ((int) $d['id'] === $f['dept']) $active[] = [$d['name'], $qs(['dept' => 0])];
+if ($f['tag'] !== '') $active[] = ['#' . (\App\Services\Tags::nameOf($f['tag']) ?? $f['tag']), $qs(['tag' => ''])];
 if (!empty($f['author'])) $active[] = [t('explore.by_author'), $qs(['author' => 0])];
 if ($f['lang'] !== '') $active[] = [t('explore.lang_' . $f['lang']), $qs(['lang' => ''])];
 if ($f['period'] !== '') $active[] = [t('explore.period_' . $f['period']), $qs(['period' => ''])];
@@ -22,6 +23,7 @@ if ($f['to'] !== '') $active[] = [t('explore.to') . ' ' . $f['to'], $qs(['to' =>
     <h1 class="h-md"><?= e(t('explore.title')) ?></h1>
     <p class="lead"><?= e(t('explore.sub')) ?></p>
     <form method="get" action="/explore" class="explore-form" role="search" data-autosubmit>
+      <?php if ($f['tag'] !== ''): ?><input type="hidden" name="tag" value="<?= e($f['tag']) ?>"><?php endif; ?>
       <div class="search-big">
         <?= icon('search') ?>
         <input type="search" name="q" value="<?= e($f['q']) ?>" placeholder="<?= e(t('explore.search_ph')) ?>" aria-label="<?= e(t('explore.search_ph')) ?>">

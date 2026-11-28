@@ -2,7 +2,7 @@
 /** @var string $active */
 $pendingN = (int) \App\Core\DB::val("SELECT COUNT(*) FROM password_reset_requests WHERE status = 'pending'");
 $reportN = \App\Services\Engagement::reportTotal();
-$reviewN = (int) \App\Core\DB::val("SELECT COUNT(*) FROM articles WHERE status = 'submitted'");
+$reviewN = (int) \App\Core\DB::val("SELECT COUNT(*) FROM articles WHERE status = 'submitted'") + \App\Services\Revisions::pendingCount();
 $items = [
     'overview' => ['/moderator', t('portal.overview')],
     'users' => ['/moderator/users', t('users.title')],

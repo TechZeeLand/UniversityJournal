@@ -2,7 +2,7 @@
 namespace App\Controllers;
 
 use App\Core\{Audit, Auth, DB, Flash, Markdown, View};
-use App\Services\{ArticleImages, Articles, Profile};
+use App\Services\{ArticleImages, Articles, Notify, Profile, Revisions, Tags};
 
 /** Students and teachers: write, save drafts, submit for review. */
 final class WriterController
@@ -24,14 +24,14 @@ final class WriterController
     public static function index(): void
     {
         $u = self::writer();
-        View::render('writer/index', ['title' => t('write.my'), 'rows' => Articles::byAuthor((int) $u['id']), 'complete' => (int) ($u['profile_complete'] ?? 0) === 1]);
+        View::render('writer/index', ['title' => t('write.my'), 'rows' => Articles::byAuthor((int) $u['id']), 'revs' => Revisions::openByAuthor((int) $u['id']), 'editMode' => Revisions::mode(), 'complete' => (int) ($u['profile_complete'] ?? 0) === 1]);
     }
 
     public static function newForm(): void
     {
         $u = self::writer();
         $dept = DB::val('SELECT department_id FROM user_profiles WHERE user_id = ?', [(int) $u['id']]);
-        $a = ['id' => 0, 'title' => '', 'summary' => '', 'body' => '', 'lang' => (\App\Core\I18n::locale() === 'bn' ? 'bn' : 'en'), 'type_id' => null, 'department_id' => $dept === null ? null : (int) $dept, 'cover_path' => null, 'status' => 'draft', 'review_note' => null];
+        $a = ['id' => 0, 'title' => '', 'summary' => '', 'body' => '', 'lang' => (\App\Core\I18n::locale() === 'bn' ? 'bn' : 'en'), 'type_id' => null, 'department_id' => $dept === null ? null : (int) $dept, 'cover_path' => null, 'status' => 'draft', 'review_note' => null, 'tags' => ''];
         self::form($a, []);
     }
 
@@ -43,6 +43,7 @@ final class WriterController
             Flash::add('info', t('write.locked'));
             redirect(Articles::url($a));
         }
+        $a['tags'] = Tags::csvFor((int) $a['id']);
         self::form($a, []);
     }
 
@@ -71,6 +72,7 @@ final class WriterController
             'type_id' => ctype_digit(post('type_id')) && post('type_id') !== '0' ? (int) post('type_id') : null,
             'department_id' => ctype_digit(post('department_id')) && post('department_id') !== '0' ? (int) post('department_id') : null,
             'cover_path' => $existing['cover_path'] ?? null,
+            'tags' => mb_substr(post('tags'), 0, 600),
         ];
         if (mb_strlen($d['body']) > 200000) $d['body'] = mb_substr($d['body'], 0, 200000);
 
@@ -103,6 +105,7 @@ final class WriterController
 
         if ($existing === null) $aid = Articles::create((int) $u['id'], $d);
         else { Articles::update((int) $existing['id'], $d); $aid = (int) $existing['id']; }
+        Tags::set($aid, $d['tags']);
 
         if ($submit) {
             $st = Articles::submit($aid);
@@ -146,7 +149,132 @@ final class WriterController
         ];
         if ($existing === null) $aid = Articles::create((int) $u['id'], $d);
         else { Articles::update((int) $existing['id'], $d); $aid = (int) $existing['id']; }
+        Tags::set($aid, mb_substr(post('tags'), 0, 600));
         echo json_encode(['ok' => true, 'id' => $aid, 'at' => date('H:i')]);
+    }
+
+    // ---- editing a published article (a private copy, sent to a moderator) --------------------------
+
+    private static function revisable(array $u, string $id): array
+    {
+        $a = self::mine($u, $id);
+        if ($a['status'] !== 'published' || Revisions::mode() === 'off') {
+            Flash::add('info', t('write.locked'));
+            redirect(Articles::url($a));
+        }
+        return $a;
+    }
+
+    /** The editor, filled from the revision, posting to the revision routes. */
+    private static function reviseRender(array $a, array $rev, array $errors, int $code = 200): void
+    {
+        $id = (int) $a['id'];
+        $form = ['id' => $id, 'title' => $rev['title'], 'summary' => (string) $rev['summary'], 'body' => $rev['body'], 'lang' => $rev['lang'], 'type_id' => $rev['type_id'],
+                 'department_id' => $rev['department_id'], 'cover_path' => $rev['cover_path'], 'status' => 'published', 'review_note' => $rev['review_note'], 'tags' => $rev['tags_csv']];
+        http_response_code($code);
+        View::render('writer/edit', [
+            'title' => t('write.edit_published'), 'a' => $form, 'errors' => $errors, 'types' => Articles::types(), 'departments' => Profile::departments(),
+            'revision' => $rev, 'formAction' => '/write/' . $id . '/revise', 'autosaveUrl' => '/write/' . $id . '/revise/autosave',
+        ]);
+    }
+
+    public static function reviseForm(string $id): void
+    {
+        $u = self::writer();
+        $a = self::revisable($u, $id);
+        $rev = Revisions::begin($a);
+        if (($rev['status'] ?? '') === 'pending') { Flash::add('info', t('write.rev_pending')); redirect('/write'); }
+        self::reviseRender($a, $rev, []);
+    }
+
+    public static function reviseSave(string $id): void
+    {
+        $u = self::writer();
+        $a = self::revisable($u, $id);
+        $rev = Revisions::begin($a);
+        if (($rev['status'] ?? '') === 'pending') abort(409);
+        $submit = post('action') === 'submit';
+        $d = [
+            'title' => mb_substr(post('title'), 0, 220), 'summary' => mb_substr(post('summary'), 0, 500),
+            'body' => mb_substr(str_replace("\r", '', (string) ($_POST['body'] ?? '')), 0, 200000),
+            'lang' => in_array(post('lang'), Articles::LANGS, true) ? post('lang') : 'en',
+            'type_id' => ctype_digit(post('type_id')) && post('type_id') !== '0' ? (int) post('type_id') : null,
+            'department_id' => ctype_digit(post('department_id')) && post('department_id') !== '0' ? (int) post('department_id') : null,
+            'cover_path' => $rev['cover_path'], 'tags_csv' => Tags::csv(Tags::parse(post('tags'))),
+        ];
+        $errors = [];
+        if ($d['title'] === '') $errors['title'] = t('write.err_title');
+        if ($d['type_id'] !== null && DB::val('SELECT 1 FROM article_types WHERE id = ? AND active = 1', [$d['type_id']]) === null) $d['type_id'] = null;
+        if ($d['department_id'] !== null && DB::val('SELECT 1 FROM departments WHERE id = ?', [$d['department_id']]) === null) $d['department_id'] = null;
+        if ($submit) {
+            if (mb_strlen(trim($d['body'])) < 100) $errors['body'] = t('write.err_body');
+            if ($d['type_id'] === null) $errors['type_id'] = t('write.err_type');
+            if ((int) ($u['profile_complete'] ?? 0) !== 1) $errors['profile'] = t('write.err_profile');
+        }
+        $newCover = null;
+        if (isset($_FILES['cover']) && (int) ($_FILES['cover']['error'] ?? 4) !== UPLOAD_ERR_NO_FILE) {
+            try { $newCover = ArticleImages::cover($_FILES['cover'], (int) $u['id']); }
+            catch (\RuntimeException $e) { $errors['cover'] = t('profile.' . $e->getMessage(), ['mb' => max(1, (int) setting('upload_max_image_mb', '5'))]); }
+        }
+        if ($errors) {
+            if ($newCover) ArticleImages::delete($newCover);
+            self::reviseRender($a, array_merge($rev, $d, ['summary' => $d['summary']]), $errors, 422);
+            return;
+        }
+        $old = $d['cover_path'];
+        if ($newCover) $d['cover_path'] = $newCover;
+        elseif (post('remove_cover') === '1') $d['cover_path'] = null;
+        Revisions::save((int) $rev['id'], $d);
+        if ($old !== $d['cover_path']) Revisions::cleanCover($old, (int) $a['id']);
+
+        if ($submit) {
+            $st = Revisions::submit(Revisions::find((int) $rev['id']) ?? $rev);
+            Audit::log($st === 'applied' ? 'article.edit_live' : 'article.edit_submit', (string) $a['id'], mb_substr((string) $d['title'], 0, 80), (int) $u['id']);
+            if ($st === 'pending') Notify::revisionSubmitted($a, (int) $rev['id']);
+            Flash::add('ok', t($st === 'applied' ? 'write.edit_live' : 'write.edit_sent'));
+            redirect($st === 'applied' ? Articles::url(Articles::find((int) $a['id']) ?? $a) : '/write');
+        }
+        Flash::add('ok', t('write.saved'));
+        redirect('/write/' . (int) $a['id'] . '/revise');
+    }
+
+    public static function reviseAutosave(string $id): void
+    {
+        $u = self::writer();
+        header('Content-Type: application/json; charset=utf-8');
+        $a = self::mine($u, $id);
+        $rev = ($a['status'] === 'published' && Revisions::mode() !== 'off') ? Revisions::open((int) $a['id']) : null;
+        if ($rev === null || $rev['status'] === 'pending') { http_response_code(409); echo json_encode(['ok' => false]); return; }
+        $typeId = ctype_digit(post('type_id')) && post('type_id') !== '0' ? (int) post('type_id') : null;
+        $deptId = ctype_digit(post('department_id')) && post('department_id') !== '0' ? (int) post('department_id') : null;
+        if ($typeId !== null && DB::val('SELECT 1 FROM article_types WHERE id = ? AND active = 1', [$typeId]) === null) $typeId = null;
+        if ($deptId !== null && DB::val('SELECT 1 FROM departments WHERE id = ?', [$deptId]) === null) $deptId = null;
+        $title = mb_substr(post('title'), 0, 220);
+        Revisions::save((int) $rev['id'], [
+            'title' => $title !== '' ? $title : (string) $rev['title'], 'summary' => mb_substr(post('summary'), 0, 500),
+            'body' => mb_substr(str_replace("\r", '', (string) ($_POST['body'] ?? '')), 0, 200000),
+            'lang' => in_array(post('lang'), Articles::LANGS, true) ? post('lang') : 'en', 'type_id' => $typeId, 'department_id' => $deptId,
+            'cover_path' => $rev['cover_path'], 'tags_csv' => Tags::csv(Tags::parse(post('tags'))),
+        ]);
+        echo json_encode(['ok' => true, 'id' => (int) $a['id'], 'at' => date('H:i')]);
+    }
+
+    public static function reviseWithdraw(string $id): void
+    {
+        $u = self::writer();
+        $a = self::mine($u, $id);
+        $rev = Revisions::open((int) $a['id']);
+        if ($rev !== null && $rev['status'] === 'pending') { Revisions::withdraw((int) $rev['id']); Flash::add('ok', t('write.rev_withdrawn')); }
+        redirect('/write');
+    }
+
+    public static function reviseDiscard(string $id): void
+    {
+        $u = self::writer();
+        $a = self::mine($u, $id);
+        $rev = Revisions::open((int) $a['id']);
+        if ($rev !== null && $rev['status'] !== 'pending') { Revisions::discard($rev); Flash::add('ok', t('write.rev_discarded')); }
+        redirect('/write');
     }
 
     public static function withdraw(string $id): void

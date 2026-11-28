@@ -38,6 +38,7 @@ final class ArticleController
             'type' => preg_match('/^[a-z0-9-]{1,60}$/', (string) ($_GET['type'] ?? '')) === 1 ? (string) $_GET['type'] : '',
             'dept' => ctype_digit((string) ($_GET['dept'] ?? '')) ? (int) $_GET['dept'] : 0,
             'author' => ctype_digit((string) ($_GET['author'] ?? '')) ? (int) $_GET['author'] : 0,
+            'tag' => preg_match('/^[\p{L}\p{M}\p{N}-]{1,80}$/u', (string) ($_GET['tag'] ?? '')) === 1 ? (string) $_GET['tag'] : '',
             'lang' => in_array($_GET['lang'] ?? '', Articles::LANGS, true) ? (string) $_GET['lang'] : '',
             'sort' => in_array($_GET['sort'] ?? '', $sorts, true) ? (string) $_GET['sort'] : 'newest',
             'period' => isset(Articles::PERIODS[$_GET['period'] ?? '']) ? (string) $_GET['period'] : '',

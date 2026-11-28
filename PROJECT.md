@@ -90,3 +90,6 @@ An open-source (GPL-3.0-or-later) article publishing platform for a university, 
 - **Phase 1F**: draft autosave (setting `autosave_seconds`), reading list (`article_bookmarks`), report a comment (`comment_reports`, moderators see counts and can clear reports), email to moderators on submission (setting `notify_moderators_submit`). Each has a Tech portal switch.
 - **README is for users** (what, how made, how deployed); owner-facing detail lives in PROJECT.md, PROJECT_SUMMARY.md and PROGRESS.md.
 
+- **Footer credit (2026-11-28, third session):** the footer shows a credit line ("Made by TechZeeLand", name clickable). On/off, name and link are Tech portal settings (Settings > General); the surrounding words are the editable text `footer.credit`. Migration 011.
+- **Editing published articles (2026-11-28, decided by you):** edits go to a moderator first; the live article stays unchanged until approval. Setting `published_edit_mode` (off / review = default / live). Every replaced live text is kept as a numbered version that moderators can compare and restore. Tags added (setting `tags_enabled`, `tags_max`). Migration 012.
+

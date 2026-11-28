@@ -10,7 +10,7 @@ return [
   // settings tabs and fields
   'settings.tab.branding' => 'Branding', 'settings.tab.fonts' => 'Fonts', 'settings.tab.home' => 'Home page', 'settings.tab.contact' => 'Contact and social',
   'settings.tab.urls' => 'Public addresses', 'settings.tab.profiles' => 'Profile rules', 'settings.tab.backups' => 'Backups',
-  'set.h.look' => 'Look', 'set.h.legal' => 'Open source', 'set.h.social' => 'Social links (shown in the footer)', 'set.h.home_icons' => 'Icons of the feature cards',
+  'set.h.look' => 'Look', 'set.h.legal' => 'Open source', 'set.h.credit' => 'Credit line (footer)', 'set.h.social' => 'Social links (shown in the footer)', 'set.h.home_icons' => 'Icons of the feature cards',
   'set.default' => 'Default',
   'set.err_link' => 'Enter a path on this site such as /about, a full web address, or a mailto: link.',
   'set.err_email' => 'Enter a valid email address.', 'set.err_color' => 'Choose a colour.',

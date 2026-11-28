@@ -147,6 +147,11 @@ $router->post('/write', fn() => WriterController::save());
 $router->get('/write/{id}', [WriterController::class, 'editForm']);
 $router->post('/write/{id}', fn(string $id) => WriterController::save($id));
 $router->post('/write/{id}/withdraw', [WriterController::class, 'withdraw']);
+$router->get('/write/{id}/revise', [WriterController::class, 'reviseForm']);
+$router->post('/write/{id}/revise', [WriterController::class, 'reviseSave']);
+$router->post('/write/{id}/revise/autosave', [WriterController::class, 'reviseAutosave']);
+$router->post('/write/{id}/revise/withdraw', [WriterController::class, 'reviseWithdraw']);
+$router->post('/write/{id}/revise/discard', [WriterController::class, 'reviseDiscard']);
 $router->post('/write/{id}/delete', [WriterController::class, 'delete']);
 
 // ---- reading, explore, reacting ----
@@ -169,6 +174,12 @@ $router->get('/moderator/articles', [ModerationController::class, 'articles']);
 $router->get('/moderator/articles/{id}', [ModerationController::class, 'articleShow']);
 $router->post('/moderator/articles/{id}/review', [ModerationController::class, 'articleReview']);
 $router->post('/moderator/articles/{id}/feature', [ModerationController::class, 'articleFeature']);
+$router->get('/moderator/revisions', [ModerationController::class, 'revisions']);
+$router->get('/moderator/revisions/{id}', [ModerationController::class, 'revisionShow']);
+$router->post('/moderator/revisions/{id}/review', [ModerationController::class, 'revisionReview']);
+$router->get('/moderator/articles/{id}/versions', [ModerationController::class, 'versions']);
+$router->get('/moderator/versions/{id}', [ModerationController::class, 'versionShow']);
+$router->post('/moderator/versions/{id}/restore', [ModerationController::class, 'versionRestore']);
 $router->get('/moderator/comments', [ModerationController::class, 'comments']);
 $router->get('/moderator/readers', [ModerationController::class, 'readers']);
 
