@@ -231,6 +231,7 @@ final class ModeratorController
             'title' => display_name($row), 'actor' => $actor, 'target' => $row, 'old' => $old, 'error' => $error, 'self' => $self,
             'roles' => Users::assignableRoles($actor), 'departments' => Profile::departments(), 'canSlug' => $actor['role'] === 'tech_admin',
             'missing' => Profile::missing(DB::one('SELECT * FROM user_profiles WHERE user_id = ?', [(int) $row['id']]) ?: [], $row['role']),
+            'extra' => DB::one('SELECT address, blood_group, father_name, mother_name FROM user_profiles WHERE user_id = ?', [(int) $row['id']]) ?: [],
         ]);
     }
 

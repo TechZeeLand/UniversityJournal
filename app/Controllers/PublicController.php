@@ -95,9 +95,32 @@ final class PublicController
         $page = max(1, (int) ($_GET['p'] ?? 1));
         $per = 12;
         $found = Articles::search(['author' => (int) $row['id'], 'sort' => 'newest'], $page, $per);
+        $stats = ['articles' => $found['total'], 'reads' => 0, 'likes' => 0, 'comments' => 0];
+        if (setting('profile_show_stats', '1') === '1') {
+            $sum = DB::one("SELECT COALESCE(SUM(a.view_count),0) AS v, COALESCE(SUM(a.like_count),0) AS l FROM articles a
+                              WHERE a.status = 'published' AND a.privacy = 'public' AND NOT EXISTS (SELECT 1 FROM ads d WHERE d.article_id = a.id)
+                                AND (a.author_id = ? OR EXISTS (SELECT 1 FROM article_collaborators x WHERE x.article_id = a.id AND x.user_id = ? AND x.status = 'accepted'))", [(int) $row['id'], (int) $row['id']]);
+            $stats['reads'] = (int) ($sum['v'] ?? 0);
+            $stats['likes'] = (int) ($sum['l'] ?? 0);
+        }
         View::render('pages/profile', [
+            'stats' => $stats,
+            'details' => \App\Services\ProfileFields::details($row),
+            'showName' => \App\Services\ProfileFields::shown('full_name', $row),
+            'showNameBn' => \App\Services\ProfileFields::shown('full_name_bn', $row),
+            'showBio' => \App\Services\ProfileFields::shown('bio', $row),
+            'showInterests' => \App\Services\ProfileFields::shown('interests', $row),
+            'showLinks' => \App\Services\ProfileFields::shown('links', $row),
+            'showDesignation' => \App\Services\ProfileFields::shown('designation', $row),
+            'showSession' => \App\Services\ProfileFields::shown('academic_session', $row),
+            'showBatch' => \App\Services\ProfileFields::shown('batch', $row),
+            'showDept' => \App\Services\ProfileFields::shown('department_id', $row),
+            'absolute' => \App\Services\PublicUrl::absolute($row),
             'articles' => $found['rows'], 'total' => $found['total'], 'per' => $per, 'page' => $page,
-            'title' => display_name($row),
+            'title' => display_name([
+                'full_name' => \App\Services\ProfileFields::shown('full_name', $row) ? $row['full_name'] : '',
+                'full_name_bn' => \App\Services\ProfileFields::shown('full_name_bn', $row) ? $row['full_name_bn'] : '',
+                'uid' => $row['uid'] ?? '']),
             'p' => $row,
             'links' => is_array($links) ? array_values(array_filter($links, 'is_string')) : [],
             'dept' => Profile::departmentName($row['department_id'] === null ? null : (int) $row['department_id']),

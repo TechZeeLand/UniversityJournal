@@ -1,6 +1,50 @@
 # Progress
 
-Last updated: 2026-11-29 (seventh session: Phase 2A written; sixth session: PDF maker fix; you have tested every update so far). All 6 requests of 2026-11-29 are now written. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 173 PHP files, 1462 language keys per language, EN/BN parity). Please build and test, newest first. **This update has a NEW CONTAINER (the PDF maker): redeploy the whole ## Seventh session (2026-11-29): Phase 2A built - written, UNTESTED (static lint passes: 179 PHP files, 1563 language keys per language, EN/BN parity)
+Last updated: 2026-11-30 (eighth session: Phase 2B written). You have tested every update up to Phase 2A. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 184 PHP files, 1617 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migration 016 runs on start); the PDF maker container is unchanged.**
+
+## Eighth session (2026-11-30): Phase 2B built (requests 6, 7, 8: profiles) - written, UNTESTED
+You said "continue" (every update so far is tested). I built the next phase from the plan: **2B = richer profiles, per-field privacy, a professional profile page**. Phase 2C (Advertise page + Google Ads) is next.
+
+### What you can do now
+- **Redeploy** (migration 016 adds `address`, `blood_group`, `father_name`, `mother_name`, `privacy` to `user_profiles` and five settings). Hard refresh once.
+- **Profile form** (`/profile`) is now in sections (About the person, University details, Contact, About you, Your public page) and changes with the role:
+  - Student: gender, blood group, father's and mother's name, department, session, batch, email, phone, address, bio, interests, links.
+  - Teacher: the same without session and batch, with designation.
+  - Moderator (usually a student): everything a student has plus designation. Tech admin: email and phone only.
+  - Blood group is a dropdown (A+ ... O-). Phone is checked like in the admin form. Gender is Male or Female only and is never shown publicly.
+- **Per-detail privacy.** Under every detail the form says either **"Always public when filled in (set by the site)"** (mandatory-public) or gives a **"Show on my public page"** switch. Details you do not switch on stay private (only you and site staff see them; staff see them on the user page under "Details the person filled in themselves"). The old whole-page switch ("show my public page") stays.
+- **Mandatory-public list (your request 7)** defaults to: ID, name (English and Bangla), department, session, batch, designation, short bio, interests, social links, email. Phone, address, blood group, father's and mother's name are user-controlled and **hidden by default**. "Always public" means shown **when entered**; authors may still leave a field empty unless it is also in the "must complete" list.
+- **Females are never forced to upload a photo.** When the profile says female, the photo is skipped in the completeness check (so they can publish without one); the red star and a note on the photo field follow the gender dropdown live. Switchable in the Tech portal.
+- **Public profile page, redesigned** (`/students/<id>`, `/teachers/<n>`): colour cover band, big avatar, name (and the other-language name), role badge, designation or session/batch chips, department; **Copy link** and **Print** buttons; stats row (articles, reads, likes, member since); a left column with the **Details** card (only what the person lets visitors see; email and phone are links) and a **Links** card (icons for Facebook, GitHub, Instagram, LinkedIn, X, YouTube, TikTok and so on); a right column with About, Interests and the article grid with paging. A person who hides their name still shows by their ID.
+- **Tech portal > Settings > Profile rules** new rows: required lists now include gender, batch, phone, address, blood group, father's and mother's name; **"A profile photo is never required for women"**; **"Always public when filled in"** (checkboxes); **"Public by default"** (what starts as public for people who have not chosen); **"Show article, read and like counts"**; **"Show Member since"**. Saving the tab re-checks everybody's completeness as before.
+
+### Decisions I took (tell me if you disagree)
+- ID counts as mandatory-public as you listed it (the address already contains it in the default mode). It can be unticked in Settings if you ever want to hide it.
+- An email that is public is shown as a clickable `mailto:` link, which spam robots can harvest. Say if you want it protected (for example shown only after a click) or made user-controlled.
+- Gender can be edited by the person too, not only by an admin; it only changes the photo rule.
+- The stats count public, non-ad, published articles the person wrote or co-wrote (accepted).
+- Admin "new user" form is unchanged (still name, department, session or designation, batch, gender, phone, email); address, blood group and parents' names are filled by the person themselves. Say if admins should be able to enter them too.
+- Moderators and tech admins still have **no public page**.
+
+### Questions for you
+1. **Moderators who are students: do they get a public page** (like `/students/<id>` with their articles)? Today only the student and teacher roles have one. Default if you do not answer: no change.
+2. Should admins be able to fill address, blood group and parents' names in the new-user form too?
+3. Should **email be protected from robots** on public pages (see above)?
+
+### Test checklist for 2B (newest first)
+- [ ] Redeploy; hard refresh; `/profile` shows the sectioned form.
+- [ ] As a student fill every field; switch Phone on and Address off; save; open the public page signed out: phone shows (clickable), address does not; blood group, parents hidden; bio, interests, links, email, session, batch, department, ID show.
+- [ ] Switch every optional field off, save, check the public page again; check the staff user page shows the private details.
+- [ ] Set gender Female, remove the photo: the dashboard no longer lists the photo as missing and the author can submit; change to Male and it is required again. Watch the star appear and disappear when you change the dropdown.
+- [ ] Teacher: no session/batch fields, designation shows on the page.
+- [ ] Moderator and tech admin open `/profile`: fewer fields, no privacy switches.
+- [ ] Tech > Settings > Profile rules: tick address under "Always public" (the student's switch for it becomes a lock note and the address shows publicly when filled); untick "never required for women"; make phone required and see who becomes incomplete.
+- [ ] Hide the name (untick it in "Always public"): the person's own switch appears; hidden name shows the ID as the title.
+- [ ] Profile page on a phone: stats wrap, columns stack. Print the page (browser print): cover and buttons are gone.
+- [ ] Bangla interface: new labels, digits in stats.
+
+
+## Seventh session (2026-11-29): Phase 2A built - written, UNTESTED (static lint passes: 179 PHP files, 1563 language keys per language, EN/BN parity)
 You have tested every update so far. You sent 11 new requests (listed below). I split them into three phases and built the first one now:
 **2A = requests 1, 2, 3, 4, 5, 11** (articles). **2B = requests 6, 7, 8** (profiles, needs a new migration and a bigger rewrite of the profile form and page). **2C = requests 9, 10** (Advertise page, advertising email, Google Ads tab).
 
@@ -65,8 +109,6 @@ You have tested every update so far. You sent 11 new requests (listed below). I 
 | 9, 10 | **Phase 2C: after 2B** (Advertise page with contact button to a separate advertising email, Google Ads tab and subtle placements) |
 
 **Questions for Phase 2B** (answer when you can; I will use the defaults if you do not): (a) Mandatory-public list in your request includes Email: is it right that a student's email is always shown on their public profile when entered? (b) Gender: do I add a Gender field (needed for the female-photo rule) or is there already a way you want to know it? Default: a Gender field (Male / Female / Other / Prefer not to say) required in the profile, set by the person or an admin. (c) Blood group: shown publicly by default OFF but the person can switch it on. OK?
-
-stack with "Re-build image" on.**
 
 ## Sixth session: bug fix after your test
 You tested the fifth update: everything works except the magazine PDF (`HTTP 422 ... 'super' object has no attribute 'transform'`). Cause: WeasyPrint 62.3 is incompatible with pydyf 0.11+ for pictures drawn with `object-fit` (the cover). Fix: `pdf/Dockerfile` pins `pydyf==0.10.0`. **Redeploy with Re-build image** (only the `pdf` container changes), then Settings > Printing > Test the PDF maker, then download a magazine again (cover, contents page numbers, QR codes). If a new error appears, send me its text.

@@ -105,6 +105,19 @@
     });
   });
 
+  // Print button on pages without their own print view (data-print)
+  document.querySelectorAll('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
+
+  // Profile form: a photo is optional when the gender is female (the star and note follow the choice)
+  document.querySelectorAll('[data-gender-select]').forEach(function (sel) {
+    function sync() {
+      var opt = sel.value === 'female';
+      document.querySelectorAll('[data-photo-req]').forEach(function (n) { n.hidden = opt; });
+      document.querySelectorAll('[data-photo-optional-note]').forEach(function (n) { n.hidden = !opt; });
+    }
+    sel.addEventListener('change', sync);
+  });
+
   // Live preview of a chosen photo (data-preview="containerId")
   document.querySelectorAll('input[type=file][data-preview]').forEach(function (inp) {
     inp.addEventListener('change', function () {

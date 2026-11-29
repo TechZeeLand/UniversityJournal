@@ -1,0 +1,27 @@
+<?php
+// Phase 2B: richer profiles, per-field privacy, the professional profile page. Edit both languages together.
+return [
+  'profile.f.uid' => 'University ID', 'profile.f.address' => 'Address', 'profile.f.blood_group' => 'Blood group',
+  'profile.f.father_name' => 'Father\'s name', 'profile.f.mother_name' => 'Mother\'s name',
+  'profile.private_note' => 'Your password and login details are never shown. Below you choose what visitors can see.',
+  'profile.err_blood' => 'Choose a blood group from the list.',
+  'profile.vis_always' => 'Always public when filled in (set by the site)',
+  'profile.vis_show' => 'Show on my public page',
+  'profile.vis_intro' => 'Each detail says whether it is always public or whether you decide. Details you do not switch on stay private (only you and the site staff see them).',
+  'profile.view_page' => 'See my public page',
+  'profile.gender_hint' => 'Never shown publicly.',
+  'profile.photo_optional_note' => 'A photo is optional for you.',
+  'profile.sec_about' => 'About you', 'profile.sec_privacy' => 'Your public page', 'profile.sec_details' => 'Details',
+  'profile.copy_link' => 'Copy link',
+  'profile.stat_articles' => 'Articles', 'profile.stat_reads' => 'Reads', 'profile.stat_likes' => 'Likes', 'profile.stat_since' => 'Member since',
+  'set.h.privacy' => 'What visitors can see', 'set.h.profile_page' => 'Profile page',
+  'set.profile_female_photo_optional' => 'A profile photo is never required for women',
+  'set.profile_female_photo_optional.hint' => 'When a profile says female, the photo is skipped when checking that the profile is complete.',
+  'set.profile_mandatory_public' => 'Always public when filled in',
+  'set.profile_mandatory_public.hint' => 'These are shown on the public page whenever the person has entered them, and the person cannot hide them. Authors may still leave them empty unless they are also ticked under "must complete".',
+  'set.profile_default_public' => 'Public by default (the person can change it)',
+  'set.profile_default_public.hint' => 'For details that are not in the list above: what starts as public for people who have not chosen yet. Leave all unticked to keep everything private until each person decides.',
+  'set.profile_show_stats' => 'Show article, read and like counts on profiles',
+  'set.profile_show_member_since' => 'Show "Member since" on profiles',
+  'users.private_details' => 'Details the person filled in themselves', 'users.private_details_note' => 'Only the person and site staff can see these unless the person made them public.',
+];

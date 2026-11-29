@@ -14,8 +14,8 @@ use App\Core\{Audit, Fonts, Settings, Theme};
  */
 final class TechSettings
 {
-    public const PROFILE_FIELDS_STUDENT = ['full_name', 'full_name_bn', 'department_id', 'academic_session', 'bio', 'interests', 'links', 'photo_path'];
-    public const PROFILE_FIELDS_TEACHER = ['full_name', 'full_name_bn', 'department_id', 'designation', 'bio', 'interests', 'links', 'photo_path'];
+    public const PROFILE_FIELDS_STUDENT = ['full_name', 'full_name_bn', 'gender', 'department_id', 'academic_session', 'batch', 'phone', 'address', 'blood_group', 'father_name', 'mother_name', 'bio', 'interests', 'links', 'photo_path'];
+    public const PROFILE_FIELDS_TEACHER = ['full_name', 'full_name_bn', 'gender', 'department_id', 'designation', 'phone', 'address', 'blood_group', 'father_name', 'mother_name', 'bio', 'interests', 'links', 'photo_path'];
 
     /** @return array<string, array{icon:string, fields:list<array<string,mixed>>}> */
     public static function groups(): array
@@ -101,6 +101,11 @@ final class TechSettings
                 ['key' => 'academic_sessions_list', 'type' => 'textarea', 'max_len' => 4000, 'default' => '', 'grp' => 'profiles', 'heading' => 'set.h.lists'],
                 ['key' => 'designations_list', 'type' => 'textarea', 'max_len' => 4000, 'default' => '', 'grp' => 'profiles'],
                 ['key' => 'profile_required_teacher', 'type' => 'checks', 'options' => self::PROFILE_FIELDS_TEACHER, 'default' => '["full_name","department_id","designation","bio","photo_path"]', 'grp' => 'profiles'],
+                ['key' => 'profile_female_photo_optional', 'type' => 'bool', 'default' => '1', 'grp' => 'profiles'],
+                ['key' => 'profile_mandatory_public', 'type' => 'checks', 'options' => ProfileFields::PUBLIC, 'default' => '["uid","full_name","full_name_bn","department_id","academic_session","batch","designation","bio","interests","links","email"]', 'grp' => 'profiles', 'heading' => 'set.h.privacy'],
+                ['key' => 'profile_default_public', 'type' => 'checks', 'options' => array_values(array_diff(ProfileFields::PUBLIC, ['uid'])), 'default' => '[]', 'grp' => 'profiles'],
+                ['key' => 'profile_show_stats', 'type' => 'bool', 'default' => '1', 'grp' => 'profiles', 'heading' => 'set.h.profile_page'],
+                ['key' => 'profile_show_member_since', 'type' => 'bool', 'default' => '1', 'grp' => 'profiles'],
             ]],
             'readers' => ['icon' => 'user-plus', 'fields' => [
                 ['key' => 'reader_signup', 'type' => 'bool', 'default' => '1', 'grp' => 'readers'],

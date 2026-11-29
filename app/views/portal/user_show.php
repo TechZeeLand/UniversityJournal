@@ -24,6 +24,15 @@
       </div>
     </div>
 
+    <?php $xt = array_filter(['address' => $extra['address'] ?? '', 'blood_group' => $extra['blood_group'] ?? '', 'father_name' => $extra['father_name'] ?? '', 'mother_name' => $extra['mother_name'] ?? ''], fn($v) => trim((string) $v) !== ''); ?>
+    <?php if ($xt): ?>
+      <div class="card pad pf-card">
+        <h2 class="h-sm first"><?= icon('lock') ?> <?= e(t('users.private_details')) ?></h2>
+        <dl class="pf-details"><?php foreach ($xt as $k => $v): ?><div><dt><?= e(t('profile.f.' . $k)) ?></dt><dd><?= e((string) $v) ?></dd></div><?php endforeach; ?></dl>
+        <p class="muted small"><?= e(t('users.private_details_note')) ?></p>
+      </div>
+    <?php endif; ?>
+
     <?php if (!empty($error)): ?><div class="alert alert-error" role="alert"><?= icon('circle-alert') ?><span><?= e($error) ?></span></div><?php endif; ?>
     <form method="post" action="/moderator/users/<?= (int) $target['id'] ?>" class="form card pad">
       <?= \App\Core\Csrf::field() ?>

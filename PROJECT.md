@@ -123,3 +123,12 @@ An open-source (GPL-3.0-or-later) article publishing platform for a university, 
 - **Role-aware account form:** `Users::FIELDS` is the single table of fields shown/required per role (student, teacher, moderator, tech admin); the form (`portal/_user_fields.php`) and `ModeratorController::check()` both read it. New columns `user_profiles.batch`, `gender`, `phone` (migration 015). Editing and CSV import are lenient.
 - **Privacy pill** on article page and cards (`priv-card`, `priv-chip`).
 
+## Decisions added 2026-11-30 (eighth session: Phase 2B profiles)
+- **Fields per role:** `ProfileFields::EXTRA` (extra details by role) plus `Users::FIELDS['show']` (academic details by role) decide which fields the profile form shows; fields a role does not have are never overwritten.
+- **Visibility model:** `profile_mandatory_public` (Tech setting, list) = shown whenever filled; everything else is hidden unless the person ticks it (`user_profiles.privacy` JSON) or it is in `profile_default_public`. Gender is never public. `ProfileFields::shown()` and `::details()` are the only places that decide this; the public page never reads a field directly.
+- **Women and the photo:** `Profile::missing()` skips `photo_path` when `gender = female` and setting `profile_female_photo_optional` is on (default).
+- **Public profile page** (`pages/profile.php`): cover band, avatar, stats (setting `profile_show_stats`), details card, links card with icons by host, bio, interests, articles. Hidden names fall back to the ID.
+- **New columns** (migration 016): `address`, `blood_group` (A+ ... O-), `father_name`, `mother_name`, `privacy`.
+- **Staff** see the private details on the user page; they are never exposed elsewhere.
+- Moderators and tech admins still have no public page (open question to the owner).
+

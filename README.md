@@ -20,7 +20,7 @@ Think of it as a campus magazine that runs itself: writers write, moderators rev
 
 ### If you are a student or a teacher (author)
 - A moderator creates your account. Your university ID is your username; you choose a new password at your first sign-in.
-- Fill in your profile (name, department, photo, bio, links). Some fields are required before you may publish; the administrators decide which.
+- Fill in your profile (name, department, photo, bio, links, and optional details such as phone, address and blood group). Some fields are required before you may publish; the administrators decide which. For each detail you can see whether it is always public or whether you decide; details you do not make public stay private.
 - Write in the built-in editor: Markdown with a toolbar, live preview, pictures, a cover image, drafts and an "unsaved changes" warning. Pick an article type (research paper, essay, opinion, tutorial, campus news, interview, review, creative writing), a department and a language.
 - Submit for review. A moderator publishes it (optionally with a review label), asks for changes (with a note) or declines it. You are emailed at each decision.
 - Protect your account with **two-step sign-in** (authenticator app or email code), backup codes, trusted browsers, and a list of every browser you are signed in on.

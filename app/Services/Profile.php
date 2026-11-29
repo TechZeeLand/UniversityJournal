@@ -32,6 +32,7 @@ final class Profile
     {
         $out = [];
         foreach (self::required($role) as $f) {
+            if ($f === 'photo_path' && ProfileFields::photoOptional($p)) continue;   // women are never forced to upload a photo
             $v = $p[$f] ?? null;
             if ($v === null || trim((string) $v) === '' || (string) $v === '0') $out[] = $f;
         }
