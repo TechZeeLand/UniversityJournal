@@ -1,6 +1,9 @@
 # Progress
 
-Last updated: 2026-11-29 (fifth session). All 6 requests of 2026-11-29 are now written. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 173 PHP files, 1462 language keys per language, EN/BN parity). Please build and test, newest first. **This update has a NEW CONTAINER (the PDF maker): redeploy the whole stack with "Re-build image" on.**
+Last updated: 2026-11-29 (sixth session: PDF maker fix; you have tested every update so far). All 6 requests of 2026-11-29 are now written. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 173 PHP files, 1462 language keys per language, EN/BN parity). Please build and test, newest first. **This update has a NEW CONTAINER (the PDF maker): redeploy the whole stack with "Re-build image" on.**
+
+## Sixth session: bug fix after your test
+You tested the fifth update: everything works except the magazine PDF (`HTTP 422 ... 'super' object has no attribute 'transform'`). Cause: WeasyPrint 62.3 is incompatible with pydyf 0.11+ for pictures drawn with `object-fit` (the cover). Fix: `pdf/Dockerfile` pins `pydyf==0.10.0`. **Redeploy with Re-build image** (only the `pdf` container changes), then Settings > Printing > Test the PDF maker, then download a magazine again (cover, contents page numbers, QR codes). If a new error appears, send me its text.
 
 ## Done this session (fifth), your answers applied - written, UNTESTED
 

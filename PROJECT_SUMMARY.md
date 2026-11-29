@@ -148,3 +148,8 @@ You answered: separate, independent PDF maker (also for single articles); ready 
 **Redeploy note:** a second container (`university-journal-pdf`) is built from `pdf/`; use Re-build image.
 **Next (my proposal):** fix what your tests find, then Phase 1G-b (notification bell, command palette, PWA).
 
+
+## 16. Sixth session, 2026-11-29: first test of the fifth update
+**You have tested every update so far** (sessions 1 to 5 all worked, "everything is perfect"), except one bug: the magazine PDF failed with `HTTP 422 could not render: 'super' object has no attribute 'transform'`.
+**Cause and fix:** WeasyPrint 62.3 breaks with pydyf 0.11 or newer when a page has a picture drawn with `object-fit` (the magazine cover); article PDFs do not hit it. `pdf/Dockerfile` now pins `pydyf==0.10.0`. Redeploy with **Re-build image** so the PDF maker container is rebuilt.
+
