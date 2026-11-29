@@ -1,17 +1,61 @@
 # Progress
 
-Last updated: 2026-11-29 (fourth session: your 6 new requests; 1 (first part), 2, 3, 4, 6 written, 5 not started). Still written WITHOUT PHP in my sandbox: static checks only, see tools/static-lint.py (passes: 155 PHP files, 1277 language keys per language, EN/BN parity). Please build and test, newest first.
+Last updated: 2026-11-29 (fifth session). All 6 requests of 2026-11-29 are now written. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 173 PHP files, 1462 language keys per language, EN/BN parity). Please build and test, newest first. **This update has a NEW CONTAINER (the PDF maker): redeploy the whole stack with "Re-build image" on.**
 
-## Your 6 requests of 2026-11-29 (recorded here; the order is the order you gave)
+## Done this session (fifth), your answers applied - written, UNTESTED
+
+**A. Independent PDF maker (your answer 1).** New folder `pdf/` = its own container `university-journal-pdf` (Python + WeasyPrint, Noto fonts for Bangla/Arabic/Latin, QR codes). It is listed in `docker-compose.yml` as a second service, not published to the internet, and shares a token with the site (default: your `APP_KEY`; or set `PDF_TOKEN`). API: `POST /render` with a complete HTML page, returns a PDF; it refuses to fetch anything from the network. `pdf/README.md` explains how to reuse it. The site side is `Services/PdfClient.php` (talks to it) and `Services/PdfDoc.php` (builds the documents; pictures are inlined so the maker never goes online). Style: `app/views/pdf/pdf.css`.
+- **Articles use it too**: the Print page now has **Download PDF** (`/article/<id>/pdf`) next to the browser-print button. If the maker is down, you get the Print page with a notice. Ads print with an "Ad / Sponsored by" line.
+- **Settings > Printing**: new "Make PDF files with the separate PDF maker" switch and a **Test the PDF maker** button (checks the container and makes a tiny PDF with a QR code and Bangla text).
+
+**B. Ads (your answer 3)** - Moderator/Tech portal > **Ads**. An ad = an article plus sponsor, so it keeps its own page, tags, reactions, comments, print/PDF.
+- New ad: either **write a new sponsored article** (title, summary, text, language, type, tags, cover; published at once, written under your account, shown as sponsored) or **use an article already published** (give its number). Fields: sponsor name, sponsor website, private payment note, start and end date, priority 1-5, where it is featured (**home page, Explore, under articles**), active/paused. Edit, pause/resume, remove (the article stays as an ordinary article; staff-written ad articles can also be deleted with it).
+- Everywhere an ad article appears it has an **Ad badge** and shows the sponsor instead of an author; its article page shows a "Sponsored" card and a disclosure line. Featured spots pick a running ad at random, weighted by priority, never the article you are reading. Searching also finds a sponsor's name.
+- **Settings > Ads**: show ads on/off, how many on the home page (default 2), at the top of Explore (1), under an article (1); 0 to 4 each.
+- Ads can be added to a magazine like any article (tick "Only ads" in the picker).
+
+**C. Magazines (your answers 2 and 4)** - Moderator/Tech portal > **Magazines**. Never public; made to be printed and sold.
+- Create an issue (title, language), then: title, subtitle, issue label (e.g. "Issue 3, Winter 2026"), date, paper (A4, A5, Letter), portrait **cover picture**, contents page on/off, **editorial**, back-cover text, status (draft / ready to print / printed).
+- **Pages** (in order, move up/down, remove): **articles and ads** picked from a searchable list (the same article can be added twice), **text pages** (Markdown), **picture pages**. Layouts per page: for articles *full page*, *two columns*, *feature (big cover)*, *continue on the same page*; text pages *one/two columns/continue*; pictures *with margins / across the page*.
+- **Every article and ad carries a QR code** (opens it online) with its address, switchable per page (on by default).
+- **Download PDF** and **Open PDF in a new tab**: cover (full page), contents with page numbers, editorial, all pages in order, back cover, running footer with the issue name and page numbers. Articles that are not published are skipped (marked in the list).
+
+**D. Request 1 completed (everything configurable)** beyond the University section of the last session:
+- **Settings > Profile rules**: optional **list of academic sessions** and **list of designations** (one per line); when filled, profiles show a dropdown instead of free text.
+- **Settings > Engagement**: which **review labels** moderators can give, which **comment-report reasons** are offered ("Other" always), which **share buttons** show.
+- **Settings > Look and size** (new): corner roundness (sharp/soft/very round), page width (narrow/normal/wide), text size (smaller/normal/larger).
+- **Settings > everything** (new tab "All settings"): one searchable list of every setting; links to each.
+- **Site content > Texts** now also edits **role names**, the **moderator and Tech portal wording**, and the **settings labels** (plus the earlier Articles / Writing / Accounts sections).
+- Together with last session (faculties, departments, article types, menus, pages, branding, colours, Printing, Ads...), everything that a visitor sees or an admin chooses is now editable from the Tech portal, except the items under "Fixed on purpose" below.
+
+**Fixed on purpose** (cannot be settings, would break the site): the five roles and what each may do; the article workflow statuses; the languages the interface exists in (English, Bangla; articles may also be Arabic) because each needs translations; the database structure.
+
+**Test checklist (newest first)**
+- [ ] **Redeploy with Re-build image** (a second container, `university-journal-pdf`, is built: first build downloads WeasyPrint and fonts, a few minutes). Check both containers are healthy.
+- [ ] Settings > Printing > **Test the PDF maker**: OK message. If it fails, check the container logs; confirm `PDF_URL` is `http://pdf:8080` and the token matches.
+- [ ] Open an article > Print / PDF > **Download PDF**: masthead, text, QR code; try a Bangla and an Arabic article (shaping, direction), a long one (page breaks), one with a cover and inline pictures.
+- [ ] **Ads**: Ads > New ad > write a new sponsored article; see it on the home page, Explore, under another article, with the Ad badge; pause it; set dates in the past (not featured); "use an existing article"; priority; Settings > Ads counts; search by sponsor name; ad article page (Sponsored card, no author).
+- [ ] **Magazines**: new issue, cover picture, editorial, add 3 articles + 1 ad + a text page + a picture page in different layouts, reorder, Download PDF: cover full page, contents with correct page numbers, QR codes, footer; A5 and Letter; delete a page; an unpublished article is skipped.
+- [ ] Moderator and tech admin both see Ads and Magazines (tech admin = moderator + more).
+- [ ] **Settings**: Profile rules lists (profile form shows a dropdown); Engagement switches (review labels, report reasons, share buttons); Look and size (reload, check page width/roundness/size); All settings tab and its search; Texts > Roles, Moderator and Tech portals, Settings labels.
+- [ ] Everything from the previous session's checklist below (University, search, print page, departments).
+
+**Things I could not verify** (no PHP/Docker here): WeasyPrint features I rely on - `target-counter()` page numbers in the contents, `leader()` dots, named page `cover` with zero margins, negative margins on the "feature" layout, CSS columns - are documented as supported in version 62, but real output may need small CSS tweaks in `app/views/pdf/pdf.css`; send me a PDF screenshot or description and I will adjust. Noto font names in the PDF maker are my best knowledge of the Debian packages.
+
+## Your 6 requests of 2026-11-29
 | # | Request | State |
 |---|---|---|
-| 1 | Departments configurable, and EVERYTHING about the university and the website editable from the tech admin | **Part 1 done** (faculties, departments, article types, more editable texts, public Departments page). The "everything" audit continues, see "Still hard-coded" below |
-| 2 | Searching tags in the search bar gives no result | **Fixed** |
-| 3 | Home page needs a search button | **Done** |
-| 4 | Every article gets a print button for an awesome PDF | **Done** (print page + settings) |
-| 5 | Moderators and tech admins get a page to select articles, add text and images, add ads and build a printable university magazine | **NOT started** (next phase, questions below) |
-| 6 | Tech admins have ALL features and powers of moderators | **Done** (audit below) |
+| 1 | Departments configurable and EVERYTHING configurable from the tech admin | **Done** (sessions 4 and 5) |
+| 2 | Tag search | **Done** (session 4) |
+| 3 | Home page search button | **Done** (session 4) |
+| 4 | Print button, awesome PDF on every article | **Done**: browser print page (session 4) + server PDF download (session 5) |
+| 5 | Magazine builder with articles, text/images, ads | **Done** (session 5) |
+| 6 | Tech admin has all moderator powers | **Done** (session 4) |
 
+## Next (my proposal)
+Fix whatever your tests find (PDF styling is the likeliest), then Phase 1G-b (notification bell, command palette, PWA) and anything you add.
+
+## Session 4 notes (kept for the test checklist)
 ## Done: your requests 1-4 and 6 (2026-11-29, fourth session) - written, UNTESTED
 **2. Tag search.** Cause: the search bar looked only at title, summary and author name; tags live in their own tables, and only the `?tag=` link searched them. Now the search also matches tag names and tag addresses, and a leading `#` is ignored (`#physics` works). Placeholder text now says "Search titles, authors and #tags...".
 **3. Home search.** A search bar with a **Search** button sits in the home hero, above the two big buttons; it opens `/explore?q=...`. Tech portal > Settings > Home page > **Show the search bar on the home page** (on by default).
@@ -35,22 +79,6 @@ Last updated: 2026-11-29 (fourth session: your 6 new requests; 1 (first part), 2
 - [ ] **Print**: open an article, press Print / PDF; try with cover, with and without QR code and link addresses; save as PDF; check Bangla/Arabic articles and a long article (page breaks, running footer). Settings > Printing: A4 vs Letter, sans, footer note, switch printing off (buttons disappear, /print gives 404).
 - [ ] **Texts**: Site content > Texts > Articles, explore and printing: change a wording, see it.
 - [ ] **Tech admin as moderator**: with SMTP, submit an article: tech admins with confirmed emails get the mail too.
-
-## Questions for you (request 5, the magazine builder) - please answer when you can
-1. **Output**: a printable PDF made by the browser (like article printing) is my plan: no server software needed. Is that enough, or do you want a downloadable PDF file made on the server (needs adding a PDF library, which I can include in the Docker image)?
-2. **Page layout**: shall I offer a few ready layouts per page (full-page article, two-column article, cover page, table of contents, ad page, text/image page, photo spread), which the editor picks from? (my proposal, simplest for editors)
-3. **Ads**: simple image ads you upload (with a link and an advertiser name), placed as full page, half page or quarter page? Do you also want an "Advertise" management page (the `/advertise` placeholder), or only ads inside magazines for now?
-4. **Issues**: a magazine = one "issue" (title, issue number, date, cover, editorial note, list of pages). Saved drafts, publish a finished issue so people can read or download it from a public "Collections / Magazine" page (the `/collections` placeholder)?
-Until you answer I will build my proposal (browser PDF, ready layouts, image ads, issues saved as drafts, optional public page).
-
-## Still hard-coded (the "EVERYTHING configurable" audit, request 1; tell me which of these you really want, I will do them in this order)
-- Academic sessions and designations are free text on profiles (no fixed list); a managed list (dropdown) is possible if you want one.
-- The three review labels (none / editor reviewed / peer reviewed) and the comment-report reasons (spam, abuse, off topic, other) are fixed in code; their wording is now editable but the set is not.
-- Share networks (Facebook, X, WhatsApp, Telegram, LinkedIn, email) are fixed; each one cannot be switched off separately yet.
-- Roles are fixed (student, teacher, moderator, tech admin, reader) because permissions depend on them; their display names can be changed under Texts.
-- Wording of the moderator/tech portals themselves is not in the Texts editor (public wording is).
-- Most remaining visual details (spacing, corner radius, header layout) are not settings.
-- A "Settings > Everything" overview page that lists every setting in one searchable place.
 
 ## Previous sessions
 ## Done: Phase 1G-a "Tags and editing published articles" (2026-11-28, third session) - written, UNTESTED (static lint passes: 144 PHP files, 1206 language keys per language, EN/BN parity)

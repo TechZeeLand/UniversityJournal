@@ -117,6 +117,11 @@ final class AccountController
         // Students have a session, everyone else a designation; keep the other value untouched.
         if ($role === 'student') $in['designation'] = (string) ($p['designation'] ?? '');
         else $in['academic_session'] = (string) ($p['academic_session'] ?? '');
+        // When the Tech portal keeps a managed list, only a listed value (or the one already saved) is accepted.
+        foreach (['academic_session' => 'academic_sessions_list', 'designation' => 'designations_list'] as $field => $listKey) {
+            $list = Profile::lines($listKey);
+            if ($list && $in[$field] !== '' && !in_array($in[$field], $list, true) && $in[$field] !== (string) ($p[$field] ?? '')) $in[$field] = (string) ($p[$field] ?? '');
+        }
 
         $errors = [];
         if ($in['email'] !== '' && !filter_var($in['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = t('profile.err_email');

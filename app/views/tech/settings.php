@@ -10,6 +10,7 @@ use App\Core\{Csrf, View};
       <?php foreach ($groups as $g => $def): ?>
         <a href="/tech/settings/<?= e($g) ?>"<?= $g === $group ? ' aria-current="page"' : '' ?>><?= icon($def['icon']) ?> <?= e(t('settings.tab.' . $g)) ?></a>
       <?php endforeach; ?>
+      <a href="/tech/settings/all"><?= icon('search') ?> <?= e(t('setall.title')) ?></a>
     </nav>
 
     <?php if ($idInfo !== null): $seq = $idInfo['mode'] === 'sequential'; ?>
@@ -46,6 +47,7 @@ use App\Core\{Csrf, View};
       <div class="alert alert-info" role="note"><?= icon('info') ?><span><?= e(t('readers.intro')) ?><br>
         <?= e(t('readers.redirect')) ?> <code><?= e(\App\Services\GoogleAuth::redirectUri()) ?></code></span></div>
     <?php endif; ?>
+    <?php if ($group === 'print') View::partial('tech/_pdf_tools', []); ?>
     <?php if ($group === 'email') View::partial('tech/_email_tools', ['mailLog' => $mailLog, 'mailTo' => $mailTo]); ?>
     <?php if ($group === 'twofactor'): ?>
       <div class="alert alert-info" role="note"><?= icon('info') ?><span><?= e(t('twofa.intro')) ?>
@@ -75,7 +77,7 @@ use App\Core\{Csrf, View};
             <span class="label"><?= e(t('set.' . $k)) ?></span>
             <div class="checks">
               <?php foreach ($f['options'] as $o): ?>
-                <label class="check"><input type="checkbox" name="<?= e($k) ?>[]" value="<?= e($o) ?>"<?= in_array($o, $on, true) ? ' checked' : '' ?>> <?= e(t('profile.f.' . $o)) ?></label>
+                <label class="check"><input type="checkbox" name="<?= e($k) ?>[]" value="<?= e($o) ?>"<?= in_array($o, $on, true) ? ' checked' : '' ?>> <?= e(t(($f['label_prefix'] ?? 'profile.f.') . $o)) ?></label>
               <?php endforeach; ?>
             </div>
           <?php else: ?>

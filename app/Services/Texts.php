@@ -20,6 +20,9 @@ final class Texts
         'articles' => ['art.', 'explore.', 'eng.', 'print.', 'dept.', 'tags.'],
         'writing' => ['write.', 'rev.', 'review.'],
         'accounts' => ['dash.', 'profile.', 'reg.', 'acct.'],
+        'roles' => ['role.'],
+        'portals' => ['portal.', 'users.', 'import.', 'resets.', 'tech.', 'uni.', 'mag.', 'ads.', 'menus.', 'backups.', 'audit.', 'sec.', 'id.'],
+        'settingslabels' => ['settings.', 'set.'],
     ];
     public const LOCALES = ['en', 'bn'];
     public const MAX_LEN = 1000;

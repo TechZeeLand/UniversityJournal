@@ -27,7 +27,7 @@ final class ArticleController
         $n = max(4, min(40, (int) setting('home_latest_count', '20')));
         $latest = setting('home_show_latest', '1') === '1' ? Articles::latest($n) : [];
         $popular = $latest ? Articles::search(['sort' => 'most_read', 'period' => '30d'], 1, 5)['rows'] : [];
-        View::render('pages/home', ['title' => null, 'latest' => $latest, 'popular' => $popular, 'stats' => Articles::stats()]);
+        View::render('pages/home', ['title' => null, 'latest' => $latest, 'popular' => $popular, 'stats' => Articles::stats(), 'ads' => \App\Services\Ads::pick('home')]);
     }
 
     public static function explore(): void
@@ -51,6 +51,7 @@ final class ArticleController
         View::render('pages/explore', [
             'title' => t('nav.explore'), 'f' => $f, 'rows' => $res['rows'], 'total' => $res['total'], 'page' => $page, 'per' => $per,
             'types' => Articles::types(), 'departments' => Profile::departments(),
+            'ads' => $page === 1 ? \App\Services\Ads::pick('explore') : [],
         ]);
     }
 
@@ -83,6 +84,7 @@ final class ArticleController
             'saved' => Engagement::bookmarked((int) $a['id'], $u ? (int) $u['id'] : null),
             'comments' => ($published && Engagement::commentsOn()) ? Engagement::comments((int) $a['id'], $isAdmin) : [],
             'related' => $published ? Articles::related($a, 3) : [],
+            'ads' => $published ? \App\Services\Ads::pick('article', (int) $a['id']) : [],
             'canModerate' => $isAdmin,
             'meta' => ['description' => Articles::excerpt($a, 200), 'image' => $a['cover_path'] ? '/uploads/' . $a['cover_path'] : null, 'type' => 'article'],
         ]);
@@ -106,6 +108,24 @@ final class ArticleController
             'tags' => $published ? \App\Services\Tags::forArticle((int) $a['id']) : [],
             'draft' => !$published,
         ], false);
+    }
+
+    /** The article as a PDF file made by the separate PDF maker. Falls back to the browser print page when the maker is not available. */
+    public static function pdf(string $id): void
+    {
+        if (setting('print_enabled', '1') !== '1') abort(404);
+        $a = ctype_digit($id) ? Articles::find((int) $id) : null;
+        if ($a === null) abort(404);
+        $u = Auth::user();
+        $published = $a['status'] === 'published' && $a['author_status'] === 'active';
+        if (!$published && ($u === null || ((int) $u['id'] !== (int) $a['author_id'] && !Auth::isAdmin($u)))) abort(404);
+        if (!\App\Services\PdfClient::enabled()) redirect('/article/' . (int) $a['id'] . '/print');
+        $pdf = \App\Services\PdfClient::render(\App\Services\PdfDoc::articleDoc($a, setting('print_show_qr', '1') === '1'), (string) $a['title'], $err);
+        if ($pdf === null) {
+            error_log('PDF maker failed: ' . $err);
+            redirect('/article/' . (int) $a['id'] . '/print?pdf=down');
+        }
+        \App\Services\PdfClient::send($pdf, 'article-' . (int) $a['id'] . '-' . $a['slug'] . '.pdf');
     }
 
     // ---- reactions, comments, share ---------------------------------------------------------------

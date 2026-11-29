@@ -33,7 +33,7 @@ $one = function (array $c, bool $isReply) use ($cu, $canModerate, $id, $reported
           <?php else: ?>
           <details class="report-box"><summary class="link-btn"><?= icon('flag') ?> <?= e(t('bm.report')) ?></summary>
             <form method="post" action="/comment/<?= (int) $c['id'] ?>/report" class="report-form"><?= Csrf::field() ?>
-              <select name="reason" aria-label="<?= e(t('bm.reason')) ?>"><?php foreach (Engagement::REPORT_REASONS as $rs): ?><option value="<?= e($rs) ?>"><?= e(t('bm.r_' . $rs)) ?></option><?php endforeach; ?></select>
+              <select name="reason" aria-label="<?= e(t('bm.reason')) ?>"><?php foreach (Engagement::reasons() as $rs): ?><option value="<?= e($rs) ?>"><?= e(t('bm.r_' . $rs)) ?></option><?php endforeach; ?></select>
               <button class="btn btn-ghost btn-sm" type="submit"><?= e(t('bm.send_report')) ?></button>
             </form></details>
           <?php endif; ?>

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AccountController, ArticleController, AuthController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, SiteAdminController, TechController, UniversityController, WriterController};
+use App\Controllers\{AccountController, ArticleController, AuthController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
 use App\Core\{DB, I18n, Theme, View};
 
 /** @var App\Core\Router $router */
@@ -105,12 +105,35 @@ $router->post('/moderator/resets/{id}/reject', [ModeratorController::class, 'res
 $router->get('/tech', [TechController::class, 'index']);
 $router->get('/tech/audit', [TechController::class, 'audit']);
 $router->get('/tech/settings', [TechController::class, 'settingsIndex']);
+$router->get('/tech/settings/all', [TechController::class, 'settingsAll']);   // before {group}
 $router->post('/tech/settings/id-mode', [TechController::class, 'idModeSave']);   // before {group}
 $router->post('/tech/settings/colors/preview', [TechController::class, 'colorPreview']);
 $router->post('/tech/email/test', [TechController::class, 'emailTest']);
 $router->get('/tech/settings/{group}', [TechController::class, 'settings']);
 $router->post('/tech/settings/{group}', [TechController::class, 'settingsSave']);
 $router->post('/tech/branding/{slot}', [TechController::class, 'brandingSave']);
+
+$router->post('/tech/pdf/test', [SiteAdminController::class, 'pdfTest']);
+// ads (moderators and tech admins)
+$router->get('/moderator/ads', [AdsController::class, 'index']);
+$router->get('/moderator/ads/new', [AdsController::class, 'create']);
+$router->post('/moderator/ads', [AdsController::class, 'store']);
+$router->get('/moderator/ads/{id}', [AdsController::class, 'edit']);
+$router->post('/moderator/ads/{id}', [AdsController::class, 'update']);
+$router->post('/moderator/ads/{id}/status', [AdsController::class, 'status']);
+$router->post('/moderator/ads/{id}/remove', [AdsController::class, 'remove']);
+
+// print magazines (moderators and tech admins)
+$router->get('/moderator/magazines', [MagazineController::class, 'index']);
+$router->post('/moderator/magazines', [MagazineController::class, 'create']);
+$router->get('/moderator/magazines/{id}', [MagazineController::class, 'edit']);
+$router->post('/moderator/magazines/{id}', [MagazineController::class, 'update']);
+$router->post('/moderator/magazines/{id}/delete', [MagazineController::class, 'delete']);
+$router->post('/moderator/magazines/{id}/items', [MagazineController::class, 'itemAdd']);
+$router->post('/moderator/magazines/{id}/items/{iid}', [MagazineController::class, 'itemUpdate']);
+$router->post('/moderator/magazines/{id}/items/{iid}/delete', [MagazineController::class, 'itemDelete']);
+$router->post('/moderator/magazines/{id}/items/{iid}/move', [MagazineController::class, 'itemMove']);
+$router->get('/moderator/magazines/{id}/pdf', [MagazineController::class, 'pdf']);
 
 // university structure: faculties, departments, article types (Tech portal)
 $router->get('/tech/university', [UniversityController::class, 'index']);
@@ -172,6 +195,7 @@ $router->post('/write/{id}/delete', [WriterController::class, 'delete']);
 
 // ---- reading, explore, reacting ----
 $router->get('/explore', [ArticleController::class, 'explore']);
+$router->get('/article/{id}/pdf', [ArticleController::class, 'pdf']);
 $router->get('/article/{id}/print', [ArticleController::class, 'printView']);   // before {id}/{slug}
 $router->get('/article/{id}', fn(string $id) => ArticleController::show($id));
 $router->get('/article/{id}/{slug}', fn(string $id, string $slug) => ArticleController::show($id, $slug));

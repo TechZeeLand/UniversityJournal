@@ -3,7 +3,7 @@ use App\Services\Articles;
 use App\Core\Theme;
 /** @var array $a @var string $html @var ?string $authorPath @var array $tags @var bool $draft */
 $loc = \App\Core\I18n::locale();
-$by = display_name($a);
+$by = byline_name($a);
 $size = setting('print_page_size', 'a4') === 'letter' ? 'Letter' : 'A4';
 $sans = setting('print_font', 'print_serif') === 'print_sans';
 $note = localized_setting('print_footer_note');
@@ -35,7 +35,9 @@ $deptName = Articles::deptName($a);
       <label><input type="checkbox" data-pp="qr" <?= $showQr ? 'checked' : '' ?>> <?= e(t('print.opt_qr')) ?></label>
       <label><input type="checkbox" data-pp="links" <?= $showLinks ? 'checked' : '' ?>> <?= e(t('print.opt_links')) ?></label>
     </div>
-    <button type="button" class="pp-go" data-pp-print><?= icon('printer') ?> <?= e(t('print.do')) ?></button>
+    <?php if (\App\Services\PdfClient::enabled()): ?><a class="pp-go" href="/article/<?= (int) $a['id'] ?>/pdf"><?= icon('file-pdf') ?> <?= e(t('print.download_pdf')) ?></a><?php endif; ?>
+    <button type="button" class="pp-go pp-alt" data-pp-print><?= icon('printer') ?> <?= e(t('print.do')) ?></button>
+    <?php if (($_GET['pdf'] ?? '') === 'down'): ?><p class="pp-hint" role="alert" style="color:#b42318"><?= e(t('print.pdf_down')) ?></p><?php endif; ?>
     <p class="pp-hint"><?= e(t('print.hint')) ?></p>
   </div>
 
@@ -54,7 +56,7 @@ $deptName = Articles::deptName($a);
       <?php if (trim((string) $a['summary']) !== ''): ?><p class="pp-dek"><?= e($a['summary']) ?></p><?php endif; ?>
       <p class="pp-by">
         <strong><?= e($by) ?></strong>
-        <span><?= e(role_label($a['role'])) ?><?= $deptName !== '' ? ' · ' . e($deptName) : '' ?></span>
+        <span><?= is_ad($a) ? e(t('ads.sponsored')) : e(role_label($a['role'])) . ($deptName !== '' ? ' · ' . e($deptName) : '') ?></span>
         <span><?php if ($a['published_at']): ?><?= e(fmt_date($a['published_at'])) ?> · <?php endif; ?><?= e(t('art.min_read', ['n' => num((int) $a['reading_minutes'])])) ?></span>
       </p>
       <?php if ($draft): ?><p class="pp-draft"><?= e(t('art.preview', ['status' => t('art.status_' . $a['status'])])) ?></p><?php endif; ?>

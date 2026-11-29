@@ -82,6 +82,8 @@ if ($f['to'] !== '') $active[] = [t('explore.to') . ' ' . $f['to'], $qs(['to' =>
         <?php if ($active): ?><a class="btn btn-ghost" href="/explore"><?= e(t('explore.reset')) ?></a><?php endif; ?>
       </div>
     <?php else: ?>
+      <?php if (!empty($ads)): ?><div class="sponsored"><p class="sponsored-label"><?= e(t('ads.title_public')) ?></p>
+        <div class="story-grid"><?php foreach ($ads as $ad) \App\Core\View::partial('partials/article_card', ['a' => $ad, 'v' => 'grid']); ?></div></div><?php endif; ?>
       <div class="story-grid">
         <?php foreach ($rows as $a) \App\Core\View::partial('partials/article_card', ['a' => $a, 'v' => 'grid']); ?>
       </div>

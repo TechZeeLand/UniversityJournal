@@ -98,6 +98,8 @@ final class TechSettings
             ]],
             'profiles' => ['icon' => 'id-card', 'fields' => [
                 ['key' => 'profile_required_student', 'type' => 'checks', 'options' => self::PROFILE_FIELDS_STUDENT, 'default' => '["full_name","department_id","academic_session","bio","photo_path"]', 'grp' => 'profiles'],
+                ['key' => 'academic_sessions_list', 'type' => 'textarea', 'max_len' => 4000, 'default' => '', 'grp' => 'profiles', 'heading' => 'set.h.lists'],
+                ['key' => 'designations_list', 'type' => 'textarea', 'max_len' => 4000, 'default' => '', 'grp' => 'profiles'],
                 ['key' => 'profile_required_teacher', 'type' => 'checks', 'options' => self::PROFILE_FIELDS_TEACHER, 'default' => '["full_name","department_id","designation","bio","photo_path"]', 'grp' => 'profiles'],
             ]],
             'readers' => ['icon' => 'user-plus', 'fields' => [
@@ -107,8 +109,20 @@ final class TechSettings
                 ['key' => 'google_client_id', 'type' => 'text', 'max_len' => 200, 'default' => '', 'grp' => 'readers'],
                 ['key' => 'google_client_secret', 'type' => 'secret', 'max_len' => 200, 'default' => '', 'grp' => 'readers'],
             ]],
+            'look' => ['icon' => 'sliders', 'fields' => [
+                ['key' => 'look_radius', 'type' => 'select', 'options' => ['look_r_sharp', 'look_r_soft', 'look_r_round'], 'default' => 'look_r_soft', 'grp' => 'look'],
+                ['key' => 'look_width', 'type' => 'select', 'options' => ['look_w_narrow', 'look_w_normal', 'look_w_wide'], 'default' => 'look_w_normal', 'grp' => 'look'],
+                ['key' => 'look_font', 'type' => 'select', 'options' => ['look_f_small', 'look_f_normal', 'look_f_large'], 'default' => 'look_f_normal', 'grp' => 'look'],
+            ]],
+            'ads' => ['icon' => 'megaphone', 'fields' => [
+                ['key' => 'ads_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'ads'],
+                ['key' => 'ads_home_count', 'type' => 'int', 'min' => 0, 'max' => 4, 'default' => '2', 'grp' => 'ads'],
+                ['key' => 'ads_explore_count', 'type' => 'int', 'min' => 0, 'max' => 4, 'default' => '1', 'grp' => 'ads'],
+                ['key' => 'ads_article_count', 'type' => 'int', 'min' => 0, 'max' => 4, 'default' => '1', 'grp' => 'ads'],
+            ]],
             'print' => ['icon' => 'printer', 'fields' => [
                 ['key' => 'print_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'print'],
+                ['key' => 'pdf_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'print'],
                 ['key' => 'print_page_size', 'type' => 'select', 'options' => ['a4', 'letter'], 'default' => 'a4', 'grp' => 'print'],
                 ['key' => 'print_font', 'type' => 'select', 'options' => ['print_serif', 'print_sans'], 'default' => 'print_serif', 'grp' => 'print'],
                 ['key' => 'print_show_cover', 'type' => 'bool', 'default' => '1', 'grp' => 'print'],
@@ -128,6 +142,9 @@ final class TechSettings
                 ['key' => 'publish_needs_review', 'type' => 'bool', 'default' => '1', 'grp' => 'engagement', 'heading' => 'set.h.publishing'],
                 ['key' => 'autosave_seconds', 'type' => 'int', 'min' => 0, 'max' => 300, 'default' => '8', 'grp' => 'engagement'],
                 ['key' => 'published_edit_mode', 'type' => 'select', 'options' => ['off', 'review', 'live'], 'default' => 'review', 'grp' => 'engagement'],
+                ['key' => 'review_labels_on', 'type' => 'checks', 'options' => ['editor_reviewed', 'peer_reviewed'], 'label_prefix' => 'art.label_', 'default' => '["editor_reviewed","peer_reviewed"]', 'grp' => 'engagement', 'heading' => 'set.h.sets'],
+                ['key' => 'report_reasons_on', 'type' => 'checks', 'options' => ['spam', 'abuse', 'offtopic'], 'label_prefix' => 'bm.r_', 'default' => '["spam","abuse","offtopic"]', 'grp' => 'engagement'],
+                ['key' => 'share_networks_on', 'type' => 'checks', 'options' => ['facebook', 'x', 'whatsapp', 'telegram', 'linkedin', 'email'], 'label_prefix' => 'set.net_', 'default' => '["facebook","x","whatsapp","telegram","linkedin","email"]', 'grp' => 'engagement'],
                 ['key' => 'tags_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'engagement', 'heading' => 'set.h.tags'],
                 ['key' => 'tags_max', 'type' => 'int', 'min' => 1, 'max' => 15, 'default' => '5', 'grp' => 'engagement'],
             ]],

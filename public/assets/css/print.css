@@ -60,3 +60,7 @@ body.pp-sans,body.pp-sans .pp-title,body.pp-sans .pp-body h2,body.pp-sans .pp-bo
   a{color:#000}
 }
 @page{@bottom-right{content:counter(page);font-size:8pt;color:#666}}
+
+.pp-go{display:inline-block;text-decoration:none}
+.pp-alt{background:#fff;color:#111;border:1px solid #999}
+.pp-bar a.pp-go{color:#fff}

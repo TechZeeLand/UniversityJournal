@@ -60,12 +60,20 @@ $isStudent = $u['role'] === 'student';
         <?php if ($isStudent): ?>
           <div class="field">
             <label for="academic_session"><?= e(t('profile.f.academic_session')) ?><?= $req('academic_session') ?></label>
+            <?php $list = \App\Services\Profile::lines('academic_sessions_list'); if ($list): if ($old['academic_session'] !== '' && !in_array($old['academic_session'], $list, true)) $list[] = $old['academic_session']; ?>
+              <select id="academic_session" name="academic_session"><option value=""></option><?php foreach ($list as $o): ?><option value="<?= e($o) ?>"<?= $old['academic_session'] === $o ? ' selected' : '' ?>><?= e($o) ?></option><?php endforeach; ?></select>
+            <?php else: ?>
             <input id="academic_session" name="academic_session" type="text" maxlength="40" value="<?= e($old['academic_session']) ?>" placeholder="2024-25">
+            <?php endif; ?>
           </div>
         <?php else: ?>
           <div class="field">
             <label for="designation"><?= e(t('profile.f.designation')) ?><?= $req('designation') ?></label>
+            <?php $list = \App\Services\Profile::lines('designations_list'); if ($list): if ($old['designation'] !== '' && !in_array($old['designation'], $list, true)) $list[] = $old['designation']; ?>
+              <select id="designation" name="designation"><option value=""></option><?php foreach ($list as $o): ?><option value="<?= e($o) ?>"<?= $old['designation'] === $o ? ' selected' : '' ?>><?= e($o) ?></option><?php endforeach; ?></select>
+            <?php else: ?>
             <input id="designation" name="designation" type="text" maxlength="120" value="<?= e($old['designation']) ?>">
+            <?php endif; ?>
           </div>
         <?php endif; ?>
       </div>

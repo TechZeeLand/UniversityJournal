@@ -13,6 +13,9 @@ $nets = [
   'linkedin' => ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' . $eu],
   'email' => [t('eng.share_email'), 'mailto:?subject=' . $et . '&body=' . $eu],
 ];
+$on = json_decode((string) setting('share_networks_on', '["facebook","x","whatsapp","telegram","linkedin","email"]'), true);
+$on = is_array($on) ? $on : [];
+$nets = array_filter($nets, static fn($k) => in_array($k, $on, true), ARRAY_FILTER_USE_KEY);
 ?>
 <div class="share" data-share-url="<?= e($u) ?>" data-share-title="<?= e($a['title']) ?>" data-share-count="/article/<?= (int) $a['id'] ?>/share">
   <span class="share-label"><?= icon('share') ?> <?= e(t('eng.share')) ?></span>

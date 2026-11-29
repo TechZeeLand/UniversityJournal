@@ -27,6 +27,7 @@ Think of it as a campus magazine that runs itself: writers write, moderators rev
 
 ### If you are a moderator (the magazine team)
 - Create and manage student and teacher accounts (one by one, or by importing a CSV file), approve password resets, review submitted articles, feature stories, and moderate comments and reader accounts.
+- Run **ads** (paid, sponsored articles with an Ad badge, featured on the home page, in Explore and under articles) and build the printed **magazine**: pick articles and ads, add text and picture pages, and download a print-ready PDF with a cover, contents, editorial and a QR code on every article. Magazines are never published on the site.
 
 ### If you are the technical administrator
 - A separate portal for **everything technical**, so the code rarely needs touching: the university's **faculties, departments and article types**, article **printing / PDF** options, branding (logo, favicon), the colour theme (palettes, light and dark, every surface and text colour), fonts, home page, menus, your own pages (About, Contact, Privacy, Terms and more, in English and Bangla), every wording on the site, sign-in rules, upload limits, email (SMTP), reader sign-up and Google sign-in, two-step sign-in rules, search and RSS, backups, and an audit log of who changed what.
@@ -46,6 +47,7 @@ The aim was a site that a small volunteer team can understand, host cheaply and 
 | Packaging | **One Docker image** running nginx, PHP-FPM and MariaDB together (supervisord) | One thing to deploy, one thing to back up |
 | Fonts and icons | Self-hosted, cached copies of the TechZeeLand font and icon services | Visitors make no requests to third parties |
 | Email | A small built-in SMTP client | Uses your own mail server; no outside service |
+| PDF files | A separate small **PDF maker** container (`pdf/`, Python + WeasyPrint, with Bangla and Arabic fonts) | Articles and magazines become PDFs without weighing down the site; it can be updated or reused on its own |
 
 Rules you will see throughout:
 - **Privacy first.** No analytics, trackers or third-party scripts. Passwords are hashed, authenticator secrets are encrypted, login attempts are rate limited, and every form is protected against forged requests.
@@ -59,6 +61,7 @@ app/          the PHP code: Core (engine), Controllers, Services, views (pages),
 public/       what the web server serves: CSS, JavaScript, the entry file index.php
 migrations/   numbered SQL files that build and upgrade the database automatically
 docker/       nginx, PHP, MariaDB and supervisor settings, start-up script
+pdf/          the independent PDF maker (its own container; see pdf/README.md)
 bin/          command-line helpers (demo content, password and two-step reset, backup)
 tools/        static-lint.py, a checker to run before publishing a change
 data/         ALL stored data (database, uploads, backups); never committed to Git
@@ -142,6 +145,7 @@ Everything the site stores is in **one folder** on the host (`DATA_DIR`, default
 - **Everyone gets "too many attempts" after a few wrong passwords:** the site only sees the proxy's address. Set `TRUSTED_PROXIES` to your reverse proxy's IP or network.
 - **The "Share" button of your phone does not appear:** browsers offer the native share sheet only on HTTPS. Use the site through its HTTPS address (copy buttons also work on plain HTTP).
 - **Emails are not sent:** check **Settings > Email**; it shows what the mail server answered. Gmail needs an app password (port 587, STARTTLS).
+- **"Download PDF" or the magazine PDF fails:** the PDF maker is a second container (`university-journal-pdf`). Check that it is running, then use **Settings > Printing > Test the PDF maker**. The site and the PDF maker share a token: by default your `APP_KEY` (or set `PDF_TOKEN` in both). The browser's Print page keeps working without it.
 - **Something looks old after an update:** hard refresh the browser (Ctrl+Shift+R).
 
 ---

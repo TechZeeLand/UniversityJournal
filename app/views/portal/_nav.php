@@ -10,6 +10,8 @@ $items = [
     'comments' => ['/moderator/comments', t('review.comments')],
     'readers' => ['/moderator/readers', t('review.readers')],
     'resets' => ['/moderator/resets', t('resets.title')],
+    'ads' => ['/moderator/ads', t('ads.title')],
+    'magazines' => ['/moderator/magazines', t('mag.title')],
 ];
 $items['security'] = ['/security', t('sec.title')];
 if (($actor['role'] ?? '') === 'tech_admin') {

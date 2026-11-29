@@ -13,10 +13,13 @@ final class ArticleImages
     /** @throws \RuntimeException message is a key under "profile." (err_photo_*) */
     public static function cover(array $f, int $userId): string { return self::store($f, $userId, true); }
 
+    /** A portrait picture (3:4), for magazine covers. @throws \RuntimeException */
+    public static function portrait(array $f, int $userId): string { return self::store($f, $userId, true, 3 / 4); }
+
     /** @throws \RuntimeException */
     public static function inline(array $f, int $userId): string { return self::store($f, $userId, false); }
 
-    private static function store(array $f, int $userId, bool $crop): string
+    private static function store(array $f, int $userId, bool $crop, float $ratio = 16 / 9): string
     {
         $err = (int) ($f['error'] ?? UPLOAD_ERR_NO_FILE);
         if ($err !== UPLOAD_ERR_OK) throw new \RuntimeException(in_array($err, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 'err_photo_size' : 'err_photo_upload');
@@ -35,12 +38,12 @@ final class ArticleImages
         $h = imagesy($src);
 
         if ($crop) {
-            // largest 16:9 area from the middle, then 1600x900
+            // largest area of the wanted shape (16:9 by default) from the middle, then at most 1600 wide
             $cw = $w;
-            $ch = (int) round($w * 9 / 16);
-            if ($ch > $h) { $ch = $h; $cw = (int) round($h * 16 / 9); }
+            $ch = (int) round($w / $ratio);
+            if ($ch > $h) { $ch = $h; $cw = (int) round($h * $ratio); }
             $dw = min(1600, $cw);
-            $dh = (int) round($dw * 9 / 16);
+            $dh = (int) round($dw / $ratio);
             $dst = imagecreatetruecolor($dw, $dh);
             imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
             imagecopyresampled($dst, $src, 0, 0, intdiv($w - $cw, 2), intdiv($h - $ch, 2), $dw, $dh, $cw, $ch);

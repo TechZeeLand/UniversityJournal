@@ -61,6 +61,13 @@ final class TechController
         redirect('/tech/settings/accounts');
     }
 
+    /** Every setting of every tab in one searchable list, each linking to its tab. */
+    public static function settingsAll(): void
+    {
+        $actor = Auth::needRole('tech_admin');
+        View::render('tech/settings_all', ['title' => t('setall.title'), 'actor' => $actor, 'groups' => \App\Services\TechSettings::groups()]);
+    }
+
     public static function settings(string $group): void
     {
         $actor = Auth::needRole('tech_admin');

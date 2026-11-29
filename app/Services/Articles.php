@@ -12,13 +12,22 @@ final class Articles
     public const PERIODS = ['7d' => 7, '30d' => 30, '1y' => 365];
     public const LABELS = ['none', 'editor_reviewed', 'peer_reviewed'];
 
+    /** The review labels moderators may give (none is always allowed; the Tech portal switches the others). @return list<string> */
+    public static function labels(): array
+    {
+        $on = json_decode((string) setting('review_labels_on', '["editor_reviewed","peer_reviewed"]'), true);
+        return array_values(array_merge(['none'], array_intersect(['editor_reviewed', 'peer_reviewed'], is_array($on) ? $on : [])));
+    }
+
     private const SELECT = 'a.id, a.author_id, a.type_id, a.department_id, a.lang, a.title, a.slug, a.summary, a.cover_path, a.status, a.review_label,
         a.is_featured, a.like_count, a.dislike_count, a.comment_count, a.view_count, a.share_count, a.reading_minutes, a.published_at, a.created_at, a.updated_at,
         t.name_en AS type_en, t.name_bn AS type_bn, t.slug AS type_slug, d.name_en AS dept_en, d.name_bn AS dept_bn,
         u.uid, u.role, u.status AS author_status, u.public_id, u.public_no, u.public_slug,
-        p.full_name, p.full_name_bn, p.photo_path, p.profile_complete, p.is_public';
+        p.full_name, p.full_name_bn, p.photo_path, p.profile_complete, p.is_public,
+        adv.id AS ad_id, adv.sponsor_name AS ad_sponsor, adv.sponsor_url AS ad_url, adv.status AS ad_status';
     private const FROM = 'FROM articles a JOIN users u ON u.id = a.author_id LEFT JOIN user_profiles p ON p.user_id = u.id
-        LEFT JOIN article_types t ON t.id = a.type_id LEFT JOIN departments d ON d.id = a.department_id';
+        LEFT JOIN article_types t ON t.id = a.type_id LEFT JOIN departments d ON d.id = a.department_id
+        LEFT JOIN ads adv ON adv.article_id = a.id';
 
     // ---- small helpers -------------------------------------------------------------------------
 
@@ -125,9 +134,9 @@ final class Articles
             $like = '%' . addcslashes(mb_substr($q, 0, 80), '%_\\') . '%';
             $sl = self::slugify(mb_substr($q, 0, 80));
             $slugLike = ($sl === 'article' && mb_strtolower($q) !== 'article') ? $like : '%' . addcslashes($sl, '%_\\') . '%';
-            $where[] = '(a.title LIKE ? OR a.summary LIKE ? OR p.full_name LIKE ? OR p.full_name_bn LIKE ?'
+            $where[] = '(a.title LIKE ? OR a.summary LIKE ? OR p.full_name LIKE ? OR p.full_name_bn LIKE ? OR adv.sponsor_name LIKE ?'
                 . ' OR EXISTS (SELECT 1 FROM article_tags qx JOIN tags qg ON qg.id = qx.tag_id WHERE qx.article_id = a.id AND (qg.name LIKE ? OR qg.slug LIKE ?)))';
-            array_push($params, $like, $like, $like, $like, $like, $slugLike);
+            array_push($params, $like, $like, $like, $like, $like, $like, $slugLike);
         }
         if (($f['type'] ?? '') !== '') { $where[] = 't.slug = ?'; $params[] = (string) $f['type']; }
         if (!empty($f['dept'])) { $where[] = 'a.department_id = ?'; $params[] = (int) $f['dept']; }
@@ -161,6 +170,13 @@ final class Articles
         $off = (max(1, $page) - 1) * $per;
         $rows = DB::all('SELECT ' . self::SELECT . ', a.body ' . self::FROM . " WHERE $w ORDER BY $order LIMIT $per OFFSET $off", $params);
         return ['rows' => $rows, 'total' => $total];
+    }
+
+    /** Rows for a custom condition (used by ads and the magazine picker). $where must be a safe SQL fragment using the aliases a, u, p, t, d, adv; values go in $params. */
+    public static function rows(string $where, array $params, string $order, int $limit, bool $withBody = false, int $offset = 0): array
+    {
+        $limit = max(1, min(200, $limit));
+        return DB::all('SELECT ' . self::SELECT . ($withBody ? ', a.body' : '') . ' ' . self::FROM . " WHERE $where ORDER BY $order LIMIT $limit OFFSET " . max(0, $offset), $params);
     }
 
     /** The reading list of one person: published articles they bookmarked, newest bookmark first. @return array{rows:list<array>, total:int} */
@@ -264,7 +280,7 @@ final class Articles
 
     public static function review(int $id, string $action, int $by, string $note = '', string $label = 'none'): bool
     {
-        $label = in_array($label, self::LABELS, true) ? $label : 'none';
+        $label = in_array($label, self::labels(), true) ? $label : 'none';
         $note = mb_substr(trim($note), 0, 1500);
         $sql = match ($action) {
             'publish' => "UPDATE articles SET status = 'published', published_at = COALESCE(published_at, NOW()), review_label = ?, review_note = ?, reviewed_by = ? WHERE id = ? AND status IN ('submitted','archived','changes_requested')",

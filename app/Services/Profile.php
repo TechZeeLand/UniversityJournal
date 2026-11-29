@@ -7,6 +7,18 @@ use App\Core\{DB, I18n, Settings};
 /** Profile rules: which fields a student or teacher must complete before publishing (set in the Tech portal). */
 final class Profile
 {
+    /** A managed list (one entry per line) from Settings: sessions or designations. Empty = free text. @return list<string> */
+    public static function lines(string $key): array
+    {
+        $out = [];
+        foreach (preg_split('/\R/u', (string) \App\Core\Settings::get($key, '')) ?: [] as $l) {
+            $l = mb_substr(trim($l), 0, 120);
+            if ($l !== '' && !in_array($l, $out, true)) $out[] = $l;
+            if (count($out) >= 300) break;
+        }
+        return $out;
+    }
+
     /** @return string[] profile column names required for this role */
     public static function required(string $role): array
     {

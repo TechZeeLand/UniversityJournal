@@ -300,4 +300,17 @@ final class SiteAdminController
         }
         redirect('/tech/backups');
     }
+
+    /** Ask the PDF maker for a tiny test page. */
+    public static function pdfTest(): void
+    {
+        self::actor();
+        $h = \App\Services\PdfClient::health();
+        if ($h['ok']) {
+            $pdf = \App\Services\PdfClient::render(\App\Services\PdfDoc::wrap('Test', '<h1>PDF maker test</h1><div class="qr" data-qr="https://example.org"></div><p lang="bn">বাংলা লেখা পরীক্ষা</p>'), 'Test', $err);
+            $h = ['ok' => $pdf !== null, 'msg' => (string) $err];
+        }
+        Flash::add($h['ok'] ? 'ok' : 'error', $h['ok'] ? t('pdf.test_ok') : t('pdf.test_fail', ['why' => $h['msg']]));
+        redirect('/tech/settings/print');
+    }
 }

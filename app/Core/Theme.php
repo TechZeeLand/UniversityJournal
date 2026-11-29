@@ -243,9 +243,18 @@ final class Theme
         return $out;
     }
 
+    /** Shape and size choices from Tech portal > Settings > Look: corner roundness, page width, text size. */
+    public static function lookCss(): string
+    {
+        $r = ['look_r_sharp' => '4px', 'look_r_round' => '24px'][(string) Settings::get('look_radius', 'look_r_soft')] ?? '14px';
+        $w = ['look_w_narrow' => '960px', 'look_w_wide' => '1320px'][(string) Settings::get('look_width', 'look_w_normal')] ?? '1120px';
+        $f = ['look_f_small' => '93.75%', 'look_f_large' => '108%'][(string) Settings::get('look_font', 'look_f_normal')] ?? '100%';
+        return ':root{--radius:' . $r . ';--max:' . $w . '}html{font-size:' . $f . '}';
+    }
+
     public static function css(): string
     {
-        return Fonts::themeCss() . self::varsCss(self::values());
+        return Fonts::themeCss() . self::varsCss(self::values()) . self::lookCss();
     }
 
     public static function version(): string

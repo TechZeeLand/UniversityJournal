@@ -18,7 +18,7 @@
       <h2 class="h-sm first"><?= e(t('review.decision')) ?></h2>
       <?php if (in_array($st, ['submitted', 'changes_requested', 'archived'], true)): ?>
         <div class="field"><label for="label"><?= e(t('review.label')) ?></label>
-          <select id="label" name="label"><?php foreach (Articles::LABELS as $l): ?><option value="<?= $l ?>"<?= $a['review_label'] === $l ? ' selected' : '' ?>><?= e(t('art.label_' . $l)) ?></option><?php endforeach; ?></select>
+          <select id="label" name="label"><?php foreach (array_unique(array_merge(Articles::labels(), [(string) $a['review_label']])) as $l): ?><option value="<?= $l ?>"<?= $a['review_label'] === $l ? ' selected' : '' ?>><?= e(t('art.label_' . $l)) ?></option><?php endforeach; ?></select>
           <p class="field-hint"><?= e(t('review.label_hint')) ?></p></div>
       <?php endif; ?>
       <?php if (in_array($st, ['submitted', 'changes_requested'], true)): ?>

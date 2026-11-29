@@ -36,12 +36,19 @@ final class Engagement
 
     public const REPORT_REASONS = ['spam', 'abuse', 'offtopic', 'other'];
 
+    /** Reasons offered when reporting a comment ("other" is always there; the Tech portal switches the rest). @return list<string> */
+    public static function reasons(): array
+    {
+        $on = json_decode((string) setting('report_reasons_on', '["spam","abuse","offtopic"]'), true);
+        return array_values(array_merge(array_intersect(['spam', 'abuse', 'offtopic'], is_array($on) ? $on : []), ['other']));
+    }
+
     /** @return bool false when the comment does not exist, is the person's own, or was already reported by them */
     public static function report(int $commentId, int $userId, string $reason): bool
     {
         $owner = DB::val('SELECT user_id FROM article_comments WHERE id = ?', [$commentId]);
         if ($owner === null || (int) $owner === $userId) return false;
-        if (!in_array($reason, self::REPORT_REASONS, true)) $reason = 'other';
+        if (!in_array($reason, self::reasons(), true)) $reason = 'other';
         if (DB::val('SELECT 1 FROM comment_reports WHERE comment_id = ? AND user_id = ?', [$commentId, $userId]) !== null) return false;
         DB::exec('INSERT INTO comment_reports (comment_id, user_id, reason) VALUES (?, ?, ?)', [$commentId, $userId, $reason]);
         return true;

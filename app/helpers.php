@@ -211,3 +211,10 @@ function mask_email(string $email): string
     if ($at === false || $at < 1) return '';
     return mb_substr($email, 0, 1) . str_repeat('*', max(2, min(8, $at - 1))) . substr($email, $at);
 }
+
+
+/** Is this article row an advertisement (a sponsored article)? */
+function is_ad(array $a): bool { return !empty($a['ad_id']); }
+
+/** The name to print as the writer: the sponsor for an ad, otherwise the author. */
+function byline_name(array $a): string { return is_ad($a) ? (string) $a['ad_sponsor'] : display_name($a); }

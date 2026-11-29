@@ -2,7 +2,9 @@
 use App\Services\Articles;
 /** @var array $a @var string $html @var bool $preview @var ?string $authorPath @var int $mine @var array $comments @var array $related @var bool $canModerate */
 $cu = \App\Core\Auth::user();
-$by = display_name($a);
+$ad = is_ad($a);
+$by = byline_name($a);
+$ads = $ads ?? [];
 $label = (string) $a['review_label'];
 ?>
 <div class="read-progress" aria-hidden="true"><span></span></div>
@@ -15,16 +17,18 @@ $label = (string) $a['review_label'];
 
   <header class="article-head wrap">
     <p class="kicker">
+      <?php if ($ad): ?><span class="adbadge"><?= e(t('ads.badge')) ?></span> <?php endif; ?>
       <a href="/explore?type=<?= e((string) $a['type_slug']) ?>"><?= e(Articles::typeName($a) ?: t('art.article')) ?></a>
       <?php if (Articles::deptName($a) !== ''): ?><span class="dot" aria-hidden="true">·</span><a href="/explore?dept=<?= (int) $a['department_id'] ?>"><?= e(Articles::deptName($a)) ?></a><?php endif; ?>
     </p>
     <h1 class="article-title"<?= art_attrs($a) ?>><?= e($a['title']) ?></h1>
     <?php if (trim((string) $a['summary']) !== ''): ?><p class="article-dek"<?= art_attrs($a) ?>><?= e($a['summary']) ?></p><?php endif; ?>
     <div class="article-meta">
-      <?= avatar($a, 'avatar-lg') ?>
+      <?= $ad ? '<span class="card-icon">' . icon('megaphone') . '</span>' : avatar($a, 'avatar-lg') ?>
       <div>
-        <p class="by-line"><?php if ($authorPath): ?><a href="<?= e($authorPath) ?>"><?= e($by) ?></a><?php else: ?><?= e($by) ?><?php endif; ?>
-          <span class="badge"><?= e(role_label($a['role'])) ?></span>
+        <p class="by-line"><?php if ($ad): ?><?= $a['ad_url'] ? '<a href="' . e($a['ad_url']) . '" target="_blank" rel="sponsored noopener">' . e($by) . '</a>' : e($by) ?>
+          <span class="badge"><?= e(t('ads.sponsored')) ?></span>
+          <?php elseif ($authorPath): ?><a href="<?= e($authorPath) ?>"><?= e($by) ?></a><span class="badge"><?= e(role_label($a['role'])) ?></span><?php else: ?><?= e($by) ?><span class="badge"><?= e(role_label($a['role'])) ?></span><?php endif; ?>
           <?php if ($label !== 'none'): ?><span class="badge badge-ok" title="<?= e(t('art.label_hint')) ?>"><?= icon('shield-check') ?> <?= e(t('art.label_' . $label)) ?></span><?php endif; ?></p>
         <p class="muted small">
           <?php if ($a['published_at']): ?><time datetime="<?= e((string) $a['published_at']) ?>"><?= e(fmt_date($a['published_at'])) ?></time> · <?php endif; ?>
@@ -55,6 +59,16 @@ $label = (string) $a['review_label'];
   </div>
 
   <div class="wrap article-wrap">
+    <?php if ($ad): ?>
+    <aside class="author-card card pad sponsor-card">
+      <span class="card-icon"><?= icon('megaphone') ?></span>
+      <div>
+        <p class="muted small"><?= e(t('ads.sponsored')) ?></p>
+        <h3><?= $a['ad_url'] ? '<a href="' . e($a['ad_url']) . '" target="_blank" rel="sponsored noopener">' . e($by) . '</a>' : e($by) ?></h3>
+        <p class="muted small"><?= e(t('ads.disclosure')) ?></p>
+      </div>
+    </aside>
+    <?php else: ?>
     <aside class="author-card card pad">
       <?= avatar($a, 'avatar-lg') ?>
       <div>
@@ -64,9 +78,14 @@ $label = (string) $a['review_label'];
         <p class="actions"><a class="btn btn-ghost btn-sm" href="/explore?author=<?= (int) $a['author_id'] ?>"><?= e(t('art.more_by')) ?></a></p>
       </div>
     </aside>
+    <?php endif; ?>
     <?php \App\Core\View::partial('partials/comments', ['a' => $a, 'comments' => $comments, 'canModerate' => $canModerate]); ?>
   </div>
 
+  <?php if ($ads): ?>
+  <section class="section"><div class="wrap"><div class="sponsored"><p class="sponsored-label"><?= e(t('ads.title_public')) ?></p>
+    <div class="story-grid"><?php foreach ($ads as $adRow) \App\Core\View::partial('partials/article_card', ['a' => $adRow, 'v' => 'grid']); ?></div></div></div></section>
+  <?php endif; ?>
   <?php if ($related): ?>
   <section class="section related">
     <div class="wrap">

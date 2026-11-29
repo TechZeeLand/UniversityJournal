@@ -141,3 +141,10 @@ You also said: you have tested every update so far; keep improving, ask question
 **State:** 1 (faculties, departments, article types, more editable wording, public Departments page), 2, 3, 4 (print page, Printing settings) and 6 (parity audit, emails, Moderation card) are written and untested. 5 (magazine builder) is not started; my questions are in PROGRESS.md. The rest of request 1 (the "still hard-coded" list in PROGRESS.md) continues after you answer.
 **Next (my proposal):** you build and test (newest first); then request 5 (magazine builder: issues, ready page layouts, image ads, browser PDF, optional public magazine page); then the remaining items of request 1; then Phase 1G-b (notification bell, command palette, PWA).
 
+
+## 15. Fifth session, 2026-11-29: your answers to the magazine questions
+You answered: separate, independent PDF maker (also for single articles); ready page layouts are fine; ads are paid articles with an Ad badge, featured around the site, selectable for the printed magazine; magazines are never public (printed and sold); each article in a magazine has a QR code; finish request 1.
+**State:** all 6 requests are written (untested): the PDF maker container, article PDF download, Ads (portal page, badge, featured spots, settings), Magazines (issues, pages, layouts, covers, QR codes, PDF), and the rest of request 1 (managed lists, switches, Look and size, All settings, more editable wording). See PROGRESS.md for the test checklist and the things I could not verify (PDF styling in WeasyPrint).
+**Redeploy note:** a second container (`university-journal-pdf`) is built from `pdf/`; use Re-build image.
+**Next (my proposal):** fix what your tests find, then Phase 1G-b (notification bell, command palette, PWA).
+

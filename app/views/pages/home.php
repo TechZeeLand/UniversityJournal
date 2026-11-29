@@ -55,6 +55,13 @@ $wire = array_slice($latest, 6);
 </section>
 <?php endif; ?>
 
+<?php if (!empty($ads)): ?>
+<section class="section"><div class="wrap"><div class="sponsored" aria-label="<?= e(t('ads.title_public')) ?>">
+  <p class="sponsored-label"><?= e(t('ads.title_public')) ?></p>
+  <div class="story-grid"><?php foreach ($ads as $ad) \App\Core\View::partial('partials/article_card', ['a' => $ad, 'v' => 'grid']); ?></div>
+</div></div></section>
+<?php endif; ?>
+
 <?php if (setting('home_show_latest', '1') === '1'): ?>
 <section class="section paper" aria-labelledby="latest-h">
   <div class="wrap">
