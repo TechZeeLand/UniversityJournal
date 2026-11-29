@@ -308,13 +308,24 @@ final class Articles
     }
 
     /** May this person write articles, and is their profile complete enough to submit? */
-    public static function canWrite(array $u): bool { return in_array($u['role'], ['student', 'teacher'], true); }
+    public static function canWrite(array $u): bool
+    {
+        // moderators are usually students too, so they may write (and, by default, publish) from the same account
+        return in_array($u['role'], ['student', 'teacher'], true) || ($u['role'] === 'moderator' && Settings::get('moderator_can_write', '1') === '1');
+    }
+
+    /** Moderators' own articles and edits are published without a second review (switch in Settings). */
+    public static function selfPublishes(int $authorId): bool
+    {
+        return Settings::get('moderator_self_publish', '1') === '1' && (string) DB::val('SELECT role FROM users WHERE id = ?', [$authorId]) === 'moderator';
+    }
 
     public static function submit(int $id): string
     {
         $a = self::find($id);
         $direct = Settings::get('publish_needs_review', '1') !== '1'
-            || ($a !== null && (int) $a['for_submission'] === 1 && $a['privacy'] === 'private' && Settings::get('submission_private_skips_review', '0') === '1');
+            || ($a !== null && (int) $a['for_submission'] === 1 && $a['privacy'] === 'private' && Settings::get('submission_private_skips_review', '1') === '1')
+            || ($a !== null && self::selfPublishes((int) $a['author_id']));
         if ($direct) {
             DB::exec("UPDATE articles SET status = 'published', published_at = COALESCE(published_at, NOW()), submitted_at = NOW(), review_note = NULL, collab_wait = 0 WHERE id = ?", [$id]);
             return 'published';

@@ -393,3 +393,28 @@
     }, 250);
   });
 })();
+
+/* ===== admin: the new/edit user form follows the chosen role ===== */
+(function () {
+  var box = document.querySelector('[data-user-form]');
+  if (!box) return;
+  var map = {}; try { map = JSON.parse(box.getAttribute('data-map') || '{}'); } catch (e) {}
+  var sel = box.querySelector('[data-role-select]');
+  if (!sel) return;
+  function apply() {
+    var role = sel.value, cfg = map[role] || { show: [], req: [] };
+    box.querySelectorAll('[data-role-note]').forEach(function (n) { n.hidden = n.getAttribute('data-role-note') !== role; });
+    box.querySelectorAll('[data-f]').forEach(function (w) {
+      var f = w.getAttribute('data-f'), on = cfg.show.indexOf(f) !== -1;
+      w.hidden = !on;
+      w.querySelectorAll('input,select,textarea').forEach(function (i) { i.disabled = !on; });
+      var isReq = on && cfg.req.indexOf(f) !== -1;
+      w.querySelectorAll('[data-req]').forEach(function (s) { s.hidden = !isReq; });
+      var inp = w.querySelector('input,select'); if (inp) inp.required = isReq;
+    });
+    var acad = ['department_id', 'academic_session', 'batch', 'designation'].some(function (f) { return cfg.show.indexOf(f) !== -1; });
+    var h = box.querySelector('[data-sec="academic"]'); if (h) h.hidden = !acad;
+  }
+  sel.addEventListener('change', apply);
+  apply();
+})();

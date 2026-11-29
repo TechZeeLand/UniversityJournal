@@ -16,6 +16,7 @@ final class ModeratorController
         'role' => 'role', 'department' => 'department', 'dept' => 'department',
         'session' => 'academic_session', 'academic_session' => 'academic_session',
         'designation' => 'designation', 'email' => 'email',
+        'batch' => 'batch', 'gender' => 'gender', 'sex' => 'gender', 'phone' => 'phone', 'mobile' => 'phone',
     ];
 
     private static function actor(): array
@@ -151,7 +152,7 @@ final class ModeratorController
 
         $in = self::input();
         if ($self || !in_array($in['role'], Users::assignableRoles($actor), true)) $in['role'] = $row['role'];   // own role is fixed
-        [$clean, $err] = self::check($in, $actor, (int) $row['id']);
+        [$clean, $err] = self::check($in, $actor, (int) $row['id'], false);   // older accounts may lack the new fields: no hard requirements when editing
         if ($err !== null) {
             http_response_code(422);
             self::showUser($actor, $row, $in, $err);
@@ -224,6 +225,7 @@ final class ModeratorController
             'full_name' => (string) $row['full_name'], 'full_name_bn' => (string) $row['full_name_bn'],
             'department_id' => (string) $row['department_id'], 'academic_session' => (string) $row['academic_session'],
             'designation' => (string) $row['designation'], 'public_slug' => (string) $row['public_slug'],
+            'batch' => (string) $row['batch'], 'gender' => (string) $row['gender'], 'phone' => (string) $row['phone'],
         ];
         View::render('portal/user_show', [
             'title' => display_name($row), 'actor' => $actor, 'target' => $row, 'old' => $old, 'error' => $error, 'self' => $self,
@@ -244,13 +246,16 @@ final class ModeratorController
             'department_id' => post('department_id'),
             'academic_session' => mb_substr(post('academic_session'), 0, 40),
             'designation' => mb_substr(post('designation'), 0, 120),
+            'batch' => mb_substr(post('batch'), 0, 20),
+            'gender' => post('gender'),
+            'phone' => mb_substr(post('phone'), 0, 30),
             'email' => mb_substr(post('email'), 0, 190),
             'public_slug' => mb_strtolower(mb_substr(post('public_slug'), 0, 40)),
         ];
     }
 
     /** @return array{0: array, 1: ?string} cleaned values (department_id as int|null) and an error message, if any */
-    private static function check(array $in, array $actor, int $exceptId = 0): array
+    private static function check(array $in, array $actor, int $exceptId = 0, bool $strict = true): array
     {
         $c = $in;
         $c['department_id'] = null;
@@ -273,6 +278,22 @@ final class ModeratorController
         } elseif ($in['department_id'] !== '') {
             $d = ctype_digit($in['department_id']) ? DB::val('SELECT id FROM departments WHERE id = ?', [(int) $in['department_id']]) : null;
             if ($d === null) $err = t('users.err_dept'); else $c['department_id'] = (int) $d;
+        }
+        if ($err === null) {
+            // keep only what this role uses, and check what it needs (the CSV import is lenient: $strict = false)
+            $rf = Users::FIELDS[$in['role']] ?? ['show' => [], 'req' => []];
+            foreach (['department_id', 'academic_session', 'batch', 'designation', 'gender', 'phone', 'email'] as $f) {
+                if (!in_array($f, $rf['show'], true)) $c[$f] = $f === 'department_id' ? null : '';
+            }
+            $c['gender'] = (string) Users::genderOrNull((string) ($c['gender'] ?? ''));
+            if ($in['gender'] !== '' && $c['gender'] === '' && $strict) $err = t('users.err_gender');
+            elseif ($c['phone'] !== '' && preg_match('/^\+?[0-9][0-9 \-]{6,28}$/', (string) $c['phone']) !== 1) $err = t('users.err_phone');
+            elseif ($strict) {
+                foreach ($rf['req'] as $f) {
+                    $v = $c[$f] ?? null;
+                    if ($v === null || $v === '') { $err = t('users.err_required', ['f' => t($f === 'email' ? 'profile.f.email' : 'profile.f.' . $f)]); break; }
+                }
+            }
         }
         return [$c, $err];
     }
@@ -354,6 +375,9 @@ final class ModeratorController
                 'department_id' => '',
                 'academic_session' => mb_substr($cells['academic_session'] ?? '', 0, 40),
                 'designation' => mb_substr($cells['designation'] ?? '', 0, 120),
+                'batch' => mb_substr($cells['batch'] ?? '', 0, 20),
+                'gender' => (string) Users::genderOrNull($cells['gender'] ?? ''),
+                'phone' => mb_substr($cells['phone'] ?? '', 0, 30),
                 'email' => mb_substr($cells['email'] ?? '', 0, 190),
             ];
             $entry = ['line' => $line, 'uid' => $in['uid'], 'name' => $in['full_name'], 'role' => $in['role'], 'status' => 'error', 'msg' => '', 'password' => ''];
@@ -365,7 +389,7 @@ final class ModeratorController
                 else { $entry['msg'] = t('users.err_dept') . ' (' . $dv . ')'; $report[] = $entry; continue; }
             }
 
-            [$clean, $err] = self::check($in, $actor);
+            [$clean, $err] = self::check($in, $actor, 0, false);
             if ($err !== null) {
                 $entry['status'] = $err === t('users.err_uid_taken') ? 'skipped' : 'error';
                 $entry['msg'] = $err;
@@ -429,9 +453,9 @@ final class ModeratorController
         header('Content-Disposition: attachment; filename="users-template.csv"');
         echo "\xEF\xBB\xBF";
         $out = fopen('php://output', 'w');
-        fputcsv($out, ['uid', 'full_name', 'full_name_bn', 'role', 'department', 'academic_session', 'designation', 'email'], ',', '"', '');
-        fputcsv($out, ['2024-1-60-001', 'Rahim Uddin', 'রহিম উদ্দিন', 'student', 'computer-science', '2024-25', '', 'rahim@example.com'], ',', '"', '');
-        fputcsv($out, ['T-1002', 'Dr. Karim Ahmed', '', 'teacher', 'physics', '', 'Associate Professor', ''], ',', '"', '');
+        fputcsv($out, ['uid', 'full_name', 'full_name_bn', 'role', 'department', 'academic_session', 'batch', 'designation', 'gender', 'phone', 'email'], ',', '"', '');
+        fputcsv($out, ['2024-1-60-001', 'Rahim Uddin', 'রহিম উদ্দিন', 'student', 'computer-science', '2024-25', '54th', '', 'male', '01700000000', 'rahim@example.com'], ',', '"', '');
+        fputcsv($out, ['T-1002', 'Dr. Karim Ahmed', '', 'teacher', 'physics', '', '', 'Associate Professor', 'male', '', ''], ',', '"', '');
         fclose($out);
     }
 

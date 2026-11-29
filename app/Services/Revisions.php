@@ -67,7 +67,8 @@ final class Revisions
     /** Send to the moderators (review) or publish straight away (live). Returns 'pending' or 'applied'. */
     public static function submit(array $rev): string
     {
-        if (self::mode() === 'live') {
+        $authorId = (int) DB::val('SELECT author_id FROM articles WHERE id = ?', [(int) $rev['article_id']]);
+        if (self::mode() === 'live' || Articles::selfPublishes($authorId)) {
             self::apply($rev, null);
             return 'applied';
         }

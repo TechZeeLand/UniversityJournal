@@ -13,6 +13,7 @@ $items = [
     'ads' => ['/moderator/ads', t('ads.title')],
     'magazines' => ['/moderator/magazines', t('mag.title')],
 ];
+if (\App\Services\Articles::canWrite($actor ?? [])) $items['write'] = ['/write', t('write.my')];
 $items['security'] = ['/security', t('sec.title')];
 if (($actor['role'] ?? '') === 'tech_admin') {
     $items['tech'] = ['/tech', t('portal.tech_title')];

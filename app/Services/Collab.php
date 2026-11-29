@@ -48,7 +48,7 @@ final class Collab
         return $out;
     }
 
-    /** People who may be invited: active students and teachers (not the writer), by name or university ID. @return list<array> */
+    /** People who may be invited: active students, teachers and moderators (not the writer), by name or university ID. @return list<array> */
     public static function search(string $q, int $exceptUserId, int $limit = 12): array
     {
         $q = trim($q);
@@ -57,7 +57,7 @@ final class Collab
         return DB::all(
             "SELECT u.id, u.uid, u.role, p.full_name, p.full_name_bn, p.photo_path, p.designation, p.academic_session, d.name_en AS dept_en
                FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id LEFT JOIN departments d ON d.id = p.department_id
-              WHERE u.status = 'active' AND u.role IN ('student','teacher') AND u.id <> ?
+              WHERE u.status = 'active' AND u.role IN ('student','teacher','moderator') AND u.id <> ?
                 AND (p.full_name LIKE ? OR p.full_name_bn LIKE ? OR u.uid LIKE ?)
               ORDER BY COALESCE(NULLIF(p.full_name, ''), p.full_name_bn), u.id LIMIT " . max(1, min(30, $limit)),
             [$exceptUserId, $like, $like, $like]
@@ -87,7 +87,7 @@ final class Collab
         $ids = array_slice($ids, 0, self::max());
         if ($ids) {
             $in = implode(',', array_fill(0, count($ids), '?'));
-            $ok = DB::all("SELECT id FROM users WHERE status = 'active' AND role IN ('student','teacher') AND id IN ($in)", $ids);
+            $ok = DB::all("SELECT id FROM users WHERE status = 'active' AND role IN ('student','teacher','moderator') AND id IN ($in)", $ids);
             $ids = array_map(static fn(array $r) => (int) $r['id'], $ok);
         }
         $have = [];

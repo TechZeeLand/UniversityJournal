@@ -545,3 +545,10 @@ textarea.md-body{min-height:22rem;font-family:ui-monospace,SFMono-Regular,Menlo,
 .comment-user{color:inherit;text-decoration:none}.comment-user:hover{color:var(--primary);text-decoration:underline}
 .priv-form{display:inline-flex;gap:.3rem;align-items:center}
 .priv-form select{padding:.15rem .4rem;font-size:.85rem}
+.priv-card{display:inline-flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:0 0 .8rem;padding:.35rem .8rem;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:.9rem}
+.priv-card span{color:var(--muted);font-size:.85rem}
+.priv-private{border-color:var(--warn);background:var(--warn-soft)}
+.priv-chip{display:inline-flex;align-items:center;gap:.25rem;border:1px solid var(--border);border-radius:999px;padding:0 .5rem;font-size:.75rem;background:var(--surface)}
+.role-note{margin:0 0 1rem;padding:.7rem .9rem;border-inline-start:3px solid var(--primary);background:var(--surface);border-radius:8px}
+.role-note[hidden],[data-f][hidden]{display:none}
+.form-sec{font-size:1rem;margin:1.2rem 0 .6rem;padding-bottom:.3rem;border-bottom:1px solid var(--border)}

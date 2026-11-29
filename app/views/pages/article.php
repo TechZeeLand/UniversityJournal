@@ -15,11 +15,11 @@ $label = (string) $a['review_label'];
       <?php if ($canModerate && $a['status'] === 'submitted'): ?> <a href="/moderator/articles/<?= (int) $a['id'] ?>"><?= e(t('review.open')) ?></a><?php endif; ?></span></div></div>
   <?php endif; ?>
 
-  <?php if (!$preview && $a['privacy'] !== 'public'): ?>
-    <div class="wrap"><div class="alert alert-info" role="status"><?= icon($a['privacy'] === 'private' ? 'lock' : 'link') ?><span><?= e(t('priv.note_' . $a['privacy'])) ?></span></div></div>
-  <?php endif; ?>
 
   <header class="article-head wrap">
+    <?php if ($a['privacy'] !== 'public'): ?>
+      <p class="priv-card priv-<?= e($a['privacy']) ?>" role="note"><?= icon($a['privacy'] === 'private' ? 'lock' : 'link') ?><strong><?= e(t('priv.' . $a['privacy'])) ?></strong><span><?= e(t('priv.card_' . $a['privacy'])) ?></span></p>
+    <?php endif; ?>
     <p class="kicker">
       <?php if ($ad): ?><span class="adbadge"><?= e(t('ads.badge')) ?></span> <?php endif; ?>
       <a href="/explore?type=<?= e((string) $a['type_slug']) ?>"><?= e(Articles::typeName($a) ?: t('art.article')) ?></a>

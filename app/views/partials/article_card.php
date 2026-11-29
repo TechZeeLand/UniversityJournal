@@ -11,7 +11,7 @@ $ad = is_ad($a);
 <article class="story story-<?= e($v) ?>">
   <?php if ($withCover): ?><a class="story-cover" href="<?= e($href) ?>" tabindex="-1" aria-hidden="true"><?= cover_html($a) ?></a><?php endif; ?>
   <div class="story-body">
-    <p class="kicker"><?php if ($ad): ?><span class="adbadge"><?= e(t('ads.badge')) ?></span> <?php endif; ?><?php if (!empty($a['is_featured'])): ?><span class="kicker-pin"><?= icon('flame') ?> <?= e(t('home.featured')) ?></span><?php endif; ?><?= e(Articles::typeName($a) ?: t('art.article')) ?></p>
+    <p class="kicker"><?php if (($a['privacy'] ?? 'public') !== 'public'): ?><span class="priv-chip"><?= icon(($a['privacy'] ?? '') === 'private' ? 'lock' : 'link') ?> <?= e(t('priv.' . $a['privacy'])) ?></span> <?php endif; ?><?php if ($ad): ?><span class="adbadge"><?= e(t('ads.badge')) ?></span> <?php endif; ?><?php if (!empty($a['is_featured'])): ?><span class="kicker-pin"><?= icon('flame') ?> <?= e(t('home.featured')) ?></span><?php endif; ?><?= e(Articles::typeName($a) ?: t('art.article')) ?></p>
     <h<?= $v === 'lead' ? '2' : '3' ?> class="story-title"<?= art_attrs($a) ?>><a href="<?= e($href) ?>"><?= e($a['title']) ?></a></h<?= $v === 'lead' ? '2' : '3' ?>>
     <?php if ($dek !== '' && $v !== 'row'): ?><p class="story-dek"<?= art_attrs($a) ?>><?= e($dek) ?></p><?php endif; ?>
     <p class="byline">

@@ -10,8 +10,25 @@ final class Users
     /** Roles that have a public profile page and a public number. */
     public const PUBLIC_ROLES = ['student', 'teacher'];
 
+    /**
+     * What each role needs when an admin creates or edits an account: fields shown (show) and compulsory (req).
+     * email is listed here too: moderators and tech admins must have one (alerts, password reset).
+     */
+    public const FIELDS = [
+        'student'    => ['show' => ['department_id', 'academic_session', 'batch', 'gender', 'phone', 'email'], 'req' => ['department_id', 'academic_session', 'batch', 'gender']],
+        'teacher'    => ['show' => ['department_id', 'designation', 'gender', 'phone', 'email'], 'req' => ['department_id', 'designation', 'gender']],
+        'moderator'  => ['show' => ['department_id', 'academic_session', 'batch', 'designation', 'gender', 'phone', 'email'], 'req' => ['department_id', 'gender', 'email']],
+        'tech_admin' => ['show' => ['gender', 'phone', 'email'], 'req' => ['email']],
+    ];
+
+    public static function genderOrNull(string $g): ?string
+    {
+        $g = strtolower(trim($g));
+        return in_array($g, ['male', 'female'], true) ? $g : (in_array($g, ['m', 'f'], true) ? ($g === 'm' ? 'male' : 'female') : null);
+    }
+
     private const COLS = 'u.id, u.uid, u.serial_no, u.public_id, u.public_no, u.public_slug, u.role, u.status, u.email, u.must_change_password, u.last_login_at, u.created_at,
-                          p.full_name, p.full_name_bn, p.department_id, p.academic_session, p.designation, p.photo_path, p.profile_complete';
+                          p.full_name, p.full_name_bn, p.department_id, p.academic_session, p.designation, p.photo_path, p.profile_complete, p.batch, p.gender, p.phone';
 
     /** University IDs: 3 to 40 characters, letters, digits, dot, dash, underscore. */
     public static function validUid(string $uid): bool
@@ -121,10 +138,11 @@ final class Users
     private static function saveProfile(int $id, array $d): void
     {
         DB::exec(
-            'INSERT INTO user_profiles (user_id, full_name, full_name_bn, department_id, academic_session, designation)
-             VALUES (?, ?, ?, ?, ?, ?)
+            'INSERT INTO user_profiles (user_id, full_name, full_name_bn, department_id, academic_session, designation, batch, gender, phone)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE full_name = VALUES(full_name), full_name_bn = VALUES(full_name_bn),
-                department_id = VALUES(department_id), academic_session = VALUES(academic_session), designation = VALUES(designation)',
+                department_id = VALUES(department_id), academic_session = VALUES(academic_session), designation = VALUES(designation),
+                batch = VALUES(batch), gender = VALUES(gender), phone = VALUES(phone)',
             [
                 $id,
                 nn((string) ($d['full_name'] ?? '')),
@@ -132,6 +150,9 @@ final class Users
                 $d['department_id'] ?? null,
                 nn((string) ($d['academic_session'] ?? '')),
                 nn((string) ($d['designation'] ?? '')),
+                nn((string) ($d['batch'] ?? '')),
+                self::genderOrNull((string) ($d['gender'] ?? '')),
+                nn((string) ($d['phone'] ?? '')),
             ]
         );
     }
