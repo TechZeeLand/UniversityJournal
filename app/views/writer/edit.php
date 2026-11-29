@@ -1,5 +1,5 @@
 <?php
-/** @var array $a @var array $errors @var array $types @var array $departments */
+/** @var array $a @var array $errors @var array $types @var array $departments @var array $teachers @var array $chips */
 use App\Core\Csrf; use App\Services\{Articles, Revisions, Tags};
 $err = static fn(string $k) => isset($errors[$k]) ? '<p class="field-error" role="alert">' . e($errors[$k]) . '</p>' : '';
 $isRev = isset($revision);
@@ -11,6 +11,8 @@ $autosaveUrl = $autosaveUrl ?? '/write/autosave';
     <p><a href="/write">‹ <?= e(t('write.my')) ?></a></p>
     <h1 class="h-md"><?= e($isRev ? t('write.edit_published') : ($a['id'] ? t('write.edit') : t('write.new'))) ?></h1>
     <?php if ($isRev): ?><div class="alert alert-info" role="status"><?= icon('info') ?><span><?= e(t(Revisions::mode() === 'live' ? 'write.rev_info_live' : 'write.rev_info')) ?> <a href="<?= e(Articles::url($a)) ?>" target="_blank" rel="noopener"><?= e(t('write.rev_view_live')) ?></a></span></div><?php endif; ?>
+    <?php if (($a['status'] ?? '') === 'archived'): ?><div class="alert alert-info" role="status"><?= icon('info') ?><span><?= e(t('write.archived_info')) ?></span></div><?php endif; ?>
+    <?php if (!empty($a['collab_wait'])): ?><div class="alert alert-info" role="status"><?= icon('users') ?><span><?= e(t('write.collab_waiting_info')) ?></span></div><?php endif; ?>
     <?php if (!empty($a['review_note']) && $a['id']): ?><div class="review-note"><strong><?= e(t('write.reviewer_note')) ?>:</strong> <?= nl2br(e((string) $a['review_note'])) ?></div><?php endif; ?>
     <?php if (!empty($errors['profile'])): ?><div class="alert alert-warn" role="alert"><?= icon('triangle-alert') ?><span><?= e($errors['profile']) ?> <a href="/profile"><?= e(t('dash.complete_profile')) ?></a></span></div><?php endif; ?>
 
@@ -42,6 +44,61 @@ $autosaveUrl = $autosaveUrl ?? '/write/autosave';
         <?php if ($popular): ?><p class="chips-inline"><?php foreach ($popular as $pt): ?><button type="button" class="chip-btn" data-tag-add="<?= e($pt['name']) ?>">#<?= e($pt['name']) ?></button> <?php endforeach; ?></p><?php endif; ?></div>
       <?php endif; ?>
 
+<?php if (!$isRev): ?>
+      <fieldset class="field-group" id="privacy-box">
+        <legend><?= icon('eye') ?> <?= e(t('priv.title')) ?></legend>
+        <div class="radio-cards">
+          <?php foreach (Articles::PRIVACY as $pv): ?>
+            <label class="radio-card"><input type="radio" name="privacy" value="<?= $pv ?>"<?= ($a['privacy'] ?? 'public') === $pv ? ' checked' : '' ?>>
+              <span><strong><?= e(t('priv.' . $pv)) ?></strong><small class="muted"><?= e(t('priv.' . $pv . '_d')) ?></small></span></label>
+          <?php endforeach; ?>
+        </div>
+      </fieldset>
+
+      <?php if (setting('submission_enabled', '1') === '1'): $fs = (int) ($a['for_submission'] ?? 0) === 1; ?>
+      <fieldset class="field-group">
+        <legend><?= icon('graduation-cap') ?> <?= e(t('sub.title')) ?></legend>
+        <label class="check"><input type="checkbox" name="for_submission" value="1" data-reveal="#sub-box"<?= $fs ? ' checked' : '' ?>> <?= e(t('sub.button')) ?></label>
+        <p class="field-hint"><?= e(t('sub.hint')) ?></p>
+        <div id="sub-box"<?= $fs ? '' : ' hidden' ?>>
+          <div class="field"><label for="sub_to_user_id"><?= e(t('sub.to')) ?></label>
+            <select id="sub_to_user_id" name="sub_to_user_id" data-sub-teacher>
+              <option value="0"><?= e(t('sub.other_teacher')) ?></option>
+              <?php foreach ($teachers as $tc): ?><option value="<?= (int) $tc['id'] ?>"<?= (int) ($a['sub_to_user_id'] ?? 0) === (int) $tc['id'] ? ' selected' : '' ?>><?= e(display_name($tc) . (trim((string) $tc['designation']) !== '' ? ' — ' . $tc['designation'] : '') . (trim((string) $tc['dept_en']) !== '' ? ' (' . $tc['dept_en'] . ')' : '')) ?></option><?php endforeach; ?>
+            </select><?= $err('sub_to') ?></div>
+          <div class="row" data-sub-other>
+            <div class="field"><label for="sub_to_name"><?= e(t('sub.name')) ?></label><input id="sub_to_name" name="sub_to_name" type="text" maxlength="160" value="<?= e((string) ($a['sub_to_name'] ?? '')) ?>"></div>
+            <div class="field"><label for="sub_to_designation"><?= e(t('sub.designation')) ?></label><input id="sub_to_designation" name="sub_to_designation" type="text" maxlength="160" value="<?= e((string) ($a['sub_to_designation'] ?? '')) ?>"><p class="field-hint"><?= e(t('sub.designation_hint')) ?></p></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="course_code"><?= e(t('sub.code')) ?></label><input id="course_code" name="course_code" type="text" maxlength="40" value="<?= e((string) ($a['course_code'] ?? '')) ?>"><?= $err('course_code') ?></div>
+            <div class="field"><label for="course_title"><?= e(t('sub.course')) ?></label><input id="course_title" name="course_title" type="text" maxlength="190" value="<?= e((string) ($a['course_title'] ?? '')) ?>"><?= $err('course_title') ?></div>
+          </div>
+        </div>
+      </fieldset>
+      <?php endif; ?>
+
+      <?php if (\App\Services\Collab::enabled()): $on = !empty($chips) || !empty($a['collab_on']); ?>
+      <fieldset class="field-group">
+        <legend><?= icon('users') ?> <?= e(t('collab.title')) ?></legend>
+        <label class="check"><input type="checkbox" name="collab_on" value="1" data-reveal="#collab-box"<?= $on ? ' checked' : '' ?>> <?= e(t('collab.checkbox')) ?></label>
+        <p class="field-hint"><?= e(t('collab.hint', ['n' => \App\Services\Collab::max()])) ?></p>
+        <div id="collab-box"<?= $on ? '' : ' hidden' ?> data-collab data-max="<?= \App\Services\Collab::max() ?>" data-s-none="<?= e(t('collab.none_found')) ?>" data-s-invited="<?= e(t('collab.st_invited')) ?>" data-s-accepted="<?= e(t('collab.st_accepted')) ?>" data-s-declined="<?= e(t('collab.st_declined')) ?>">
+          <?= $err('collab') ?>
+          <ul class="chip-list" data-collab-chips>
+            <?php foreach ($chips as $ch): ?><li class="chip" data-id="<?= (int) $ch['id'] ?>"><input type="hidden" name="collab[]" value="<?= (int) $ch['id'] ?>"><span><?= e($ch['name']) ?> <small class="muted"><?= e($ch['sub']) ?></small></span>
+              <small class="badge <?= ($ch['status'] ?? '') === 'accepted' ? 'badge-ok' : (($ch['status'] ?? '') === 'declined' ? 'badge-danger' : 'badge-warn') ?>"><?= e(t('collab.st_' . ($ch['status'] ?? 'invited'))) ?></small>
+              <button type="button" class="link-btn" data-chip-remove aria-label="<?= e(t('collab.remove')) ?>"><?= icon('close') ?></button></li><?php endforeach; ?>
+          </ul>
+          <div class="field"><label for="collab-q"><?= e(t('collab.search')) ?></label>
+            <input id="collab-q" type="search" autocomplete="off" placeholder="<?= e(t('collab.search_ph')) ?>" data-collab-q>
+            <ul class="pick-list" data-collab-results hidden></ul></div>
+          <p class="field-hint"><?= e(t('collab.confirm_hint')) ?></p>
+        </div>
+      </fieldset>
+      <?php endif; ?>
+      <?php endif; ?>
+
       <div class="field"><span class="label"><?= e(t('write.cover')) ?></span>
         <?php if (!empty($a['cover_path'])): ?><div class="asset-preview"><?= cover_html($a) ?></div>
           <label class="check"><input type="checkbox" name="remove_cover" value="1"> <?= e(t('write.remove_cover')) ?></label><?php endif; ?>
@@ -67,6 +124,7 @@ $autosaveUrl = $autosaveUrl ?? '/write/autosave';
         </div>
         <?= $err('body') ?>
         <p class="field-hint"><?= e(t('write.md_hint')) ?> <span data-save-state></span></p>
+        <?php if (!$isRev): ?><p class="field-hint"><?= e(t('write.autosave_note')) ?></p><?php endif; ?>
       </div>
 
       <div class="sticky-actions">

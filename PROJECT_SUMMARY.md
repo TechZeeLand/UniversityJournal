@@ -1,6 +1,6 @@
 # University Journal: full summary
 
-Last updated: 2026-11-28 (third session: footer credit and Phase 1G-a added). Status: Phase 1A built and deployed; Phases 1B, 1B+, 1E-a, 1C/1D first slice, 1E-a2 (email), 1E-b (security), your 5 requests of 2026-11-28 (footer, copy button, README, profile articles, editable colours) and Phase 1F (publishing extras) written, awaiting your build and test (no PHP in my sandbox, so only static checks were possible; `tools/static-lint.py` runs them).
+Last updated: 2026-11-29 (seventh session: Phase 2A written, see PROGRESS.md; earlier: third session footer credit and Phase 1G-a). Status: Phase 1A built and deployed; Phases 1B, 1B+, 1E-a, 1C/1D first slice, 1E-a2 (email), 1E-b (security), your 5 requests of 2026-11-28 (footer, copy button, README, profile articles, editable colours) and Phase 1F (publishing extras) written, awaiting your build and test (no PHP in my sandbox, so only static checks were possible; `tools/static-lint.py` runs them).
 
 ## 1. What the project is
 An article publishing site for your university where students and professors publish their work. It is a student initiative; university officials are not involved yet. Licence: **GPL-3.0-or-later** (open source). Code lives on GitHub (also the backup) and is deployed by pulling the repo into Docker through Portainer's repository option, like your other projects.
@@ -153,3 +153,18 @@ You answered: separate, independent PDF maker (also for single articles); ready 
 **You have tested every update so far** (sessions 1 to 5 all worked, "everything is perfect"), except one bug: the magazine PDF failed with `HTTP 422 could not render: 'super' object has no attribute 'transform'`.
 **Cause and fix:** WeasyPrint 62.3 breaks with pydyf 0.11 or newer when a page has a picture drawn with `object-fit` (the magazine cover); article PDFs do not hit it. `pdf/Dockerfile` now pins `pydyf==0.10.0`. Redeploy with **Re-build image** so the PDF maker container is rebuilt.
 
+## 17. Seventh session, 2026-11-29: your 11 new requests and Phase 2A
+Requests (in your order):
+1. Every article has a privacy setting: Public, Private, Unlisted (set by the author).
+2. "For Submission" button in the editor: Submitted To (teacher name and designation, designation auto-added when that teacher has an account with it filled), Course Code, Course Title.
+3. Collaborate checkbox: pick several other authors; they must confirm before the article is submitted to the moderators.
+4. Comment usernames are clickable.
+5. Archived articles can be edited and re-submitted.
+6. Much richer profiles. Students: Batch (53rd, 54th ...), Phone, Address, Blood Group, Father's Name, Mother's Name. Teachers: everything except batch.
+7. Users choose which info is public, except mandatory-public ones: Name, ID, Department, Session, Short Bio, Interests, Social Links, Email, Batch. Things that must be public if entered, but authors may leave them empty. All of this configurable in the Tech portal. Females are never forced to upload a profile picture (always optional for them).
+8. Profile page much more detailed, polished, professional.
+9. Complete the Advertise page: show all advertisements with a contact button; contact goes to a DIFFERENT email than the regular one.
+10. Configurable Google Ads tab in the admin portal; Google ads on the Advertise page and subtly here and there across the site, not bothering readers.
+11. Related articles section at the bottom of every article.
+
+Split: **2A** (1, 2, 3, 4, 5, 11) is written: privacy per article, For-submission details with a teacher list and `/submissions`, co-authors who confirm before moderators see the article (`/collab`), clickable comment names, archived articles editable and re-submittable, better related articles. **2B** (6, 7, 8: profiles) and **2C** (9, 10: Advertise page, separate advertising email, Google Ads tab) are next. Decisions are in PROJECT.md (last section) and PROGRESS.md. Open question: should private For-submission articles skip the moderators by default (switch exists, default off)?

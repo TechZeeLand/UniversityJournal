@@ -25,7 +25,7 @@ final class PublicController
     {
         $art = [];
         foreach (DB::all("SELECT a.department_id AS d, COUNT(*) AS n FROM articles a JOIN users u ON u.id = a.author_id
-                           WHERE a.status = 'published' AND u.status = 'active' AND a.department_id IS NOT NULL GROUP BY a.department_id") as $r) $art[(int) $r['d']] = (int) $r['n'];
+                           WHERE a.status = 'published' AND u.status = 'active' AND a.privacy = 'public' AND a.department_id IS NOT NULL GROUP BY a.department_id") as $r) $art[(int) $r['d']] = (int) $r['n'];
         $ppl = [];
         foreach (DB::all("SELECT p.department_id AS d, COUNT(*) AS n FROM user_profiles p JOIN users u ON u.id = p.user_id
                            WHERE u.status = 'active' AND p.is_public = 1 AND p.profile_complete = 1 AND p.department_id IS NOT NULL GROUP BY p.department_id") as $r) $ppl[(int) $r['d']] = (int) $r['n'];
@@ -71,7 +71,7 @@ final class PublicController
             $rows = DB::all(
                 "SELECT u.id, u.uid, u.public_id, u.public_no, u.public_slug, u.role, p.full_name, p.full_name_bn, p.department_id,
                         p.academic_session, p.designation, p.photo_path,
-                        (SELECT COUNT(*) FROM articles a WHERE a.author_id = u.id AND a.status = 'published') AS article_count
+                        (SELECT COUNT(*) FROM articles a WHERE a.author_id = u.id AND a.status = 'published' AND a.privacy = 'public') AS article_count
                    FROM users u JOIN user_profiles p ON p.user_id = u.id
                   WHERE $where ORDER BY COALESCE(NULLIF(p.full_name, ''), p.full_name_bn), u.id LIMIT $per OFFSET $off",
                 $params

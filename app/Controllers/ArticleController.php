@@ -64,13 +64,14 @@ final class ArticleController
         $u = Auth::user();
         $published = $a['status'] === 'published' && $a['author_status'] === 'active';
         $preview = false;
+        // drafts and queued articles: the writer, invited co-authors and moderators; private articles: also the teacher it was submitted to
+        if (!Articles::canView($a, $u)) abort(404);
         if (!$published) {
-            // drafts and queued articles are visible to their author and to moderators only
-            if ($u === null || ((int) $u['id'] !== (int) $a['author_id'] && !Auth::isAdmin($u))) abort(404);
             $preview = true;
         } elseif ($slug !== (string) $a['slug']) {
             redirect(Articles::url($a), 301);
         }
+        if ($a['privacy'] !== 'public') header('X-Robots-Tag: noindex, nofollow');
         if ($published) Articles::countView((int) $a['id']);
 
         $isAdmin = Auth::isAdmin($u);
@@ -83,10 +84,12 @@ final class ArticleController
             'mine' => Engagement::mine((int) $a['id'], $u ? (int) $u['id'] : null),
             'saved' => Engagement::bookmarked((int) $a['id'], $u ? (int) $u['id'] : null),
             'comments' => ($published && Engagement::commentsOn()) ? Engagement::comments((int) $a['id'], $isAdmin) : [],
-            'related' => $published ? Articles::related($a, 3) : [],
+            'related' => ($published && $a['privacy'] === 'public') ? Articles::related($a) : [],
             'ads' => $published ? \App\Services\Ads::pick('article', (int) $a['id']) : [],
             'canModerate' => $isAdmin,
-            'meta' => ['description' => Articles::excerpt($a, 200), 'image' => $a['cover_path'] ? '/uploads/' . $a['cover_path'] : null, 'type' => 'article'],
+            'coauthors' => \App\Services\Collab::names((int) $a['id']),
+            'submittedTo' => (int) $a['for_submission'] === 1 ? Articles::submittedTo($a) : null,
+            'meta' => ['description' => Articles::excerpt($a, 200), 'image' => $a['cover_path'] ? '/uploads/' . $a['cover_path'] : null, 'type' => 'article', 'noindex' => $a['privacy'] !== 'public'],
         ]);
     }
 
@@ -98,7 +101,7 @@ final class ArticleController
         if ($a === null) abort(404);
         $u = Auth::user();
         $published = $a['status'] === 'published' && $a['author_status'] === 'active';
-        if (!$published && ($u === null || ((int) $u['id'] !== (int) $a['author_id'] && !Auth::isAdmin($u)))) abort(404);
+        if (!Articles::canView($a, $u)) abort(404);
         header('X-Robots-Tag: noindex, nofollow');
         View::render('pages/article_print', [
             'title' => (string) $a['title'] . ' - ' . t('print.title_suffix'),
@@ -118,7 +121,7 @@ final class ArticleController
         if ($a === null) abort(404);
         $u = Auth::user();
         $published = $a['status'] === 'published' && $a['author_status'] === 'active';
-        if (!$published && ($u === null || ((int) $u['id'] !== (int) $a['author_id'] && !Auth::isAdmin($u)))) abort(404);
+        if (!Articles::canView($a, $u)) abort(404);
         if (!\App\Services\PdfClient::enabled()) redirect('/article/' . (int) $a['id'] . '/print');
         $pdf = \App\Services\PdfClient::render(\App\Services\PdfDoc::articleDoc($a, setting('print_show_qr', '1') === '1'), (string) $a['title'], $err);
         if ($pdf === null) {

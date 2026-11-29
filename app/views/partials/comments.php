@@ -18,7 +18,8 @@ $one = function (array $c, bool $isReply) use ($cu, $canModerate, $id, $reported
   <li class="comment<?= $isReply ? ' is-reply' : '' ?><?= $hidden ? ' is-hidden' : '' ?>" id="c<?= (int) $c['id'] ?>">
     <?= avatar($c, 'avatar-sm') ?>
     <div class="comment-main">
-      <p class="comment-head"><strong><?= e(display_name($c) ?: t('eng.anon')) ?></strong>
+      <?php $cname = display_name($c) ?: t('eng.anon'); $cpath = comment_author_path($c); ?>
+      <p class="comment-head"><strong><?php if ($cpath): ?><a class="comment-user" href="<?= e($cpath) ?>"><?= e($cname) ?></a><?php else: ?><?= e($cname) ?><?php endif; ?></strong>
         <span class="badge"><?= e(role_label($c['role'])) ?></span>
         <span class="muted small"><?= e(time_ago($c['created_at'])) ?></span>
         <?php if ($hidden): ?><span class="badge badge-warn"><?= e(t('eng.hidden')) ?></span><?php endif; ?></p>

@@ -2,7 +2,7 @@
 namespace App\Controllers;
 
 use App\Core\{Audit, Auth, DB, Flash, Markdown, View};
-use App\Services\{ArticleImages, Articles, Notify, Profile, Revisions, Tags};
+use App\Services\{ArticleImages, Articles, Collab, Notify, Profile, Revisions, Tags};
 
 /** Students and teachers: write, save drafts, submit for review. */
 final class WriterController
@@ -31,7 +31,8 @@ final class WriterController
     {
         $u = self::writer();
         $dept = DB::val('SELECT department_id FROM user_profiles WHERE user_id = ?', [(int) $u['id']]);
-        $a = ['id' => 0, 'title' => '', 'summary' => '', 'body' => '', 'lang' => (\App\Core\I18n::locale() === 'bn' ? 'bn' : 'en'), 'type_id' => null, 'department_id' => $dept === null ? null : (int) $dept, 'cover_path' => null, 'status' => 'draft', 'review_note' => null, 'tags' => ''];
+        $a = ['id' => 0, 'title' => '', 'summary' => '', 'body' => '', 'lang' => (\App\Core\I18n::locale() === 'bn' ? 'bn' : 'en'), 'type_id' => null, 'department_id' => $dept === null ? null : (int) $dept, 'cover_path' => null, 'status' => 'draft', 'review_note' => null, 'tags' => '',
+              'privacy' => self::defaultPrivacy(), 'for_submission' => 0, 'sub_to_user_id' => null, 'sub_to_name' => '', 'sub_to_designation' => '', 'course_code' => '', 'course_title' => '', 'collab_wait' => 0];
         self::form($a, []);
     }
 
@@ -39,7 +40,7 @@ final class WriterController
     {
         $u = self::writer();
         $a = self::mine($u, $id);
-        if (!in_array($a['status'], ['draft', 'changes_requested', 'rejected'], true)) {
+        if (!in_array($a['status'], Articles::EDITABLE, true)) {
             Flash::add('info', t('write.locked'));
             redirect(Articles::url($a));
         }
@@ -53,7 +54,78 @@ final class WriterController
         View::render('writer/edit', [
             'title' => $a['id'] ? t('write.edit') : t('write.new'), 'a' => $a, 'errors' => $errors,
             'types' => Articles::types(), 'departments' => Profile::departments(),
+            'teachers' => self::teachers(), 'chips' => $a['id'] ? Collab::chips((int) $a['id']) : (array) ($a['_chips'] ?? []),
         ]);
+    }
+
+    private static function defaultPrivacy(): string
+    {
+        $d = (string) setting('privacy_default', 'public');
+        return in_array($d, Articles::PRIVACY, true) ? $d : 'public';
+    }
+
+    /** Active teachers for the "Submitted to" list. @return list<array> */
+    private static function teachers(): array
+    {
+        return DB::all(
+            "SELECT u.id, u.uid, p.full_name, p.full_name_bn, p.designation, d.name_en AS dept_en
+               FROM users u JOIN user_profiles p ON p.user_id = u.id LEFT JOIN departments d ON d.id = p.department_id
+              WHERE u.role = 'teacher' AND u.status = 'active' ORDER BY COALESCE(NULLIF(p.full_name, ''), p.full_name_bn), u.id LIMIT 600"
+        );
+    }
+
+    /**
+     * Visibility, "For Submission" and co-author choices from the form.
+     * @return array{meta:array, collab_on:bool, ids:list<int>}
+     */
+    private static function readMeta(array $u, array &$errors, bool $submit): array
+    {
+        $privacy = in_array(post('privacy'), Articles::PRIVACY, true) ? post('privacy') : self::defaultPrivacy();
+        $forSub = setting('submission_enabled', '1') === '1' && post('for_submission') === '1';
+        $toId = null; $toName = null; $toDes = null; $code = null; $ctitle = null;
+        if ($forSub) {
+            if (ctype_digit(post('sub_to_user_id')) && post('sub_to_user_id') !== '0'
+                && DB::val("SELECT 1 FROM users WHERE id = ? AND role = 'teacher' AND status = 'active'", [(int) post('sub_to_user_id')]) !== null) {
+                $toId = (int) post('sub_to_user_id');
+                $des = trim((string) DB::val('SELECT designation FROM user_profiles WHERE user_id = ?', [$toId]));
+                $toDes = $des !== '' ? $des : mb_substr(post('sub_to_designation'), 0, 160);   // the teacher's own designation is used when filled in
+            } else {
+                $toName = mb_substr(post('sub_to_name'), 0, 160);
+                $toDes = mb_substr(post('sub_to_designation'), 0, 160);
+            }
+            $code = mb_substr(post('course_code'), 0, 40);
+            $ctitle = mb_substr(post('course_title'), 0, 190);
+            if ($submit) {
+                if ($toId === null && trim((string) $toName) === '') $errors['sub_to'] = t('write.err_sub_to');
+                if (setting('submission_course_required', '1') === '1') {
+                    if (trim($code) === '') $errors['course_code'] = t('write.err_course_code');
+                    if (trim($ctitle) === '') $errors['course_title'] = t('write.err_course_title');
+                }
+            }
+        }
+        $ids = [];
+        if (Collab::enabled() && post('collab_on') === '1' && isset($_POST['collab']) && is_array($_POST['collab'])) {
+            foreach ($_POST['collab'] as $v) if (is_string($v) && ctype_digit($v)) $ids[] = (int) $v;
+            $ids = array_slice(array_values(array_unique($ids)), 0, Collab::max());
+            $ids = array_values(array_filter($ids, static fn(int $i) => $i !== (int) $u['id']));
+        }
+        return [
+            'meta' => ['privacy' => $privacy, 'for_submission' => $forSub ? 1 : 0, 'sub_to_user_id' => $toId, 'sub_to_name' => $toName, 'sub_to_designation' => $toDes, 'course_code' => $code, 'course_title' => $ctitle],
+            'collab_on' => Collab::enabled() && post('collab_on') === '1',
+            'ids' => $ids,
+        ];
+    }
+
+    /** JSON: people to invite as co-authors (typed name or university ID). */
+    public static function people(): void
+    {
+        $u = self::writer();
+        header('Content-Type: application/json; charset=utf-8');
+        $out = [];
+        foreach (Collab::search((string) ($_GET['q'] ?? ''), (int) $u['id']) as $r) {
+            $out[] = ['id' => (int) $r['id'], 'name' => display_name($r), 'sub' => trim($r['uid'] . ' · ' . (($r['role'] === 'teacher') ? (string) ($r['designation'] ?? '') : (string) ($r['dept_en'] ?? '')), ' ·')];
+        }
+        echo json_encode($out, JSON_UNESCAPED_UNICODE);
     }
 
     /** Create (id = '') or update an article from the form. */
@@ -61,7 +133,7 @@ final class WriterController
     {
         $u = self::writer();
         $existing = $id === '' ? null : self::mine($u, $id);
-        if ($existing && !in_array($existing['status'], ['draft', 'changes_requested', 'rejected'], true)) abort(403);
+        if ($existing && !in_array($existing['status'], Articles::EDITABLE, true)) abort(403);
 
         $submit = post('action') === 'submit';
         $d = [
@@ -77,11 +149,14 @@ final class WriterController
         if (mb_strlen($d['body']) > 200000) $d['body'] = mb_substr($d['body'], 0, 200000);
 
         $errors = [];
+        $m = self::readMeta($u, $errors, $submit);
         if ($d['title'] === '') $errors['title'] = t('write.err_title');
         if ($d['type_id'] !== null && DB::val('SELECT 1 FROM article_types WHERE id = ? AND active = 1', [$d['type_id']]) === null) $d['type_id'] = null;
         if ($d['department_id'] !== null && DB::val('SELECT 1 FROM departments WHERE id = ?', [$d['department_id']]) === null) $d['department_id'] = null;
         if ($submit) {
             if (mb_strlen(trim($d['body'])) < 100) $errors['body'] = t('write.err_body');
+            if ($existing !== null && $m['collab_on'] && Collab::counts((int) $existing['id'])['declined'] > 0
+                && array_intersect($m['ids'], array_map(static fn(array $c) => (int) $c['user_id'], array_filter(Collab::forArticle((int) $existing['id']), static fn(array $c) => $c['status'] === 'declined')))) $errors['collab'] = t('write.err_collab_declined');
             if ($d['type_id'] === null) $errors['type_id'] = t('write.err_type');
             if ((int) ($u['profile_complete'] ?? 0) !== 1) $errors['profile'] = t('write.err_profile');
         }
@@ -94,7 +169,9 @@ final class WriterController
         }
         if ($errors) {
             if ($newCover) ArticleImages::delete($newCover);
-            $a = array_merge($existing ?? ['id' => 0, 'status' => 'draft', 'review_note' => null], $d);
+            $a = array_merge($existing ?? ['id' => 0, 'status' => 'draft', 'review_note' => null], $d, $m['meta'], ['collab_wait' => (int) ($existing['collab_wait'] ?? 0), 'collab_on' => $m['collab_on'] ? 1 : 0]);
+            $a['_chips'] = array_map(static fn(array $r) => ['id' => (int) $r['id'], 'name' => display_name($r), 'sub' => (string) $r['uid'], 'status' => 'invited'],
+                $m['ids'] ? DB::all('SELECT u.id, u.uid, p.full_name, p.full_name_bn FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id WHERE u.id IN (' . implode(',', array_fill(0, count($m['ids']), '?')) . ')', $m['ids']) : []);
             self::form($a, $errors, 422);
             return;
         }
@@ -106,7 +183,19 @@ final class WriterController
         if ($existing === null) $aid = Articles::create((int) $u['id'], $d);
         else { Articles::update((int) $existing['id'], $d); $aid = (int) $existing['id']; }
         Tags::set($aid, $d['tags']);
+        Articles::setMeta($aid, $m['meta']);
+        $fresh = Articles::find($aid) ?? [];
+        $invited = [];
+        if ($m['collab_on']) $invited = Collab::sync($fresh, $m['ids']);
+        elseif (Collab::counts($aid) !== ['accepted' => 0, 'invited' => 0, 'declined' => 0]) Collab::clear($aid);
+        if ($invited) Notify::collabInvited($fresh, $invited);
 
+        if ($submit && $m['collab_on'] && ($cn = Collab::counts($aid))['invited'] > 0) {
+            // the co-authors have to confirm first; the article goes to the moderators when the last one accepts
+            DB::exec('UPDATE articles SET collab_wait = 1 WHERE id = ?', [$aid]);
+            Flash::add('ok', t('write.collab_waiting', ['n' => $cn['invited']]));
+            redirect('/write');
+        }
         if ($submit) {
             $st = Articles::submit($aid);
             Audit::log('article.submit', (string) $aid, $st, (int) $u['id']);
@@ -129,7 +218,7 @@ final class WriterController
         header('Content-Type: application/json; charset=utf-8');
         $id = post('id');
         $existing = ($id !== '' && $id !== '0') ? self::mine($u, $id) : null;
-        if ($existing && !in_array($existing['status'], ['draft', 'changes_requested', 'rejected'], true)) {
+        if ($existing && !in_array($existing['status'], Articles::EDITABLE, true)) {
             http_response_code(409);
             echo json_encode(['ok' => false]);
             return;
@@ -277,6 +366,20 @@ final class WriterController
         redirect('/write');
     }
 
+    /** Change who can see an article at any time (no moderator needed). */
+    public static function privacy(string $id): void
+    {
+        $u = self::writer();
+        $a = self::mine($u, $id);
+        $p = in_array(post('privacy'), Articles::PRIVACY, true) ? post('privacy') : null;
+        if ($p !== null && $p !== $a['privacy']) {
+            DB::exec('UPDATE articles SET privacy = ? WHERE id = ?', [$p, (int) $a['id']]);
+            Audit::log('article.privacy', (string) $a['id'], $a['privacy'] . ' > ' . $p, (int) $u['id']);
+            Flash::add('ok', t('write.privacy_saved'));
+        }
+        redirect('/write');
+    }
+
     public static function withdraw(string $id): void
     {
         $u = self::writer();
@@ -284,6 +387,9 @@ final class WriterController
         if ($a['status'] === 'submitted') {
             DB::exec("UPDATE articles SET status = 'draft' WHERE id = ?", [(int) $a['id']]);
             Flash::add('ok', t('write.withdrawn'));
+        } elseif ((int) $a['collab_wait'] === 1) {
+            DB::exec('UPDATE articles SET collab_wait = 0 WHERE id = ?', [(int) $a['id']]);
+            Flash::add('ok', t('write.collab_cancelled'));
         }
         redirect('/write');
     }

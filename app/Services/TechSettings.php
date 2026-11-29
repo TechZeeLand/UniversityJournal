@@ -147,6 +147,13 @@ final class TechSettings
                 ['key' => 'share_networks_on', 'type' => 'checks', 'options' => ['facebook', 'x', 'whatsapp', 'telegram', 'linkedin', 'email'], 'label_prefix' => 'set.net_', 'default' => '["facebook","x","whatsapp","telegram","linkedin","email"]', 'grp' => 'engagement'],
                 ['key' => 'tags_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'engagement', 'heading' => 'set.h.tags'],
                 ['key' => 'tags_max', 'type' => 'int', 'min' => 1, 'max' => 15, 'default' => '5', 'grp' => 'engagement'],
+                ['key' => 'privacy_default', 'type' => 'select', 'options' => ['public', 'unlisted', 'private'], 'default' => 'public', 'grp' => 'engagement', 'heading' => 'set.h.priv'],
+                ['key' => 'submission_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'engagement'],
+                ['key' => 'submission_course_required', 'type' => 'bool', 'default' => '1', 'grp' => 'engagement'],
+                ['key' => 'submission_private_skips_review', 'type' => 'bool', 'default' => '0', 'grp' => 'engagement'],
+                ['key' => 'collab_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'engagement'],
+                ['key' => 'collab_max', 'type' => 'int', 'min' => 1, 'max' => 20, 'default' => '5', 'grp' => 'engagement'],
+                ['key' => 'related_count', 'type' => 'int', 'min' => 0, 'max' => 12, 'default' => '3', 'grp' => 'engagement'],
             ]],
             'email' => ['icon' => 'mail', 'fields' => [
                 ['key' => 'smtp_enabled', 'type' => 'bool', 'default' => '0', 'grp' => 'email', 'heading' => 'set.h.smtp'],

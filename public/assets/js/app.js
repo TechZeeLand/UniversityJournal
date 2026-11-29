@@ -337,3 +337,59 @@
     form.addEventListener('change', function (e) { if (e.target && e.target.type !== 'file') { changed++; clearTimeout(aTimer); aTimer = setTimeout(save, 800); } });
   }
 })();
+
+/* ===== writer: reveal boxes, "submitted to" teacher, co-author picker ===== */
+(function () {
+  var form = document.querySelector('form[data-editor]');
+  if (!form) return;
+  form.querySelectorAll('[data-reveal]').forEach(function (cb) {
+    var box = document.querySelector(cb.getAttribute('data-reveal'));
+    if (!box) return;
+    cb.addEventListener('change', function () { box.hidden = !cb.checked; });
+  });
+  var teacher = form.querySelector('[data-sub-teacher]'), other = form.querySelector('[data-sub-other]');
+  if (teacher && other) {
+    var nameField = other.querySelector('input[name="sub_to_name"]');
+    var sync = function () { if (nameField) nameField.closest('.field').hidden = teacher.value !== '0'; };
+    teacher.addEventListener('change', sync); sync();
+  }
+  var box = form.querySelector('[data-collab]');
+  if (!box) return;
+  var chips = box.querySelector('[data-collab-chips]'), q = box.querySelector('[data-collab-q]'), res = box.querySelector('[data-collab-results]');
+  var max = parseInt(box.getAttribute('data-max') || '5', 10), timer = null;
+  function has(id) { return !!chips.querySelector('[data-id="' + id + '"]'); }
+  function add(p) {
+    if (has(p.id) || chips.children.length >= max) return;
+    var li = document.createElement('li'); li.className = 'chip'; li.setAttribute('data-id', p.id);
+    var h = document.createElement('input'); h.type = 'hidden'; h.name = 'collab[]'; h.value = p.id; li.appendChild(h);
+    var sp = document.createElement('span'); sp.textContent = p.name + ' '; var sm = document.createElement('small'); sm.className = 'muted'; sm.textContent = p.sub || ''; sp.appendChild(sm); li.appendChild(sp);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'link-btn'; b.setAttribute('data-chip-remove', ''); b.textContent = '×'; li.appendChild(b);
+    chips.appendChild(li);
+    form.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  chips.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-chip-remove]') : null;
+    if (b) { b.closest('li').remove(); form.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
+  function show(list) {
+    res.innerHTML = '';
+    if (!list.length) { var n = document.createElement('li'); n.className = 'muted small'; n.textContent = box.getAttribute('data-s-none'); res.appendChild(n); res.hidden = false; return; }
+    list.forEach(function (p) {
+      if (has(p.id)) return;
+      var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'pick';
+      b.textContent = p.name + (p.sub ? '  ·  ' + p.sub : ''); b.addEventListener('click', function () { add(p); res.hidden = true; q.value = ''; q.focus(); });
+      li.appendChild(b); res.appendChild(li);
+    });
+    res.hidden = false;
+  }
+  q.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
+  q.addEventListener('input', function () {
+    clearTimeout(timer);
+    var v = q.value.trim();
+    if (v.length < 2) { res.hidden = true; return; }
+    timer = setTimeout(function () {
+      fetch('/write/people?q=' + encodeURIComponent(v), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.json(); }).then(show).catch(function () {});
+    }, 250);
+  });
+})();

@@ -524,3 +524,24 @@ textarea.md-body{min-height:22rem;font-family:ui-monospace,SFMono-Regular,Menlo,
 .setall-list{columns:2;column-gap:2rem;margin:0;padding:0;list-style:none}
 .setall-list li{break-inside:avoid;padding:.2rem 0}
 @media (max-width:640px){.setall-list{columns:1}}
+
+/* ===== Phase 2A: privacy, submission, co-authors ===== */
+.field-group{border:1px solid var(--border);border-radius:var(--radius,12px);padding:1rem 1.1rem;margin:0 0 1.1rem;background:var(--surface)}
+.field-group>legend{padding:0 .4rem;font-weight:600;display:flex;align-items:center;gap:.4rem}
+.radio-cards{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.radio-card{display:flex;gap:.6rem;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:.7rem .8rem;cursor:pointer}
+.radio-card:has(input:checked){border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.radio-card small{display:block;margin-top:.15rem}
+.chip-list{list-style:none;margin:.5rem 0;padding:0;display:flex;flex-wrap:wrap;gap:.45rem}
+.chip{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);border-radius:999px;padding:.2rem .3rem .2rem .75rem;background:var(--bg)}
+.pick-list{list-style:none;margin:.3rem 0 0;padding:.25rem;border:1px solid var(--border);border-radius:10px;background:var(--surface);max-height:14rem;overflow:auto}
+.pick-list .pick{width:100%;text-align:start;border:0;background:none;color:inherit;font:inherit;padding:.45rem .6rem;border-radius:8px;cursor:pointer}
+.pick-list .pick:hover,.pick-list .pick:focus{background:var(--bg)}
+.submission-card{display:flex;gap:.9rem;align-items:flex-start;margin:0 0 1.2rem}
+.sub-dl{display:grid;gap:.35rem;margin:0}
+.sub-dl>div{display:flex;flex-wrap:wrap;gap:.2rem .6rem}
+.sub-dl dt{color:var(--muted);min-width:7.5rem}.sub-dl dd{margin:0;font-weight:600}
+.coauthors{margin:.1rem 0 .2rem}
+.comment-user{color:inherit;text-decoration:none}.comment-user:hover{color:var(--primary);text-decoration:underline}
+.priv-form{display:inline-flex;gap:.3rem;align-items:center}
+.priv-form select{padding:.15rem .4rem;font-size:.85rem}

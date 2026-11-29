@@ -1,6 +1,6 @@
 <?php
 use App\Services\Articles;
-/** @var array $a @var string $html @var bool $preview @var ?string $authorPath @var int $mine @var array $comments @var array $related @var bool $canModerate */
+/** @var array $a @var string $html @var bool $preview @var ?string $authorPath @var int $mine @var array $comments @var array $related @var bool $canModerate @var array $coauthors @var ?array $submittedTo */
 $cu = \App\Core\Auth::user();
 $ad = is_ad($a);
 $by = byline_name($a);
@@ -13,6 +13,10 @@ $label = (string) $a['review_label'];
     <div class="wrap"><div class="alert alert-warn" role="status"><?= icon('eye') ?><span><?= e(t('art.preview', ['status' => t('art.status_' . $a['status'])])) ?>
       <?php if ($cu && (int) $cu['id'] === (int) $a['author_id']): ?> <a href="/write/<?= (int) $a['id'] ?>"><?= e(t('write.edit')) ?></a><?php endif; ?>
       <?php if ($canModerate && $a['status'] === 'submitted'): ?> <a href="/moderator/articles/<?= (int) $a['id'] ?>"><?= e(t('review.open')) ?></a><?php endif; ?></span></div></div>
+  <?php endif; ?>
+
+  <?php if (!$preview && $a['privacy'] !== 'public'): ?>
+    <div class="wrap"><div class="alert alert-info" role="status"><?= icon($a['privacy'] === 'private' ? 'lock' : 'link') ?><span><?= e(t('priv.note_' . $a['privacy'])) ?></span></div></div>
   <?php endif; ?>
 
   <header class="article-head wrap">
@@ -30,6 +34,8 @@ $label = (string) $a['review_label'];
           <span class="badge"><?= e(t('ads.sponsored')) ?></span>
           <?php elseif ($authorPath): ?><a href="<?= e($authorPath) ?>"><?= e($by) ?></a><span class="badge"><?= e(role_label($a['role'])) ?></span><?php else: ?><?= e($by) ?><span class="badge"><?= e(role_label($a['role'])) ?></span><?php endif; ?>
           <?php if ($label !== 'none'): ?><span class="badge badge-ok" title="<?= e(t('art.label_hint')) ?>"><?= icon('shield-check') ?> <?= e(t('art.label_' . $label)) ?></span><?php endif; ?></p>
+        <?php if ($coauthors): ?><p class="muted small coauthors"><?= e(t('collab.with')) ?>
+          <?php foreach ($coauthors as $i => $co): ?><?= $i > 0 ? ', ' : ' ' ?><?php if ($co['path']): ?><a href="<?= e($co['path']) ?>"><?= e($co['name']) ?></a><?php else: ?><?= e($co['name']) ?><?php endif; ?><?php endforeach; ?></p><?php endif; ?>
         <p class="muted small">
           <?php if ($a['published_at']): ?><time datetime="<?= e((string) $a['published_at']) ?>"><?= e(fmt_date($a['published_at'])) ?></time> · <?php endif; ?>
           <?php if (!empty($a['edited_at']) && $a['status'] === 'published'): ?><span title="<?= e(fmt_dt($a['edited_at'])) ?>"><?= e(t('art.edited', ['date' => fmt_date($a['edited_at'])])) ?></span> · <?php endif; ?>
@@ -42,6 +48,17 @@ $label = (string) $a['review_label'];
       <?php endif; ?>
     </div>
   </header>
+
+  <?php if ($submittedTo !== null && ($submittedTo['name'] !== '' || trim((string) $a['course_code']) !== '')): ?>
+    <div class="wrap"><aside class="submission-card card pad" aria-label="<?= e(t('sub.title')) ?>">
+      <span class="card-icon"><?= icon('graduation-cap') ?></span>
+      <dl class="sub-dl">
+        <?php if ($submittedTo['name'] !== ''): ?><div><dt><?= e(t('sub.to')) ?></dt><dd><?php if ($submittedTo['path']): ?><a href="<?= e($submittedTo['path']) ?>"><?= e($submittedTo['name']) ?></a><?php else: ?><?= e($submittedTo['name']) ?><?php endif; ?><?= $submittedTo['designation'] !== '' ? ', ' . e($submittedTo['designation']) : '' ?></dd></div><?php endif; ?>
+        <?php if (trim((string) $a['course_code']) !== ''): ?><div><dt><?= e(t('sub.code')) ?></dt><dd><?= e($a['course_code']) ?></dd></div><?php endif; ?>
+        <?php if (trim((string) $a['course_title']) !== ''): ?><div><dt><?= e(t('sub.course')) ?></dt><dd><?= e($a['course_title']) ?></dd></div><?php endif; ?>
+      </dl>
+    </aside></div>
+  <?php endif; ?>
 
   <?php if (!empty($a['cover_path'])): ?><figure class="article-cover wrap"><?= cover_html($a, 'cover-wide') ?></figure><?php endif; ?>
 

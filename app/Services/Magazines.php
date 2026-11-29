@@ -133,7 +133,7 @@ final class Magazines
     /** Published articles (and ads) to pick from. */
     public static function candidates(string $q, bool $adsOnly): array
     {
-        $where = "a.status = 'published' AND u.status = 'active'";
+        $where = "a.status = 'published' AND u.status = 'active' AND a.privacy <> 'private'";
         $params = [];
         $q = trim($q);
         if ($q !== '') {

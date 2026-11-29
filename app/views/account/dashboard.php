@@ -54,6 +54,22 @@
         <p class="muted"><?= e(t('dash.write_d')) ?></p>
         <p><a class="btn btn-primary btn-sm" href="/write"><?= e(t('write.my')) ?></a> <a class="btn btn-ghost btn-sm" href="/write/new"><?= e(t('write.new')) ?></a></p>
       </article>
+      <?php if (\App\Services\Collab::enabled()): $inv = \App\Services\Collab::pendingCount((int) $u['id']); ?>
+      <article class="card">
+        <span class="card-icon"><?= icon('users') ?></span>
+        <h3><?= e(t('collab.title')) ?><?= $inv > 0 ? ' <span class="badge badge-warn">' . e(num($inv)) . '</span>' : '' ?></h3>
+        <p class="muted"><?= e(t($inv > 0 ? 'collab.card_pending' : 'collab.card_d', ['n' => $inv])) ?></p>
+        <p><a class="btn btn-ghost btn-sm" href="/collab"><?= e(t('collab.card_btn')) ?></a></p>
+      </article>
+      <?php endif; ?>
+      <?php if (($u['role'] ?? '') === 'teacher' && setting('submission_enabled', '1') === '1'): ?>
+      <article class="card">
+        <span class="card-icon"><?= icon('graduation-cap') ?></span>
+        <h3><?= e(t('collab.subs_title')) ?></h3>
+        <p class="muted"><?= e(t('collab.subs_card_d')) ?></p>
+        <p><a class="btn btn-ghost btn-sm" href="/submissions"><?= e(t('collab.subs_btn')) ?></a></p>
+      </article>
+      <?php endif; ?>
     </div>
   </div>
 </section>

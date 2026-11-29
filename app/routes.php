@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AccountController, ArticleController, AuthController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
+use App\Controllers\{AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
 use App\Core\{DB, I18n, Theme, View};
 
 /** @var App\Core\Router $router */
@@ -179,6 +179,11 @@ $router->post('/account', [ReaderController::class, 'accountSave']);
 // ---- writing (students and teachers; specific paths before {id}) ----
 $router->get('/write', [WriterController::class, 'index']);
 $router->get('/write/new', [WriterController::class, 'newForm']);
+$router->get('/write/people', [WriterController::class, 'people']);
+$router->get('/collab', [CollabController::class, 'index']);
+$router->post('/collab/{id}/accept', [CollabController::class, 'accept']);
+$router->post('/collab/{id}/decline', [CollabController::class, 'decline']);
+$router->get('/submissions', [CollabController::class, 'submissions']);
 $router->post('/write/preview', [WriterController::class, 'preview']);
 $router->post('/write/autosave', [WriterController::class, 'autosave']);
 $router->post('/write/image', [WriterController::class, 'image']);
@@ -186,6 +191,7 @@ $router->post('/write', fn() => WriterController::save());
 $router->get('/write/{id}', [WriterController::class, 'editForm']);
 $router->post('/write/{id}', fn(string $id) => WriterController::save($id));
 $router->post('/write/{id}/withdraw', [WriterController::class, 'withdraw']);
+$router->post('/write/{id}/privacy', [WriterController::class, 'privacy']);
 $router->get('/write/{id}/revise', [WriterController::class, 'reviseForm']);
 $router->post('/write/{id}/revise', [WriterController::class, 'reviseSave']);
 $router->post('/write/{id}/revise/autosave', [WriterController::class, 'reviseAutosave']);

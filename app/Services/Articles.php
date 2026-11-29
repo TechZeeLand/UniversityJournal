@@ -11,6 +11,11 @@ final class Articles
     public const SORTS = ['newest', 'oldest', 'top_rated', 'most_liked', 'most_read', 'most_discussed'];
     public const PERIODS = ['7d' => 7, '30d' => 30, '1y' => 365];
     public const LABELS = ['none', 'editor_reviewed', 'peer_reviewed'];
+    public const PRIVACY = ['public', 'unlisted', 'private'];
+    /** Statuses in which the author may edit the article itself (an archived article can be edited and sent again). */
+    public const EDITABLE = ['draft', 'changes_requested', 'rejected', 'archived'];
+    /** Listed everywhere: published, by an active author, set to Public. */
+    public const LISTED = "a.status = 'published' AND u.status = 'active' AND a.privacy = 'public'";
 
     /** The review labels moderators may give (none is always allowed; the Tech portal switches the others). @return list<string> */
     public static function labels(): array
@@ -20,6 +25,7 @@ final class Articles
     }
 
     private const SELECT = 'a.id, a.author_id, a.type_id, a.department_id, a.lang, a.title, a.slug, a.summary, a.cover_path, a.status, a.review_label,
+        a.privacy, a.for_submission, a.sub_to_user_id, a.sub_to_name, a.sub_to_designation, a.course_code, a.course_title, a.collab_wait,
         a.is_featured, a.like_count, a.dislike_count, a.comment_count, a.view_count, a.share_count, a.reading_minutes, a.published_at, a.created_at, a.updated_at,
         t.name_en AS type_en, t.name_bn AS type_bn, t.slug AS type_slug, d.name_en AS dept_en, d.name_bn AS dept_bn,
         u.uid, u.role, u.status AS author_status, u.public_id, u.public_no, u.public_slug,
@@ -102,18 +108,33 @@ final class Articles
         return DB::one('SELECT ' . self::SELECT . ', a.body, a.review_note, a.submitted_at, a.edited_at ' . self::FROM . ' WHERE a.id = ?', [$id]);
     }
 
-    /** A published article by an active author, or null. */
+    /** A published article by an active author that the current visitor may see (private ones only for the people allowed), or null. */
     public static function published(int $id): ?array
     {
         $a = self::find($id);
-        return ($a !== null && $a['status'] === 'published' && $a['author_status'] === 'active') ? $a : null;
+        return ($a !== null && $a['status'] === 'published' && $a['author_status'] === 'active' && self::canView($a, \App\Core\Auth::user())) ? $a : null;
+    }
+
+    /**
+     * May this person open the article? Public and unlisted articles: everybody (once published). Private ones: the writer, co-authors,
+     * the teacher it was submitted to, and moderators. Before publication: the writer, invited or accepted co-authors and moderators.
+     */
+    public static function canView(array $a, ?array $u): bool
+    {
+        $published = $a['status'] === 'published' && ($a['author_status'] ?? 'active') === 'active';
+        if ($published && ($a['privacy'] ?? 'public') !== 'private') return true;
+        if ($u === null) return false;
+        $uid = (int) $u['id'];
+        if ($uid === (int) $a['author_id'] || \App\Core\Auth::isAdmin($u)) return true;
+        if (Collab::isMember((int) $a['id'], $uid)) return true;
+        return $published && (int) ($a['sub_to_user_id'] ?? 0) === $uid;
     }
 
     public static function latest(int $n, int $offset = 0): array
     {
         $n = max(1, min(60, $n));
         return DB::all(
-            'SELECT ' . self::SELECT . ', a.body ' . self::FROM . " WHERE a.status = 'published' AND u.status = 'active'
+            'SELECT ' . self::SELECT . ', a.body ' . self::FROM . " WHERE " . self::LISTED . "
               ORDER BY a.published_at DESC, a.id DESC LIMIT $n OFFSET " . max(0, $offset)
         );
     }
@@ -125,7 +146,7 @@ final class Articles
      */
     public static function search(array $f, int $page, int $per): array
     {
-        $where = ["a.status = 'published'", "u.status = 'active'"];
+        $where = [self::LISTED];
         $params = [];
         $q = trim((string) ($f['q'] ?? ''));
         if ($q !== '') {
@@ -141,7 +162,10 @@ final class Articles
         if (($f['type'] ?? '') !== '') { $where[] = 't.slug = ?'; $params[] = (string) $f['type']; }
         if (!empty($f['dept'])) { $where[] = 'a.department_id = ?'; $params[] = (int) $f['dept']; }
         if (in_array($f['lang'] ?? '', self::LANGS, true)) { $where[] = 'a.lang = ?'; $params[] = (string) $f['lang']; }
-        if (!empty($f['author'])) { $where[] = 'a.author_id = ?'; $params[] = (int) $f['author']; }
+        if (!empty($f['author'])) {   // the writer or an accepted co-author
+            $where[] = "(a.author_id = ? OR EXISTS (SELECT 1 FROM article_collaborators ac WHERE ac.article_id = a.id AND ac.user_id = ? AND ac.status = 'accepted'))";
+            array_push($params, (int) $f['author'], (int) $f['author']);
+        }
         if (($f['tag'] ?? '') !== '') {
             $where[] = 'EXISTS (SELECT 1 FROM article_tags x JOIN tags g ON g.id = x.tag_id WHERE x.article_id = a.id AND g.slug = ?)';
             $params[] = (string) $f['tag'];
@@ -185,21 +209,31 @@ final class Articles
         $per = max(1, min(60, $per));
         $off = (max(1, $page) - 1) * $per;
         $join = 'JOIN article_bookmarks b ON b.article_id = a.id AND b.user_id = ?';
-        $total = (int) DB::val('SELECT COUNT(*) ' . self::FROM . " $join WHERE a.status = 'published' AND u.status = 'active'", [$userId]);
+        $total = (int) DB::val('SELECT COUNT(*) ' . self::FROM . " $join WHERE a.status = 'published' AND u.status = 'active' AND a.privacy <> 'private'", [$userId]);
         $rows = DB::all(
-            'SELECT ' . self::SELECT . ', a.body ' . self::FROM . " $join WHERE a.status = 'published' AND u.status = 'active'
+            'SELECT ' . self::SELECT . ', a.body ' . self::FROM . " $join WHERE a.status = 'published' AND u.status = 'active' AND a.privacy <> 'private'
               ORDER BY b.created_at DESC LIMIT $per OFFSET $off",
             [$userId]
         );
         return ['rows' => $rows, 'total' => $total];
     }
 
-    public static function related(array $a, int $n = 3): array
+    /**
+     * Articles that go with this one, best match first: shared tags count most, then the same writer, type and department.
+     * Ads, private and unlisted articles never appear. When nothing matches, the newest articles fill the list.
+     */
+    public static function related(array $a, int $n = 0): array
     {
+        $n = $n > 0 ? $n : (int) setting('related_count', '3');
+        if ($n <= 0) return [];
+        $n = max(1, min(12, $n));
+        $id = (int) $a['id'];
         return DB::all(
-            'SELECT ' . self::SELECT . ', a.body ' . self::FROM . " WHERE a.status = 'published' AND u.status = 'active' AND a.id <> ?
-              ORDER BY (a.type_id <=> ?) DESC, (a.department_id <=> ?) DESC, a.published_at DESC LIMIT " . max(1, min(12, $n)),
-            [(int) $a['id'], $a['type_id'], $a['department_id']]
+            'SELECT ' . self::SELECT . ', a.body,
+                (SELECT COUNT(*) FROM article_tags t1 JOIN article_tags t2 ON t2.tag_id = t1.tag_id WHERE t1.article_id = a.id AND t2.article_id = ?) AS shared_tags
+               ' . self::FROM . ' WHERE ' . self::LISTED . " AND a.id <> ? AND adv.id IS NULL
+              ORDER BY (shared_tags * 4 + (a.author_id = ?) * 2 + (a.type_id <=> ?) + (a.department_id <=> ?)) DESC, a.published_at DESC LIMIT $n",
+            [$id, $id, (int) $a['author_id'], $a['type_id'], $a['department_id']]
         );
     }
 
@@ -245,17 +279,47 @@ final class Articles
         );
     }
 
+    /**
+     * Visibility and "For Submission" details. Saved with the Save and Submit buttons only (never by autosave).
+     * @param array{privacy:string,for_submission:int,sub_to_user_id:?int,sub_to_name:?string,sub_to_designation:?string,course_code:?string,course_title:?string} $m
+     */
+    public static function setMeta(int $id, array $m): void
+    {
+        DB::exec(
+            'UPDATE articles SET privacy = ?, for_submission = ?, sub_to_user_id = ?, sub_to_name = ?, sub_to_designation = ?, course_code = ?, course_title = ? WHERE id = ?',
+            [$m['privacy'], $m['for_submission'], $m['sub_to_user_id'], nn($m['sub_to_name']), nn($m['sub_to_designation']), nn($m['course_code']), nn($m['course_title']), $id]
+        );
+    }
+
+    /** Name and designation of the person the work is submitted to (the teacher's own profile when linked, else what the author typed). @return array{name:string,designation:string,path:?string} */
+    public static function submittedTo(array $a): array
+    {
+        $uid = (int) ($a['sub_to_user_id'] ?? 0);
+        if ($uid > 0) {
+            $r = DB::one('SELECT u.uid, u.role, u.status, u.public_id, u.public_no, u.public_slug, p.full_name, p.full_name_bn, p.designation, p.profile_complete, p.is_public
+                            FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id WHERE u.id = ?', [$uid]);
+            if ($r !== null) {
+                $des = trim((string) ($r['designation'] ?? ''));
+                return ['name' => display_name($r), 'designation' => $des !== '' ? $des : trim((string) ($a['sub_to_designation'] ?? '')),
+                        'path' => PublicUrl::visible($r) ? PublicUrl::path($r) : null];
+            }
+        }
+        return ['name' => trim((string) ($a['sub_to_name'] ?? '')), 'designation' => trim((string) ($a['sub_to_designation'] ?? '')), 'path' => null];
+    }
+
     /** May this person write articles, and is their profile complete enough to submit? */
     public static function canWrite(array $u): bool { return in_array($u['role'], ['student', 'teacher'], true); }
 
     public static function submit(int $id): string
     {
-        $direct = Settings::get('publish_needs_review', '1') !== '1';
+        $a = self::find($id);
+        $direct = Settings::get('publish_needs_review', '1') !== '1'
+            || ($a !== null && (int) $a['for_submission'] === 1 && $a['privacy'] === 'private' && Settings::get('submission_private_skips_review', '0') === '1');
         if ($direct) {
-            DB::exec("UPDATE articles SET status = 'published', published_at = COALESCE(published_at, NOW()), submitted_at = NOW(), review_note = NULL WHERE id = ?", [$id]);
+            DB::exec("UPDATE articles SET status = 'published', published_at = COALESCE(published_at, NOW()), submitted_at = NOW(), review_note = NULL, collab_wait = 0 WHERE id = ?", [$id]);
             return 'published';
         }
-        DB::exec("UPDATE articles SET status = 'submitted', submitted_at = NOW(), review_note = NULL WHERE id = ?", [$id]);
+        DB::exec("UPDATE articles SET status = 'submitted', submitted_at = NOW(), review_note = NULL, collab_wait = 0 WHERE id = ?", [$id]);
         return 'submitted';
     }
 
@@ -306,7 +370,7 @@ final class Articles
     /** Numbers for the home page: published articles, authors with a published article, total reads. */
     public static function stats(): array
     {
-        $r = DB::one("SELECT COUNT(*) AS n, COUNT(DISTINCT author_id) AS authors, COALESCE(SUM(view_count), 0) AS read_total FROM articles WHERE status = 'published'");
+        $r = DB::one("SELECT COUNT(*) AS n, COUNT(DISTINCT author_id) AS authors, COALESCE(SUM(view_count), 0) AS read_total FROM articles WHERE status = 'published' AND privacy = 'public'");
         return ['articles' => (int) ($r['n'] ?? 0), 'authors' => (int) ($r['authors'] ?? 0), 'reads' => (int) ($r['read_total'] ?? 0)];
     }
 }

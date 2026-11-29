@@ -1,6 +1,58 @@
 # Progress
 
-Last updated: 2026-11-29 (sixth session: PDF maker fix; you have tested every update so far). All 6 requests of 2026-11-29 are now written. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 173 PHP files, 1462 language keys per language, EN/BN parity). Please build and test, newest first. **This update has a NEW CONTAINER (the PDF maker): redeploy the whole stack with "Re-build image" on.**
+Last updated: 2026-11-29 (seventh session: Phase 2A written; sixth session: PDF maker fix; you have tested every update so far). All 6 requests of 2026-11-29 are now written. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 173 PHP files, 1462 language keys per language, EN/BN parity). Please build and test, newest first. **This update has a NEW CONTAINER (the PDF maker): redeploy the whole ## Seventh session (2026-11-29): Phase 2A built - written, UNTESTED (static lint passes: 179 PHP files, 1563 language keys per language, EN/BN parity)
+You have tested every update so far. You sent 11 new requests (listed below). I split them into three phases and built the first one now:
+**2A = requests 1, 2, 3, 4, 5, 11** (articles). **2B = requests 6, 7, 8** (profiles, needs a new migration and a bigger rewrite of the profile form and page). **2C = requests 9, 10** (Advertise page, advertising email, Google Ads tab).
+
+### Phase 2A, what you can do now
+- **Redeploy** (migration 014 applies on start; no new container, no rebuild of the PDF image needed). Hard refresh once.
+- **1. Privacy.** Editor: **Who can see this article** = Public / Unlisted / Private (default from Tech > Settings > Engagement). Public = everywhere. Unlisted = only with the link; not on home, Explore, search, tags, RSS, sitemap, profile list or related articles; the page says `noindex`. Private = only the author, co-authors, the teacher it was submitted to, and moderators/tech admins (everyone else gets 404; likes, comments, print, PDF follow the same rule). The author can change it at any time for a published article from **My articles** (select + Save; no moderator approval, because it is not content). Counts on /authors, /departments and the home numbers count Public articles only. Moderators see the visibility on the review page.
+- **2. For submission.** Editor: tick **This is for submission**, choose **Submitted to** from the list of active teachers (name, designation, department) or "Someone else" and type name and designation; the teacher's own designation is used automatically when their profile has one (it is looked up live, so it follows later changes). Then **Course code** and **Course title** (required when pressing Submit; switch in Settings). The article page shows a "For submission" card (teacher linked to their profile when public). Teachers get **Work submitted to me** (`/submissions`, dashboard card) listing submitted, published and archived work addressed to them; a teacher can open a Private article addressed to them.
+- **3. Co-authors.** Editor: tick **I am writing this with other authors**, search by name or ID, add up to 5 (setting). Invitations are created when you press Save draft or Submit (autosave does not invite). Each person gets an email (if SMTP is on) and an **Invitations** page (`/collab`, dashboard card with a count): they can **read the draft first**, then Accept or Decline. On Submit, if anyone has not confirmed, the article stays a draft with a "Waiting for N co-author(s)" badge (**Stop waiting** button) and **goes to the moderators automatically when the last one accepts** (the writer is emailed). If someone declines, the writer is emailed and must remove them (or ask again later by removing and re-adding) before submitting. Accepted co-authors appear in the byline ("with ..."), count as authors in Explore's author filter, and see the article under "Articles I co-author".
+- **4. Comment usernames** link to the commenter's public profile when they have one (students and teachers with a visible page); readers, moderators and hidden profiles stay plain text.
+- **5. Archived articles** can be edited and sent again: **Edit and send again** in My articles; Submit puts it back in the moderator queue (original publication date kept when it is published again). Only archived articles are covered; delete is still not offered for archived ones.
+- **11. Related articles** (the section existed but picked by type/department only): now ranked by shared tags first, then same author, type, department; never ads, unlisted or private; fills with the newest when nothing matches. Number is a setting (default 3; 0 hides it).
+- **Tech portal > Settings > Engagement** new rows: default visibility, allow For submission, course fields required, **private submissions skip the moderators** (off), allow co-authors, most co-authors, related articles count.
+
+### Decisions I took (tell me if you disagree)
+- A For-submission article still goes through moderation like any article (your request 3 says "submitted to the moderators"). The switch **Private submissions skip the moderators** (default off) sends a Private + For-submission article straight to its teacher. **Question: do you want that on by default?**
+- Acceptance stands for the article as saved; editing the text later does not ask co-authors again. Only the main author edits (co-authors cannot).
+- Co-authors do not need a complete profile to accept; the main author's profile must be complete to submit, as before.
+- Moderators can see Unlisted and Private articles (needed for review). Magazines can include Unlisted articles but not Private ones.
+- Published-article edits (the moderator-approved copy flow) do not change visibility, submission details or co-authors; use the visibility select for visibility.
+
+### Test checklist for 2A (newest first)
+- [ ] Redeploy; hard refresh; /write/new shows three new boxes (visibility, submission, co-authors).
+- [ ] Visibility: publish an article as Public, then set Unlisted in My articles: gone from home/Explore/search/RSS/sitemap, opens by link, page shows the note. Set Private: signed-out visitor gets 404; author, moderator and a co-author can open it. Check the print page and PDF of a private article signed out (must be 404).
+- [ ] For submission: tick it, choose a teacher who has a designation, fill course fields, Submit: card on the article page; try an empty course code (error). As that teacher: /submissions lists it, a private one opens.
+- [ ] Co-authors: invite two students; as the first accept, as the second decline; as the writer try Submit (error about the decline), remove the second, Submit: it goes to the moderators once the first has accepted. Test the other order (Submit first while both are waiting, then accept both: moderators' queue gets it after the last one). Check "Stop waiting". Check the emails (needs SMTP).
+- [ ] Comments: click a student's name in a comment (profile opens); reader names are not links.
+- [ ] Archive a published article as moderator; as the author press Edit and send again, change text, Submit; moderator queue shows it; publish again.
+- [ ] Related: article with shared tags shows those first; unlisted/private never appear; related count 0 hides the section.
+- [ ] Settings > Engagement: the new rows save; "Allow co-authors" off hides the box.
+
+### Your 11 requests of 2026-11-29 (recorded)
+1. Every article has a privacy setting: Public, Private, Unlisted (set by the author).
+2. "For Submission" button in the editor: Submitted To (teacher name and designation, designation auto-added when that teacher has an account with it filled), Course Code, Course Title.
+3. Collaborate checkbox: pick several other authors; they must confirm before the article is submitted to the moderators.
+4. Comment usernames are clickable.
+5. Archived articles can be edited and re-submitted.
+6. Much richer profiles. Students: Batch (53rd, 54th ...), Phone, Address, Blood Group, Father's Name, Mother's Name. Teachers: everything except batch.
+7. Users choose which info is public, except mandatory-public ones: Name, ID, Department, Session, Short Bio, Interests, Social Links, Email, Batch. Things that must be public if entered, but authors may leave them empty. All of this configurable in the Tech portal. Females are never forced to upload a profile picture (always optional for them).
+8. Profile page much more detailed, polished, professional.
+9. Complete the Advertise page: show all advertisements with a contact button; contact goes to a DIFFERENT email than the regular one.
+10. Configurable Google Ads tab in the admin portal; Google ads on the Advertise page and subtly here and there across the site, not bothering readers.
+11. Related articles section at the bottom of every article.
+
+| # | State |
+|---|---|
+| 1, 2, 3, 4, 5, 11 | **Phase 2A: written (this session)** |
+| 6, 7, 8 | **Phase 2B: next** (profile fields and privacy per field, Tech-configurable rules, female photo always optional, professional profile page) |
+| 9, 10 | **Phase 2C: after 2B** (Advertise page with contact button to a separate advertising email, Google Ads tab and subtle placements) |
+
+**Questions for Phase 2B** (answer when you can; I will use the defaults if you do not): (a) Mandatory-public list in your request includes Email: is it right that a student's email is always shown on their public profile when entered? (b) Gender: do I add a Gender field (needed for the female-photo rule) or is there already a way you want to know it? Default: a Gender field (Male / Female / Other / Prefer not to say) required in the profile, set by the person or an admin. (c) Blood group: shown publicly by default OFF but the person can switch it on. OK?
+
+stack with "Re-build image" on.**
 
 ## Sixth session: bug fix after your test
 You tested the fifth update: everything works except the magazine PDF (`HTTP 422 ... 'super' object has no attribute 'transform'`). Cause: WeasyPrint 62.3 is incompatible with pydyf 0.11+ for pictures drawn with `object-fit` (the cover). Fix: `pdf/Dockerfile` pins `pydyf==0.10.0`. **Redeploy with Re-build image** (only the `pdf` container changes), then Settings > Printing > Test the PDF maker, then download a magazine again (cover, contents page numbers, QR codes). If a new error appears, send me its text.

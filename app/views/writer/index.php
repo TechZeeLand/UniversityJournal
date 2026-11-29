@@ -14,15 +14,19 @@
       <div class="table-wrap"><table class="tbl">
         <thead><tr><th><?= e(t('write.th_title')) ?></th><th><?= e(t('write.th_status')) ?></th><th><?= e(t('write.th_stats')) ?></th><th><?= e(t('write.th_updated')) ?></th><th></th></tr></thead>
         <tbody>
-        <?php foreach ($rows as $a): $st = $a['status']; $editable = in_array($st, ['draft', 'changes_requested', 'rejected'], true); ?>
+        <?php foreach ($rows as $a): $st = $a['status']; $editable = in_array($st, Articles::EDITABLE, true); $pv = (string) $a['privacy']; $cc = (int) $a['collab_wait'] === 1 ? \App\Services\Collab::counts((int) $a['id']) : null; ?>
           <tr>
             <td><a href="<?= e(Articles::url($a)) ?>"<?= art_attrs($a) ?>><?= e($a['title']) ?></a></td>
-            <td><span class="badge <?= $st === 'published' ? 'badge-ok' : ($st === 'rejected' ? 'badge-danger' : ($st === 'draft' ? '' : 'badge-warn')) ?>"><?= e(t('art.status_' . $st)) ?></span></td>
+            <td><?php if ($pv !== 'public'): ?><span class="badge" title="<?= e(t('priv.' . $pv . '_d')) ?>"><?= icon($pv === 'private' ? 'lock' : 'link') ?> <?= e(t('priv.' . $pv)) ?></span> <?php endif; ?>
+              <?php if ((int) $a['for_submission'] === 1): ?><span class="badge" title="<?= e(t('sub.title')) ?>"><?= icon('graduation-cap') ?> <?= e((string) $a['course_code'] ?: t('sub.badge')) ?></span> <?php endif; ?>
+              <?php if ($cc !== null): ?><span class="badge badge-warn"><?= icon('users') ?> <?= e(t('collab.waiting_badge', ['n' => $cc['invited']])) ?></span> <?php endif; ?>
+              <span class="badge <?= $st === 'published' ? 'badge-ok' : ($st === 'rejected' ? 'badge-danger' : ($st === 'draft' ? '' : 'badge-warn')) ?>"><?= e(t('art.status_' . $st)) ?></span></td>
             <td class="muted small"><?= icon('eye') ?> <?= e(num((int) $a['view_count'])) ?> · <?= icon('thumbs-up') ?> <?= e(num((int) $a['like_count'])) ?> · <?= icon('message-square') ?> <?= e(num((int) $a['comment_count'])) ?></td>
             <td class="muted small"><?= e(fmt_dt($a['updated_at'])) ?></td>
             <td class="actions-cell">
-              <?php if ($editable): ?><a class="btn btn-ghost btn-sm" href="/write/<?= (int) $a['id'] ?>"><?= e(t('write.edit')) ?></a>
-                <form method="post" action="/write/<?= (int) $a['id'] ?>/delete" class="inline" data-confirm="<?= e(t('write.confirm_delete')) ?>"><?= Csrf::field() ?><button class="btn btn-ghost btn-sm" type="submit"><?= icon('trash-2') ?></button></form>
+              <?php if ($editable): ?><a class="btn btn-ghost btn-sm" href="/write/<?= (int) $a['id'] ?>"><?= e(t($st === 'archived' ? 'write.edit_resubmit' : 'write.edit')) ?></a>
+                <?php if ($cc !== null): ?><form method="post" action="/write/<?= (int) $a['id'] ?>/withdraw" class="inline"><?= Csrf::field() ?><button class="btn btn-ghost btn-sm" type="submit"><?= e(t('write.collab_cancel')) ?></button></form><?php endif; ?>
+                <?php if ($st !== 'archived'): ?><form method="post" action="/write/<?= (int) $a['id'] ?>/delete" class="inline" data-confirm="<?= e(t('write.confirm_delete')) ?>"><?= Csrf::field() ?><button class="btn btn-ghost btn-sm" type="submit"><?= icon('trash-2') ?></button></form><?php endif; ?>
               <?php elseif ($st === 'published' && $editMode !== 'off'): $rs = $revs[(int) $a['id']] ?? null; ?>
                 <?php if ($rs === 'pending'): ?>
                   <span class="badge badge-warn"><?= e(t('write.rev_status_pending')) ?></span>
@@ -33,6 +37,11 @@
                 <?php endif; ?>
               <?php elseif ($st === 'submitted'): ?>
                 <form method="post" action="/write/<?= (int) $a['id'] ?>/withdraw" class="inline"><?= Csrf::field() ?><button class="btn btn-ghost btn-sm" type="submit"><?= e(t('write.withdraw')) ?></button></form>
+              <?php endif; ?>
+              <?php if ($st === 'published'): ?>
+                <form method="post" action="/write/<?= (int) $a['id'] ?>/privacy" class="priv-form"><?= Csrf::field() ?>
+                  <select name="privacy" aria-label="<?= e(t('priv.title')) ?>"><?php foreach (Articles::PRIVACY as $o): ?><option value="<?= $o ?>"<?= $pv === $o ? ' selected' : '' ?>><?= e(t('priv.' . $o)) ?></option><?php endforeach; ?></select>
+                  <button class="btn btn-ghost btn-sm" type="submit"><?= e(t('priv.save')) ?></button></form>
               <?php endif; ?>
             </td>
           </tr>

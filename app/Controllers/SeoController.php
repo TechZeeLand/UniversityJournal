@@ -28,7 +28,7 @@ final class SeoController
         if (Settings::get('sitemap_enabled', '1') !== '1' || Settings::get('seo_indexing', '1') !== '1') abort(404);
         $urls = [['/', null], ['/explore', null], ['/authors', null]];
         foreach (DB::all("SELECT slug, updated_at FROM pages WHERE status = 'published' ORDER BY slug") as $p) $urls[] = ['/' . rawurlencode((string) $p['slug']), (string) $p['updated_at']];
-        foreach (DB::all("SELECT a.id, a.slug, a.updated_at FROM articles a JOIN users u ON u.id = a.author_id WHERE a.status = 'published' AND u.status = 'active' ORDER BY a.id DESC LIMIT 20000") as $a) {
+        foreach (DB::all("SELECT a.id, a.slug, a.updated_at FROM articles a JOIN users u ON u.id = a.author_id WHERE a.status = 'published' AND u.status = 'active' AND a.privacy = 'public' ORDER BY a.id DESC LIMIT 20000") as $a) {
             $urls[] = [Articles::url($a), (string) $a['updated_at']];
         }
         foreach (['student' => 'students', 'teacher' => 'teachers'] as $role => $kind) {

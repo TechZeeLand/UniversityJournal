@@ -8,6 +8,9 @@
       <p class="kicker"><?= e(Articles::typeName($a)) ?> · <?= e(t('explore.lang_' . $a['lang'])) ?> · <span class="status-pill"><?= e(t('art.status_' . $st)) ?></span></p>
       <h2 class="h-md"<?= art_attrs($a) ?>><?= e($a['title']) ?></h2>
       <p class="muted"><?= e(display_name($a)) ?> (<?= e(role_label($a['role'])) ?>) · <?= e(t('art.min_read', ['n' => num((int) $a['reading_minutes'])])) ?><?= $a['submitted_at'] ? ' · ' . e(fmt_dt($a['submitted_at'])) : '' ?></p>
+      <p class="muted small"><?= icon($a['privacy'] === 'private' ? 'lock' : ($a['privacy'] === 'unlisted' ? 'link' : 'eye')) ?> <?= e(t('priv.' . $a['privacy'])) ?>
+        <?php if ((int) $a['for_submission'] === 1): $stTo = Articles::submittedTo($a); ?> · <?= icon('graduation-cap') ?> <?= e(t('sub.to')) ?>: <?= e($stTo['name']) ?><?= $stTo['designation'] !== '' ? ', ' . e($stTo['designation']) : '' ?> · <?= e((string) $a['course_code']) ?> <?= e((string) $a['course_title']) ?><?php endif; ?>
+        <?php $cos = \App\Services\Collab::names((int) $a['id']); if ($cos): ?> · <?= icon('users') ?> <?= e(t('collab.with')) ?> <?= e(implode(', ', array_map(static fn(array $c) => $c['name'], $cos))) ?><?php endif; ?></p>
       <?php if (trim((string) $a['summary']) !== ''): ?><p class="lead"<?= art_attrs($a) ?>><?= e($a['summary']) ?></p><?php endif; ?>
       <?php if (!empty($a['cover_path'])): ?><div class="asset-preview"><?= cover_html($a) ?></div><?php endif; ?>
       <div class="prose"<?= art_attrs($a) ?>><?= $html ?></div>

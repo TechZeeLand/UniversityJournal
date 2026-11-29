@@ -117,6 +117,42 @@ final class Notify
         }
     }
 
+    // ---- co-authors -----------------------------------------------------------------------------------
+
+    private static function collabMail(int $toUserId, string $key, array $vars, string $path): void
+    {
+        if (!Mailer::configured()) return;
+        $u = self::target($toUserId, true, true);
+        if ($u === null) return;
+        I18n::using($u['lang'], function () use ($u, $toUserId, $key, $vars, $path): void {
+            [$text, $html] = Mailer::compose(t('email.' . $key . '_h'), [t('email.' . $key . '_p', $vars)], t('email.' . $key . '_btn'), abs_url($path), self::footer($toUserId));
+            Mailer::later($u['email'], t('email.' . $key . '_s', $vars), $text, $html, 'article');
+        });
+    }
+
+    /** Tell people they were invited to co-author an article. @param list<int> $userIds */
+    public static function collabInvited(array $article, array $userIds): void
+    {
+        $by = DB::one('SELECT u.uid, p.full_name, p.full_name_bn FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id WHERE u.id = ?', [(int) $article['author_id']]) ?? [];
+        foreach ($userIds as $uid) {
+            self::collabMail((int) $uid, 'collab_inv', ['name' => display_name($by) ?: '?', 'title' => mb_substr((string) $article['title'], 0, 100)], '/collab');
+        }
+    }
+
+    /** Tell the writer that a co-author accepted or declined. */
+    public static function collabAnswered(array $article, int $byUserId, bool $accepted): void
+    {
+        $by = DB::one('SELECT u.uid, p.full_name, p.full_name_bn FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id WHERE u.id = ?', [$byUserId]) ?? [];
+        self::collabMail((int) $article['author_id'], $accepted ? 'collab_yes' : 'collab_no',
+            ['name' => display_name($by) ?: '?', 'title' => mb_substr((string) $article['title'], 0, 100)], '/write/' . (int) $article['id']);
+    }
+
+    /** Tell the writer that the last co-author accepted and the article went on. */
+    public static function collabSent(array $article, string $status): void
+    {
+        self::collabMail((int) $article['author_id'], 'collab_sent', ['title' => mb_substr((string) $article['title'], 0, 100)], '/write');
+    }
+
     // ---- edits of published articles ----------------------------------------------------------------
 
     /** Tell the moderators that a published article has a proposed edit waiting. */

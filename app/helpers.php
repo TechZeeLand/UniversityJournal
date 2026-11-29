@@ -218,3 +218,11 @@ function is_ad(array $a): bool { return !empty($a['ad_id']); }
 
 /** The name to print as the writer: the sponsor for an ad, otherwise the author. */
 function byline_name(array $a): string { return is_ad($a) ? (string) $a['ad_sponsor'] : display_name($a); }
+
+/** Public page of a comment's writer (students and teachers with a visible profile), or null (readers, moderators, hidden profiles). */
+function comment_author_path(array $c): ?string
+{
+    $u = $c;
+    $u['status'] = $c['author_status'] ?? 'active';
+    return \App\Services\PublicUrl::visible($u) ? \App\Services\PublicUrl::path($u) : null;
+}

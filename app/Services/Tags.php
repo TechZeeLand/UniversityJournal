@@ -65,7 +65,7 @@ final class Tags
         $n = max(1, min(60, $n));
         return DB::all(
             "SELECT g.slug, g.name, COUNT(*) AS n FROM tags g JOIN article_tags x ON x.tag_id = g.id JOIN articles a ON a.id = x.article_id
-              WHERE a.status = 'published' GROUP BY g.id, g.slug, g.name ORDER BY n DESC, g.name LIMIT $n"
+              WHERE a.status = 'published' AND a.privacy = 'public' GROUP BY g.id, g.slug, g.name ORDER BY n DESC, g.name LIMIT $n"
         );
     }
 
