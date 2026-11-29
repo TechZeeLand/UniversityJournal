@@ -168,3 +168,6 @@ Requests (in your order):
 11. Related articles section at the bottom of every article.
 
 Split: **2A** (1, 2, 3, 4, 5, 11) is written: privacy per article, For-submission details with a teacher list and `/submissions`, co-authors who confirm before moderators see the article (`/collab`), clickable comment names, archived articles editable and re-submittable, better related articles. **2B** (6, 7, 8: profiles) and **2C** (9, 10: Advertise page, separate advertising email, Google Ads tab) are next. Decisions are in PROJECT.md (last section) and PROGRESS.md. Open question: should private For-submission articles skip the moderators by default (switch exists, default off)?
+
+Part 2 of the seventh session: answers recorded (private submissions skip moderators; email mandatory-public but configurable; gender male/female only; blood group hidden by default, configurable). Done before 2B: moderators can write/publish from their account, role-aware new-user form (student, teacher, moderator, tech admin), privacy pill on articles. Next: Phase 2B.
+

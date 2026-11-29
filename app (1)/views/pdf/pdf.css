@@ -1,0 +1,83 @@
+/* Styles for PDFs made by the PDF maker (WeasyPrint). Articles and magazines share them. GPL-3.0-or-later. */
+*{box-sizing:border-box}
+body{margin:0;color:#111;font-family:"Noto Serif","Noto Serif Bengali","Noto Naskh Arabic","Liberation Serif","DejaVu Serif",serif;font-size:11pt;line-height:1.55}
+:lang(bn){font-family:"Noto Serif Bengali","Noto Serif","Liberation Serif",serif;line-height:1.7}
+:lang(ar){font-family:"Noto Naskh Arabic","Noto Serif","Liberation Serif",serif}
+:lang(ar) .pa-body{direction:rtl;text-align:right}
+h1,h2,h3,.mast,.pa-kicker,.pa-by,.pa-end,.toc,.adbadge{font-family:"Noto Sans","Noto Sans Bengali","Noto Sans Arabic","Liberation Sans","DejaVu Sans",sans-serif}
+img{max-width:100%}
+.mast{display:flex;align-items:center;gap:3mm;padding-bottom:3mm;border-bottom:1.2pt solid #111;margin-bottom:6mm}
+.mast img{height:10mm;width:auto;max-width:34mm}
+.mast .only-dark{display:none}
+.mast-site{margin:0;font-weight:700;font-size:13pt;line-height:1.2}
+.mast-uni{margin:0;font-size:9pt;color:#444}
+.mast-kind{margin:0 0 0 auto;text-transform:uppercase;letter-spacing:.12em;font-size:8pt;font-weight:700;color:var(--primary)}
+.pa-kicker{margin:0 0 2mm;text-transform:uppercase;letter-spacing:.1em;font-size:8pt;font-weight:700;color:var(--primary)}
+.adbadge{display:inline-block;background:#111;color:#fff;border-radius:1mm;padding:.4mm 2mm;letter-spacing:.08em;font-size:7.5pt}
+.pa-title{font-size:25pt;line-height:1.15;margin:0 0 3mm;font-weight:700;break-after:avoid;string-set:none}
+.pa-dek{font-size:13pt;line-height:1.4;color:#333;font-style:italic;margin:0 0 4mm}
+.pa-by{display:flex;flex-wrap:wrap;gap:0 4mm;margin:0 0 5mm;padding:2mm 0;border-top:.5pt solid #aaa;border-bottom:.5pt solid #aaa;font-size:9pt;color:#333}
+.pa-by strong{font-size:10pt;color:#000}
+.pa-cover{margin:0 0 5mm}
+.pa-cover img{width:100%;max-height:85mm;object-fit:cover;display:block}
+.pa-body p{margin:0 0 3mm;orphans:3;widows:3;hyphens:auto;overflow-wrap:anywhere}
+.pa-body > p:first-of-type::first-letter{float:left;font-size:3.2em;line-height:.85;padding:.5mm 1.5mm 0 0;color:var(--primary);font-weight:700}
+.pa-body h2{font-size:15pt;margin:6mm 0 2mm;break-after:avoid}
+.pa-body h3{font-size:12.5pt;margin:5mm 0 2mm;break-after:avoid}
+.pa-body img{display:block;margin:3mm auto;max-height:110mm;object-fit:contain;break-inside:avoid}
+.pa-body figure{margin:4mm 0;break-inside:avoid}
+.pa-body figcaption{font-size:8.5pt;color:#555;text-align:center}
+.pa-body blockquote{margin:4mm 0;padding:.5mm 4mm;border-left:1.2mm solid var(--primary);font-style:italic;break-inside:avoid}
+.pa-body pre{white-space:pre-wrap;word-break:break-word;background:#f3f3f5;border:.5pt solid #ccc;padding:2mm;font-size:8.5pt;break-inside:avoid}
+.pa-body code{font-family:"DejaVu Sans Mono","Liberation Mono",monospace;font-size:.9em}
+.pa-body table{border-collapse:collapse;width:100%;font-size:9.5pt;break-inside:avoid}
+.pa-body th,.pa-body td{border:.5pt solid #999;padding:1mm 2mm;text-align:left}
+.pa-body a{color:#000;text-decoration:underline}
+.pa-tags{font-family:"Noto Sans","Noto Sans Bengali",sans-serif;font-size:8.5pt;color:#444;margin:4mm 0 0}
+.pa-tags span{margin-right:2mm}
+.pa-end{display:flex;gap:4mm;align-items:center;margin-top:6mm;padding-top:3mm;border-top:.5pt solid #aaa;font-size:8.5pt;break-inside:avoid}
+.pa-end p{margin:0 0 1mm}
+.pa-url{word-break:break-all;color:#333}
+.qr{line-height:0;flex:none}
+.qr svg{width:22mm;height:22mm;display:block}
+.printed{font-family:"Noto Sans",sans-serif;font-size:8pt;color:#777;margin:4mm 0 0}
+
+/* magazine layouts */
+.pa-full,.pa-two_col,.pa-feature{break-before:page}
+.pa-flow{margin-top:8mm;padding-top:5mm;border-top:.8pt solid #999}
+.pa-two_col .pa-body{columns:2;column-gap:7mm;column-rule:.4pt solid #ccc}
+.pa-two_col .pa-body img{max-height:70mm}
+.pa-feature .pa-cover{margin:-18mm -16mm 6mm}
+.pa-feature .pa-cover img{max-height:120mm}
+.pa-feature .pa-title{font-size:32pt}
+.pa-ad{background:#fafafa}
+.pa-ad .pa-kicker{color:#111}
+
+.mag-cover{page:cover;break-after:page;position:relative;height:297mm;color:#fff;background:#111;overflow:hidden}
+.mag-cover img.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mag-cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.05) 38%,rgba(0,0,0,.7))}
+.mag-cover .txt{position:absolute;left:14mm;right:14mm;top:14mm;bottom:14mm;display:flex;flex-direction:column;justify-content:space-between}
+.mag-cover .brand{font-family:"Noto Sans","Noto Sans Bengali",sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:10pt}
+.mag-cover h1{font-size:44pt;line-height:1.05;margin:0 0 4mm;font-family:"Noto Serif","Noto Serif Bengali",serif}
+.mag-cover .sub{font-size:15pt;margin:0 0 6mm;opacity:.92}
+.mag-cover .issue{font-family:"Noto Sans","Noto Sans Bengali",sans-serif;font-size:11pt;letter-spacing:.08em;text-transform:uppercase;border-top:.8pt solid #fff;padding-top:3mm}
+.mag-back{page:cover;break-before:page;height:297mm;background:#111;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30mm}
+.mag-back p{font-size:13pt;max-width:120mm}
+.mag-back .brand{font-family:"Noto Sans",sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:10pt;margin-top:12mm;opacity:.8}
+@page cover{margin:0;@bottom-left{content:none}@bottom-right{content:none}}
+.toc{break-after:page}
+.toc h1{font-size:22pt;margin:0 0 6mm}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0 0 3mm;font-size:11pt}
+.toc a{color:#000;text-decoration:none}
+.toc a::after{content:leader('.') target-counter(attr(href), page);}
+.toc .kind{font-size:8pt;color:#666;text-transform:uppercase;letter-spacing:.08em;margin-left:2mm}
+.mag-text{break-before:page}
+.mag-text.flow{break-before:auto;margin-top:8mm}
+.mag-text h1{font-size:22pt;margin:0 0 4mm}
+.mag-text.two .pa-body{columns:2;column-gap:7mm}
+.mag-photo{break-before:page;text-align:center}
+.mag-photo img{max-width:100%;max-height:235mm;object-fit:contain}
+.mag-photo.fullbleed img{width:100%;max-height:none}
+.mag-photo figcaption{font-size:9pt;color:#444;margin-top:3mm}
+.mag-photo .pa-end{justify-content:center}

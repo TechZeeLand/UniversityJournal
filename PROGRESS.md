@@ -31,6 +31,20 @@ You have tested every update so far. You sent 11 new requests (listed below). I 
 - [ ] Related: article with shared tags shows those first; unlisted/private never appear; related count 0 hides the section.
 - [ ] Settings > Engagement: the new rows save; "Allow co-authors" off hides the box.
 
+### Seventh session, part 2 (2026-11-29): your answers and 3 extra requests - written, UNTESTED (lint OK: 181 PHP files, 1585 keys per language)
+**Your answers:** (1) private For-submission articles **skip the moderators**: now ON by default (migration 015 switches it on; still a setting). (2) email on public profiles: yes, mandatory-public, configurable in settings (built in 2B). (3) **Gender: Male and Female only**, nothing else (column `user_profiles.gender` ENUM male/female). (4) blood group hidden by default, configurable (2B).
+**Extra requests, done:**
+- **Moderators can write and publish** from the same account (`Articles::canWrite`). A **My articles** link is in the moderator portal menu. By default a moderator's own new articles and edits of published ones go live **without a second review** (setting "Moderators' own articles are published without review"); both switches are in Tech > Settings > Engagement. Moderators can also be invited as co-authors. Tech admins cannot write (tell me if they should).
+- **New user page is now role-aware** (also used when editing a user). Pick the role and the form changes live, with a one-line note and required stars:
+  - Student: name, department, session, batch, gender required; phone, Bangla name, email optional.
+  - Teacher: name, department, designation, gender required.
+  - Moderator (usually a student): name, department, gender, **email** required; session, batch, designation optional.
+  - Tech admin: name and **email** required; nothing academic shown.
+  Fields not used by a role are not saved. Sessions and designations use the managed lists from Settings as suggestions. Editing an older account does not force the new fields (only format is checked); the CSV import is lenient too and now accepts `batch`, `gender`, `phone` columns (template updated).
+- **Privacy mini-card**: any Private or Unlisted article shows a small pill ("Private" or "Unlisted" plus one line) above the title, also on drafts and previews; article cards show a small chip too.
+**Test:** [ ] /moderator/users/new: switch the four roles, check shown/required fields and the errors; [ ] create a student without batch (error), a moderator without email (error); [ ] edit an old student account (saves without batch); [ ] log in as a moderator: My articles opens, write and Submit publishes at once; [ ] a Private and an Unlisted article show the pill; [ ] CSV import with the new template.
+**Next: Phase 2B** (requests 6, 7, 8). The profile form (what users edit themselves) will get the batch, gender, phone, address, blood group, father's and mother's name, with per-field public switches, mandatory-public rules and the Tech settings; then the polished profile page. Moderators who are students will get a public page there too (I will ask before doing that).
+
 ### Your 11 requests of 2026-11-29 (recorded)
 1. Every article has a privacy setting: Public, Private, Unlisted (set by the author).
 2. "For Submission" button in the editor: Submitted To (teacher name and designation, designation auto-added when that teacher has an account with it filled), Course Code, Course Title.

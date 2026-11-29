@@ -118,3 +118,8 @@ An open-source (GPL-3.0-or-later) article publishing platform for a university, 
 - **Archived articles** are editable again (`Articles::EDITABLE` = draft, changes requested, rejected, archived) and Submit puts them back in the queue.
 - **Related articles** ranked by shared tags, author, type, department (`Articles::related`), count is a setting.
 - **Comment usernames** link to the public profile through the helper `comment_author_path()`.
+- **Answers (seventh session):** private For-submission skips the moderators (default on); email is mandatory-public but configurable; gender is male/female only; blood group hidden by default but configurable.
+- **Moderators write:** `Articles::canWrite` includes moderators (setting `moderator_can_write`); `Articles::selfPublishes()` publishes their own articles and edits directly (setting `moderator_self_publish`).
+- **Role-aware account form:** `Users::FIELDS` is the single table of fields shown/required per role (student, teacher, moderator, tech admin); the form (`portal/_user_fields.php`) and `ModeratorController::check()` both read it. New columns `user_profiles.batch`, `gender`, `phone` (migration 015). Editing and CSV import are lenient.
+- **Privacy pill** on article page and cards (`priv-card`, `priv-chip`).
+
