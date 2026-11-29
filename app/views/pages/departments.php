@@ -2,6 +2,8 @@
 <section class="page-hero"><div class="wrap">
   <h1 class="h-lg"><?= e(t('nav.departments')) ?></h1>
   <p class="lead muted"><?= e(t('dept.sub')) ?></p>
+  <?php if (university_name() !== ''): ?><p class="dept-uni"><?= university_logo_html('', 36) ?> <strong><?= university_link_html() ?></strong>
+    <?php if (university_url() !== ''): ?><a class="btn btn-ghost btn-sm" href="<?= e(university_url()) ?>" target="_blank" rel="noopener"><?= icon('globe') ?> <?= e(t('uni.visit_site')) ?></a><?php endif; ?></p><?php endif; ?>
 </div></section>
 <section class="section"><div class="wrap">
   <?php if (!$tree): ?>

@@ -135,3 +135,22 @@ $wire = array_slice($latest, 6);
   </div>
 </section>
 <?php endif; ?>
+
+<?php $uName = university_name(); if (setting('uni_home_section', '1') === '1' && $uName !== ''): $uUrl = university_url(); $uLogo = university_logo_html('', 72); $uBlurb = localized_setting('university_blurb'); ?>
+<section class="section uni-section">
+  <div class="wrap">
+    <div class="uni-card card">
+      <?php if ($uLogo !== ''): ?><div class="uni-card-logo"><?= $uLogo ?></div><?php endif; ?>
+      <div class="uni-card-body">
+        <p class="eyebrow"><?= icon('school') ?> <?= e(t('uni.home_eyebrow')) ?></p>
+        <h2 class="h-md"><?= e($uName) ?></h2>
+        <?php if ($uBlurb !== ''): ?><p class="prose-text"><?= nl2br(e($uBlurb)) ?></p><?php else: ?><p class="muted"><?= e(t('uni.home_default', ['site' => site_name(), 'uni' => $uName])) ?></p><?php endif; ?>
+        <p class="actions">
+          <?php if ($uUrl !== ''): ?><a class="btn btn-primary" href="<?= e($uUrl) ?>" target="_blank" rel="noopener"><?= icon('globe') ?> <?= e(t('uni.visit_site')) ?></a><?php endif; ?>
+          <a class="btn btn-ghost" href="/departments"><?= icon('graduation-cap') ?> <?= e(t('nav.departments')) ?></a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+<?php endif; ?>

@@ -18,7 +18,7 @@ final class PublicUrl
 
     private const COLS = 'u.id, u.uid, u.public_id, u.public_no, u.public_slug, u.role, u.status, u.created_at,
         u.email, p.full_name, p.full_name_bn, p.department_id, p.academic_session, p.batch, p.designation, p.bio, p.interests, p.photo_path, p.links,
-        p.phone, p.address, p.blood_group, p.father_name, p.mother_name, p.privacy, p.profile_complete, p.is_public';
+        p.phone, p.address, p.blood_group, p.father_name, p.mother_name, p.privacy, p.cover_color, p.profile_complete, p.is_public';
 
     /** 'students' | 'teachers' | null (moderators and tech admins have no public page) */
     public static function kind(string $role): ?string

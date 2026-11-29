@@ -1,6 +1,38 @@
 # Progress
 
-Last updated: 2026-11-30 (eighth session: Phase 2B written). You have tested every update up to Phase 2A. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 184 PHP files, 1617 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migration 016 runs on start); the PDF maker container is unchanged.**
+Last updated: 2026-11-30 (ninth session: your 3 profile/university requests written). You have tested every update up to Phase 2B. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 185 PHP files, 1648 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migration 017 runs on start); the PDF maker container is unchanged.**
+
+## Ninth session (2026-11-30): your 3 new requests - written, UNTESTED (lint OK: 185 PHP files, 1648 keys per language)
+You tested Phase 2B: all good. Your 3 requests, in your order:
+
+**1. Titled profile links.** Profile form: up to 5 rows, each **title + address** (for example "My portfolio"). The public page shows only the title with the site's icon (Facebook, GitHub, LinkedIn ...), never the plain address. A link without a title falls back to the site name (Facebook, GitHub ...) or the host name. Old profiles that stored plain addresses keep working (they show as Facebook/GitHub/host name until the person adds titles). A title needs an address; the address must be http or https.
+
+**2. Cover colour.** Profile form > "Your public page": ten colour circles (the first = the site colour) plus **your own colour** picker. The cover band on the public page becomes a gradient of that colour (a darker shade is calculated). Tech > Settings > Profile rules: switch **"People can choose the cover colour"** (on by default). Column `user_profiles.cover_color` (migration 017).
+
+**3. The university in more places.** Tech > Settings > Branding now has: **University website** (address), **About the university** (English and Bangla short text), the switches under **"Where the university appears"**, and two new uploads under the logo cards: **University logo** and an optional **dark-theme university logo**. The university appears:
+- **Top bar** above the header: logo, "A publication of <name>" and an **Official website** button (new tab). Switch: Top bar.
+- **Footer**: the university **name in the copyright line is a link that opens the website in a new tab**; the logo (linked too) under the site note. Switch: footer logo.
+- **Home page**: a **university card** at the bottom (logo, name, your text, **Visit official website** button, Departments button). Switch: home card.
+- **Article page**: small **"Published at <university>"** card with the logo and a button. Switch: article card.
+- **Departments page**: university name, logo and button under the title.
+- **Public profile**: a University row at the top of the Details card (link).
+- **About page**: migration 017 adds the line "Official website of ...: <link>" (it disappears while no website is set). Pages can use `{{university_url}}` and `{{university_link}}` as well as `{{university_name}}`.
+- **PDFs** (articles and magazines): the university logo sits at the right of the masthead.
+Nothing shows until you fill in the website and/or upload a logo, except the university name card on the home page.
+
+### Test checklist (newest first)
+- [ ] Redeploy; Tech > Settings > Branding: set the website, upload a logo (and a dark one), write the blurb in both languages, save.
+- [ ] Top bar, footer (name link opens a new tab), home card, an article page card, Departments page, About page line, a profile page, an article PDF (logo in the masthead). Switch each off in Branding and check it disappears. Check dark theme with and without the dark logo, and the Bangla interface.
+- [ ] Profile > links: add two links with titles and one without; public page shows titles with icons; an old profile with plain links still shows. Empty title + address = fine; title without address = error.
+- [ ] Profile > cover colour: pick a circle, then your own colour; public page cover follows; choose the first circle = site colour again. Turn the switch off in Tech: circles disappear and covers return to the site colour.
+
+### Decisions I took
+- The top bar only shows when a website or a logo exists (otherwise it would be an empty strip). It is a thin bar, not sticky, hidden name on phones (logo + button remain).
+- Cover colour is stored per person, shown only on the public page, and only students and teachers (the roles with a public page) can choose.
+- The university logo in PDFs is placed in the masthead only (not on magazine covers). Say if you want it on magazine covers and the back cover too.
+
+### Next
+Phase 2C (Advertise page with contact button to a separate advertising email, Google Ads tab, subtle placements), then Phase 1G-b (notification bell, command palette, PWA). Open questions from last session are still open (student moderators with a public page, admins entering the extra details, protecting public emails).
 
 ## Eighth session (2026-11-30): Phase 2B built (requests 6, 7, 8: profiles) - written, UNTESTED
 You said "continue" (every update so far is tested). I built the next phase from the plan: **2B = richer profiles, per-field privacy, a professional profile page**. Phase 2C (Advertise page + Google Ads) is next.

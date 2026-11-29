@@ -50,6 +50,13 @@ $otherLang = $loc === 'en' ? 'bn' : 'en';
 </head>
 <body>
   <a class="skip" href="#main"><?= e(t('ui.skip')) ?></a>
+<?php $uniName = university_name(); $uniUrl = university_url(); $uniLogo = university_logo_html('', 28);
+  if (setting('uni_topbar', '1') === '1' && $uniName !== '' && ($uniUrl !== '' || $uniLogo !== '')): ?>
+  <div class="uni-bar"><div class="wrap uni-bar-in">
+    <span class="uni-bar-name"><?= $uniLogo ?><span><?= e(t('uni.bar_of')) ?> <strong><?= e($uniName) ?></strong></span></span>
+    <?php if ($uniUrl !== ''): ?><a class="uni-bar-link" href="<?= e($uniUrl) ?>" target="_blank" rel="noopener"><?= e(t('uni.visit')) ?> <?= icon('arrow-up-right') ?></a><?php endif; ?>
+  </div></div>
+<?php endif; ?>
   <header class="site-header">
     <div class="wrap bar">
       <a class="brand" href="/"><?= brand_logo_html() ?><span<?= setting('brand_show_name', '1') === '1' ? '' : ' class="sr-only"' ?>><?= e($site) ?></span></a>
@@ -90,6 +97,9 @@ $otherLang = $loc === 'en' ? 'bn' : 'en';
       <div>
         <strong><?= e($site) ?></strong>
         <p class="muted"><?= e(t('footer.note')) ?></p>
+        <?php if (setting('uni_footer_logo', '1') === '1' && ($fl = university_logo_html('', 44)) !== ''): ?>
+          <p class="foot-uni"><?= $uniUrl !== '' ? '<a href="' . e($uniUrl) . '" target="_blank" rel="noopener" aria-label="' . e($uniName) . '">' . $fl . '</a>' : $fl ?></p>
+        <?php endif; ?>
         <?php $soc = array_filter($social, fn($k) => preg_match('#^https?://#i', (string) setting('social_' . $k, '')) === 1, ARRAY_FILTER_USE_KEY); if ($soc): ?>
           <p class="social"><?php foreach ($soc as $k => $label): ?><a href="<?= e(setting('social_' . $k)) ?>" rel="noopener me" target="_blank"><?= e($label) ?></a><?php endforeach; ?></p>
         <?php endif; ?>
@@ -102,7 +112,7 @@ $otherLang = $loc === 'en' ? 'bn' : 'en';
       </nav>
     </div>
     <div class="wrap copy muted">
-      <span>© <?= date('Y') ?> <?= e(university_name()) ?>. <?= e(t('footer.rights')) ?></span>
+      <span>© <?= date('Y') ?> <?= university_link_html() ?>. <?= e(t('footer.rights')) ?></span>
       <?php if (setting('credit_enabled', '1') === '1' && ($creditName = trim((string) setting('credit_name', 'TechZeeLand'))) !== ''): ?>
         <?php
           $creditUrl = trim((string) setting('credit_url', 'https://github.com/TechZeeLand'));

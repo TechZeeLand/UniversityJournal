@@ -114,4 +114,61 @@ final class ProfileFields
         }
         return 'globe';
     }
+
+    // ---- titled links ---------------------------------------------------------------------------
+
+    public const MAX_LINKS = 5;
+
+    /** @return list<array{t:string,u:string}> stored links; older profiles stored plain address strings (no title) */
+    public static function links(?string $json): array
+    {
+        $a = $json ? json_decode($json, true) : [];
+        $out = [];
+        foreach (is_array($a) ? $a : [] as $x) {
+            if (is_string($x)) $x = ['t' => '', 'u' => $x];
+            if (is_array($x) && is_string($x['u'] ?? null) && $x['u'] !== '') $out[] = ['t' => is_string($x['t'] ?? null) ? $x['t'] : '', 'u' => $x['u']];
+        }
+        return array_slice($out, 0, self::MAX_LINKS);
+    }
+
+    /** What a link is called on the public page: its title, else the site's name (Facebook, GitHub ...), else the host. */
+    public static function linkLabel(array $l): string
+    {
+        $t = trim((string) ($l['t'] ?? ''));
+        if ($t !== '') return $t;
+        $h = preg_replace('/^(www|m|mobile)\./', '', strtolower((string) parse_url((string) $l['u'], PHP_URL_HOST))) ?? '';
+        foreach (['facebook' => 'Facebook', 'github' => 'GitHub', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn', 'x' => 'X', 'youtube' => 'YouTube',
+                  'tiktok' => 'TikTok', 'medium' => 'Medium', 'behance' => 'Behance', 'dribbble' => 'Dribbble', 'whatsapp' => 'WhatsApp'] as $ic => $name) {
+            if (self::linkIcon((string) $l['u']) === $ic) return $name;
+        }
+        return $h !== '' ? $h : (string) $l['u'];
+    }
+
+    // ---- cover colour ---------------------------------------------------------------------------
+
+    /** Colours offered on the profile form; the first (empty) one means "the site colour". */
+    public const COVER_PRESETS = ['', '#0f766e', '#1d4ed8', '#7c3aed', '#be185d', '#dc2626', '#ea580c', '#ca8a04', '#15803d', '#334155'];
+
+    public static function coverChoice(): bool { return Settings::get('profile_cover_choice', '1') === '1'; }
+
+    public static function validColor(string $c): ?string
+    {
+        return preg_match('/^#[0-9a-fA-F]{6}$/', $c) === 1 ? strtolower($c) : null;
+    }
+
+    /** A darker shade of a #rrggbb colour (for the second stop of the cover gradient). */
+    public static function shade(string $hex, float $by = 0.35): string
+    {
+        $n = hexdec(substr($hex, 1));
+        $c = [($n >> 16) & 255, ($n >> 8) & 255, $n & 255];
+        foreach ($c as &$v) $v = (int) round($v * (1 - $by));
+        return sprintf('#%02x%02x%02x', ...$c);
+    }
+
+    /** Inline style for the cover band of a public profile ('' = the site colours), or '' when people may not choose. */
+    public static function coverStyle(?string $color): string
+    {
+        $c = self::coverChoice() ? self::validColor((string) $color) : null;
+        return $c === null ? '' : '--pc:' . $c . ';--pc2:' . self::shade($c);
+    }
 }

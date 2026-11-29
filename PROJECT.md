@@ -132,3 +132,8 @@ An open-source (GPL-3.0-or-later) article publishing platform for a university, 
 - **Staff** see the private details on the user page; they are never exposed elsewhere.
 - Moderators and tech admins still have no public page (open question to the owner).
 
+## Decisions added 2026-11-30 (ninth session: links, cover colour, university)
+- **Profile links** are stored in `user_profiles.links` as JSON `[{"t":title,"u":url}]`; `ProfileFields::links()` also reads the old plain-string list. Public pages show `ProfileFields::linkLabel()` (title, else site name, else host), never the raw address.
+- **Cover colour:** `user_profiles.cover_color` (#rrggbb or empty = site colour); `ProfileFields::coverStyle()` sets `--pc` and a darker `--pc2` on the cover band; setting `profile_cover_choice` switches the feature.
+- **University presence:** settings `university_url`, `university_blurb(_bn)`, `uni_topbar`, `uni_home_section`, `uni_article_card`, `uni_footer_logo`; brand slots `uni_logo` and `uni_logo_dark`; helpers `university_url()`, `university_link_html()` (always opens in a new tab), `university_logo_html()`; partial `partials/uni_card.php`; page placeholders `{{university_url}}` and `{{university_link}}`.
+

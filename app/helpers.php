@@ -113,6 +113,34 @@ function site_name(): string { return localized_setting('site_name', 'University
 function site_tagline(): string { return localized_setting('site_tagline'); }
 function university_name(): string { return localized_setting('university_name'); }
 
+/** The university's official website (http or https), or '' when none is set in the Tech portal. */
+function university_url(): string
+{
+    $u = trim((string) Settings::get('university_url', ''));
+    return preg_match('#^https?://#i', $u) === 1 && filter_var($u, FILTER_VALIDATE_URL) !== false ? $u : '';
+}
+
+/** The university's name, as a link that opens its website in a new tab (plain text when no website is set). Escaped HTML. */
+function university_link_html(string $cls = ''): string
+{
+    $name = e(university_name());
+    $u = university_url();
+    if ($u === '') return $name;
+    return '<a' . ($cls !== '' ? ' class="' . e($cls) . '"' : '') . ' href="' . e($u) . '" target="_blank" rel="noopener">' . $name . '</a>';
+}
+
+/** The university logo (a separate dark-theme version is swapped in automatically), or '' when none is uploaded. */
+function university_logo_html(string $cls = '', int $height = 40): string
+{
+    $light = Branding::url('uni_logo');
+    $dark = Branding::url('uni_logo_dark');
+    if ($light === null && $dark === null) return '';
+    $one = static fn(string $src, string $c): string => '<img class="uni-logo' . ($c !== '' ? ' ' . $c : '') . '" src="' . e($src) . '" alt="' . e(university_name()) . '" height="' . $height . '">';
+    $base = trim($cls);
+    if ($light !== null && $dark !== null) return $one($light, trim($base . ' only-light')) . $one($dark, trim($base . ' only-dark'));
+    return $one((string) ($light ?? $dark), $base);
+}
+
 /** Web path of an uploaded brand picture (logo, logo_dark, icon, og), or null. */
 function brand_url(string $slot): ?string { return Branding::url($slot); }
 

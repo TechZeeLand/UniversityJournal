@@ -2,7 +2,8 @@
 use App\Core\Csrf;
 use App\Services\Branding;
 $accept = ['logo' => 'image/svg+xml,image/png,image/jpeg,image/webp', 'logo_dark' => 'image/svg+xml,image/png,image/jpeg,image/webp',
-           'icon' => 'image/svg+xml,image/png,image/jpeg,image/webp', 'og' => 'image/png,image/jpeg,image/webp'];
+           'icon' => 'image/svg+xml,image/png,image/jpeg,image/webp', 'og' => 'image/png,image/jpeg,image/webp',
+           'uni_logo' => 'image/svg+xml,image/png,image/jpeg,image/webp', 'uni_logo_dark' => 'image/svg+xml,image/png,image/jpeg,image/webp'];
 ?>
 <div class="card pad">
   <h2 class="h-sm first"><?= e(t('brand.title')) ?></h2>

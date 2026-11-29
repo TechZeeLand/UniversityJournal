@@ -1,6 +1,6 @@
 # University Journal: full summary
 
-Last updated: 2026-11-30 (eighth session: Phase 2B profiles written, see PROGRESS.md; earlier: seventh session Phase 2A; earlier: third session footer credit and Phase 1G-a). Status: Phase 1A built and deployed; Phases 1B, 1B+, 1E-a, 1C/1D first slice, 1E-a2 (email), 1E-b (security), your 5 requests of 2026-11-28 (footer, copy button, README, profile articles, editable colours) and Phase 1F (publishing extras) written, awaiting your build and test (no PHP in my sandbox, so only static checks were possible; `tools/static-lint.py` runs them).
+Last updated: 2026-11-30 (ninth session: titled links, cover colour, university presence; eighth session: Phase 2B profiles, see PROGRESS.md; earlier: seventh session Phase 2A; earlier: third session footer credit and Phase 1G-a). Status: Phase 1A built and deployed; Phases 1B, 1B+, 1E-a, 1C/1D first slice, 1E-a2 (email), 1E-b (security), your 5 requests of 2026-11-28 (footer, copy button, README, profile articles, editable colours) and Phase 1F (publishing extras) written, awaiting your build and test (no PHP in my sandbox, so only static checks were possible; `tools/static-lint.py` runs them).
 
 ## 1. What the project is
 An article publishing site for your university where students and professors publish their work. It is a student initiative; university officials are not involved yet. Licence: **GPL-3.0-or-later** (open source). Code lives on GitHub (also the backup) and is deployed by pulling the repo into Docker through Portainer's repository option, like your other projects.
@@ -173,4 +173,7 @@ Part 2 of the seventh session: answers recorded (private submissions skip modera
 
 ## 18. Eighth session, 2026-11-30: Phase 2B (requests 6, 7, 8)
 Built (untested): richer profile form by role (gender, blood group, father's and mother's name, phone, address, batch), per-detail privacy (mandatory-public list and user-controlled switches, all configurable in Tech > Profile rules), female photo never required, a redesigned professional public profile page with stats, details and link icons, staff view of private details. Migration 016. Open questions: should student moderators get a public page; should admins enter the extra details in the new-user form; protect public emails from robots. Next: Phase 2C (Advertise page with a separate advertising email, Google Ads tab and subtle placements), then Phase 1G-b (notification bell, command palette, PWA).
+
+## 19. Ninth session, 2026-11-30: three follow-up requests
+(1) Profile links have titles; the public page shows titles, not addresses. (2) People choose the cover colour of their public profile (switchable in Tech). (3) The university appears in more places: top bar, footer name link (new tab), home card, article card, departments page, profile details, About page, PDF masthead; Tech > Branding has the university website, blurb, logo upload (plus dark logo) and switches. Migration 017. Written, untested. Next: Phase 2C (ads), then 1G-b.
 

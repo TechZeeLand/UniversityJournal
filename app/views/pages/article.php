@@ -96,6 +96,7 @@ $label = (string) $a['review_label'];
       </div>
     </aside>
     <?php endif; ?>
+    <?php \App\Core\View::partial('partials/uni_card'); ?>
     <?php \App\Core\View::partial('partials/comments', ['a' => $a, 'comments' => $comments, 'canModerate' => $canModerate]); ?>
   </div>
 

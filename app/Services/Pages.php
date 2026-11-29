@@ -52,12 +52,14 @@ final class Pages
         return (I18n::locale() === 'bn' && $bn !== '') ? $bn : (string) ($p['body_en'] ?? '');
     }
 
-    /** Fill {{site_name}}, {{university_name}}, {{contact_email}}, {{contact_phone}}, {{contact_address}}, {{year}}. A line whose value is empty is left out. */
+    /** Fill {{site_name}}, {{university_name}}, {{university_url}}, {{university_link}}, {{contact_email}}, {{contact_phone}}, {{contact_address}}, {{year}}. A line whose value is empty is left out. */
     public static function expand(string $md): string
     {
         $vals = [
             'site_name' => site_name(),
             'university_name' => university_name(),
+            'university_url' => university_url(),
+            'university_link' => university_url() !== '' ? '[' . str_replace(['[', ']'], '', university_name()) . '](' . university_url() . ')' : '',
             'contact_email' => trim((string) setting('contact_email', '')),
             'contact_phone' => trim((string) setting('contact_phone', '')),
             'contact_address' => trim(preg_replace('/\s*\R\s*/u', ', ', (string) setting('contact_address', '')) ?? ''),

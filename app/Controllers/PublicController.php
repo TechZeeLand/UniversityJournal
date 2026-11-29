@@ -90,7 +90,6 @@ final class PublicController
         if ($row === null) abort(404);
         $canon = PublicUrl::path($row);
         if ($canon !== null && strcasecmp(rawurldecode((string) basename($canon)), $key) !== 0) redirect($canon, 301);   // e.g. a custom address is set
-        $links = json_decode((string) ($row['links'] ?? ''), true);
         // The person's published articles (the profile page used to show a fixed "no published articles" text)
         $page = max(1, (int) ($_GET['p'] ?? 1));
         $per = 12;
@@ -122,7 +121,7 @@ final class PublicController
                 'full_name_bn' => \App\Services\ProfileFields::shown('full_name_bn', $row) ? $row['full_name_bn'] : '',
                 'uid' => $row['uid'] ?? '']),
             'p' => $row,
-            'links' => is_array($links) ? array_values(array_filter($links, 'is_string')) : [],
+            'links' => \App\Services\ProfileFields::links($row['links'] ?? null),
             'dept' => Profile::departmentName($row['department_id'] === null ? null : (int) $row['department_id']),
             'address' => $canon,
         ]);

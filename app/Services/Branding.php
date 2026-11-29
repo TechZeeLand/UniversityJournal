@@ -13,11 +13,13 @@ use App\Core\{Paths, Settings};
  */
 final class Branding
 {
-    public const SLOTS = ['logo', 'logo_dark', 'icon', 'og'];
+    public const SLOTS = ['logo', 'logo_dark', 'icon', 'og', 'uni_logo', 'uni_logo_dark'];
 
     private const CFG = [
         'logo'      => ['svg' => true,  'max' => 1024, 'square' => false, 'out' => 'png'],
         'logo_dark' => ['svg' => true,  'max' => 1024, 'square' => false, 'out' => 'png'],
+        'uni_logo'      => ['svg' => true, 'max' => 1024, 'square' => false, 'out' => 'png'],
+        'uni_logo_dark' => ['svg' => true, 'max' => 1024, 'square' => false, 'out' => 'png'],
         'icon'      => ['svg' => true,  'max' => 512,  'square' => true,  'out' => 'png'],
         'og'        => ['svg' => false, 'max' => 1600, 'square' => false, 'out' => 'jpg'],
     ];

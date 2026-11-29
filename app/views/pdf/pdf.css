@@ -11,7 +11,7 @@ img{max-width:100%}
 .mast .only-dark{display:none}
 .mast-site{margin:0;font-weight:700;font-size:13pt;line-height:1.2}
 .mast-uni{margin:0;font-size:9pt;color:#444}
-.mast-kind{margin:0 0 0 auto;text-transform:uppercase;letter-spacing:.12em;font-size:8pt;font-weight:700;color:var(--primary)}
+.mast-ulogo{margin-left:auto;height:10mm;width:auto;max-width:34mm}.mast-ulogo+.mast-kind{margin-left:3mm}.mast-kind{margin:0 0 0 auto;text-transform:uppercase;letter-spacing:.12em;font-size:8pt;font-weight:700;color:var(--primary)}
 .pa-kicker{margin:0 0 2mm;text-transform:uppercase;letter-spacing:.1em;font-size:8pt;font-weight:700;color:var(--primary)}
 .adbadge{display:inline-block;background:#111;color:#fff;border-radius:1mm;padding:.4mm 2mm;letter-spacing:.08em;font-size:7.5pt}
 .pa-title{font-size:25pt;line-height:1.15;margin:0 0 3mm;font-weight:700;break-after:avoid;string-set:none}

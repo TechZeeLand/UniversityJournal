@@ -99,7 +99,8 @@ final class AccountController
             'mother_name' => (string) ($p['mother_name'] ?? ''),
             'bio' => (string) ($p['bio'] ?? ''),
             'interests' => (string) ($p['interests'] ?? ''),
-            'links' => implode("\n", self::decodeLinks($p['links'] ?? null)),
+            'links' => ProfileFields::links($p['links'] ?? null),
+            'cover_color' => (string) ($p['cover_color'] ?? ''),
             'email' => (string) ($u['email'] ?? ''),
             'is_public' => (string) ($p['is_public'] ?? '1'),
             'pub' => ProfileFields::choices($p['privacy'] ?? null),
@@ -131,7 +132,6 @@ final class AccountController
             'mother_name' => mb_substr(post('mother_name'), 0, 120),
             'bio' => mb_substr(str_replace("\r", '', post('bio')), 0, 2000),
             'interests' => mb_substr(post('interests'), 0, 500),
-            'links' => post('links'),
             'email' => mb_substr(post('email'), 0, 190),
             'is_public' => post('is_public') === '1' ? '1' : '0',
         ];
@@ -164,18 +164,34 @@ final class AccountController
             if ($dept === null) $errors['department_id'] = t('profile.err_dept');
         }
 
+        // Links: up to five rows of title + address
         $links = [];
-        foreach (preg_split('/\R/u', $in['links']) ?: [] as $line) {
-            $line = trim($line);
-            if ($line === '') continue;
-            $scheme = strtolower((string) parse_url($line, PHP_URL_SCHEME));
-            if (strlen($line) > 255 || !in_array($scheme, ['http', 'https'], true) || filter_var($line, FILTER_VALIDATE_URL) === false) {
+        $titles = is_array($_POST['link_t'] ?? null) ? array_values($_POST['link_t']) : [];
+        $urls = is_array($_POST['link_u'] ?? null) ? array_values($_POST['link_u']) : [];
+        $rows = [];
+        for ($i = 0; $i < ProfileFields::MAX_LINKS + 5; $i++) {
+            $u2 = isset($urls[$i]) && is_string($urls[$i]) ? trim($urls[$i]) : '';
+            $t2 = isset($titles[$i]) && is_string($titles[$i]) ? trim($titles[$i]) : '';
+            if ($u2 === '' && $t2 === '') continue;
+            $rows[] = ['t' => mb_substr($t2, 0, 60), 'u' => $u2];
+            if ($u2 === '') { $errors['links'] = t('profile.err_link_url'); continue; }
+            $scheme = strtolower((string) parse_url($u2, PHP_URL_SCHEME));
+            if (strlen($u2) > 255 || !in_array($scheme, ['http', 'https'], true) || filter_var($u2, FILTER_VALIDATE_URL) === false) {
                 $errors['links'] = t('profile.err_links');
-                break;
+                continue;
             }
-            $links[] = $line;
+            $links[] = ['t' => mb_substr($t2, 0, 60), 'u' => $u2];
         }
-        if (count($links) > 5) $errors['links'] = t('profile.err_links');
+        if (count($rows) > ProfileFields::MAX_LINKS) $errors['links'] = t('profile.err_links');
+        $in['links'] = $rows;
+
+        // Cover colour: a preset, a custom colour, or empty for the site colour
+        $cover = (string) ($p['cover_color'] ?? '');
+        if (in_array($role, ['student', 'teacher'], true) && ProfileFields::coverChoice()) {
+            $pick = post('cover_pick');
+            $cover = $pick === 'custom' ? (string) ProfileFields::validColor(post('cover_custom')) : (string) ProfileFields::validColor($pick);
+        }
+        $in['cover_color'] = $cover;
 
         // The person's own public/hidden choices (only for details that are not mandatory-public).
         $choosable = ProfileFields::choosable($role);
@@ -215,18 +231,18 @@ final class AccountController
 
         DB::exec(
             'INSERT INTO user_profiles (user_id, full_name, full_name_bn, gender, department_id, academic_session, batch, designation, phone, address, blood_group,
-                                        father_name, mother_name, bio, interests, links, photo_path, is_public, privacy)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                        father_name, mother_name, bio, interests, links, photo_path, is_public, privacy, cover_color)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE full_name = VALUES(full_name), full_name_bn = VALUES(full_name_bn), gender = VALUES(gender), department_id = VALUES(department_id),
                 academic_session = VALUES(academic_session), batch = VALUES(batch), designation = VALUES(designation), phone = VALUES(phone), address = VALUES(address),
                 blood_group = VALUES(blood_group), father_name = VALUES(father_name), mother_name = VALUES(mother_name), bio = VALUES(bio),
-                interests = VALUES(interests), links = VALUES(links), photo_path = VALUES(photo_path), is_public = VALUES(is_public), privacy = VALUES(privacy)',
+                interests = VALUES(interests), links = VALUES(links), photo_path = VALUES(photo_path), is_public = VALUES(is_public), privacy = VALUES(privacy), cover_color = VALUES(cover_color)',
             [
                 $id, nn($in['full_name']), nn($in['full_name_bn']), $gender, $dept === null ? null : (int) $dept,
                 nn($in['academic_session']), nn($in['batch']), nn($in['designation']), nn($in['phone']), nn($in['address']), $blood,
                 nn($in['father_name']), nn($in['mother_name']), nn($in['bio']), nn($in['interests']),
                 $links ? json_encode($links, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : null,
-                nn($photo), (int) $in['is_public'], $privacy ? json_encode($privacy) : null,
+                nn($photo), (int) $in['is_public'], $privacy ? json_encode($privacy) : null, nn($cover),
             ]
         );
         $newEmail = nn(mb_strtolower($in['email']));
@@ -263,11 +279,5 @@ final class AccountController
             'pageUrl' => \App\Services\PublicUrl::path($u),
             'photoOptional' => ProfileFields::photoOptional(['gender' => \App\Services\Users::genderOrNull((string) ($old['gender'] ?? ''))]),
         ]);
-    }
-
-    private static function decodeLinks(?string $json): array
-    {
-        $a = $json ? json_decode($json, true) : [];
-        return is_array($a) ? array_values(array_filter($a, 'is_string')) : [];
     }
 }

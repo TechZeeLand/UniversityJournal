@@ -187,9 +187,17 @@ $designations = \App\Services\Profile::lines('designations_list');
         <?= $vis('interests') ?>
       </div>
       <div class="field">
-        <label for="links"><?= e(t('profile.f.links')) ?><?= $req('links') ?></label>
-        <textarea id="links" name="links" rows="3" placeholder="https://"><?= e($old['links']) ?></textarea>
-        <p class="field-hint"><?= e(t('profile.links_hint')) ?></p>
+        <span class="label"><?= e(t('profile.f.links')) ?><?= $req('links') ?></span>
+        <p class="field-hint"><?= e(t('profile.links_hint2')) ?></p>
+        <?php $rows = $old['links'] ?? []; $n = min(\App\Services\ProfileFields::MAX_LINKS, max(2, count($rows) + 1)); ?>
+        <div class="link-rows">
+          <?php for ($i = 0; $i < $n; $i++): $r = $rows[$i] ?? ['t' => '', 'u' => '']; ?>
+            <div class="link-row">
+              <input type="text" name="link_t[]" maxlength="60" value="<?= e($r['t']) ?>" placeholder="<?= e(t('profile.link_title_ph')) ?>" aria-label="<?= e(t('profile.link_title')) ?>">
+              <input type="url" name="link_u[]" maxlength="255" value="<?= e($r['u']) ?>" placeholder="https://" aria-label="<?= e(t('profile.link_url')) ?>">
+            </div>
+          <?php endfor; ?>
+        </div>
         <?= $fe('links') ?>
         <?= $vis('links') ?>
       </div>
@@ -197,6 +205,25 @@ $designations = \App\Services\Profile::lines('designations_list');
 
       <?php if ($hasPage): ?>
         <h3 class="form-sec"><?= e(t('profile.sec_privacy')) ?></h3>
+        <?php if (\App\Services\ProfileFields::coverChoice()):
+          $cur = (string) ($old['cover_color'] ?? ''); $presets = \App\Services\ProfileFields::COVER_PRESETS; $isCustom = $cur !== '' && !in_array($cur, $presets, true); ?>
+        <div class="field">
+          <span class="label"><?= e(t('profile.cover')) ?></span>
+          <div class="cover-picker" role="radiogroup" aria-label="<?= e(t('profile.cover')) ?>">
+            <?php foreach ($presets as $c): ?>
+              <label class="swatch" title="<?= e($c === '' ? t('profile.cover_site') : $c) ?>">
+                <input type="radio" name="cover_pick" value="<?= e($c) ?>"<?= (!$isCustom && $cur === $c) ? ' checked' : '' ?>>
+                <span class="swatch-dot<?= $c === '' ? ' swatch-site' : '' ?>"<?= $c !== '' ? ' style="background:' . e($c) . '"' : '' ?>></span>
+              </label>
+            <?php endforeach; ?>
+            <label class="swatch swatch-custom" title="<?= e(t('profile.cover_custom')) ?>">
+              <input type="radio" name="cover_pick" value="custom"<?= $isCustom ? ' checked' : '' ?> data-cover-custom-radio>
+              <input type="color" name="cover_custom" value="<?= e($isCustom ? $cur : '#2563eb') ?>" data-cover-custom aria-label="<?= e(t('profile.cover_custom')) ?>">
+            </label>
+          </div>
+          <p class="field-hint"><?= e(t('profile.cover_hint')) ?></p>
+        </div>
+        <?php endif; ?>
         <div class="field">
           <label class="check"><input type="checkbox" name="is_public" value="1"<?= (string) ($old['is_public'] ?? '1') === '1' ? ' checked' : '' ?>> <?= e(t('profile.is_public')) ?></label>
           <p class="field-hint"><?= e(t('profile.is_public_hint')) ?></p>

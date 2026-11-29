@@ -105,6 +105,14 @@
     });
   });
 
+  // Profile cover colour: picking a colour selects the "own colour" circle
+  document.querySelectorAll('[data-cover-custom]').forEach(function (c) {
+    c.addEventListener('input', function () {
+      var r = document.querySelector('[data-cover-custom-radio]');
+      if (r) r.checked = true;
+    });
+  });
+
   // Print button on pages without their own print view (data-print)
   document.querySelectorAll('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
 

@@ -17,7 +17,7 @@ $links = $showLinks ? $links : [];
 $since = setting('profile_show_member_since', '1') === '1' && !empty($p['created_at']) ? (string) $p['created_at'] : '';
 ?>
 <section class="pf">
-  <div class="pf-cover" aria-hidden="true"></div>
+  <div class="pf-cover" aria-hidden="true"<?= ($cs = \App\Services\ProfileFields::coverStyle($p['cover_color'] ?? null)) !== '' ? ' style="' . e($cs) . '"' : '' ?>></div>
   <div class="wrap">
     <p class="pf-back"><a href="/authors">‹ <?= e(t('pub.authors_title')) ?></a></p>
     <header class="pf-head">
@@ -51,10 +51,11 @@ $since = setting('profile_show_member_since', '1') === '1' && !empty($p['created
 
     <div class="pf-body">
       <aside class="pf-side">
-        <?php if ($details): ?>
+        <?php $uni = university_name(); if ($details || $uni !== ''): ?>
         <div class="card pad pf-card">
           <h2 class="h-sm first"><?= e(t('profile.sec_details')) ?></h2>
           <dl class="pf-details">
+            <?php if ($uni !== ''): ?><div><dt><?= icon('school') ?> <?= e(t('uni.label')) ?></dt><dd><?= university_link_html() ?></dd></div><?php endif; ?>
             <?php foreach ($details as $d): ?>
               <div>
                 <dt><?= icon($d['icon']) ?> <?= e($d['label']) ?></dt>
@@ -68,7 +69,7 @@ $since = setting('profile_show_member_since', '1') === '1' && !empty($p['created
         <div class="card pad pf-card">
           <h2 class="h-sm first"><?= e(t('profile.f.links')) ?></h2>
           <ul class="pf-links">
-            <?php foreach ($links as $l): ?><li><a href="<?= e($l) ?>" rel="noopener nofollow ugc" target="_blank"><?= icon(\App\Services\ProfileFields::linkIcon($l)) ?> <span><?= e(preg_replace('#^https?://(www\.)?#i', '', rtrim($l, '/'))) ?></span></a></li><?php endforeach; ?>
+            <?php foreach ($links as $l): ?><li><a href="<?= e($l['u']) ?>" rel="noopener nofollow ugc" target="_blank"><?= icon(\App\Services\ProfileFields::linkIcon($l['u'])) ?> <span><?= e(\App\Services\ProfileFields::linkLabel($l)) ?></span></a></li><?php endforeach; ?>
           </ul>
         </div>
         <?php endif; ?>
