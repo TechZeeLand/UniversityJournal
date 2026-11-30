@@ -18,7 +18,7 @@ $wire = array_slice($latest, 6);
     <h1><?= e(t('hero.title')) ?></h1>
     <p class="lead"><?= e(t('hero.sub')) ?></p>
     <?php if (setting('home_show_search', '1') === '1'): ?>
-    <form class="search-big hero-search" method="get" action="/explore" role="search">
+    <form class="search-big hero-search" method="get" action="/explore" role="search" data-live="dropdown">
       <?= icon('search') ?>
       <input type="search" name="q" placeholder="<?= e(t('explore.search_ph')) ?>" aria-label="<?= e(t('explore.search_ph')) ?>" maxlength="80">
       <button class="btn btn-primary" type="submit"><?= e(t('ui.search')) ?></button>
@@ -110,7 +110,7 @@ $wire = array_slice($latest, 6);
                   <li>
                     <span class="rank" aria-hidden="true"><?= e(num($i + 1)) ?></span>
                     <div><a href="<?= e(\App\Services\Articles::url($s)) ?>"<?= art_attrs($s) ?>><?= e($s['title']) ?></a>
-                      <span class="muted small"><?= icon('eye') ?> <?= e(num_short((int) $s['view_count'])) ?> · <?= e(display_name($s)) ?></span></div>
+                      <span class="muted small"><?= icon('eye') ?> <?= e(num_short((int) $s['view_count'])) ?> · <?php $sp = \App\Services\Articles::authorPath($s); ?><?php if ($sp): ?><a class="by-link" href="<?= e($sp) ?>"><?= e(display_name($s)) ?></a><?php else: ?><?= e(display_name($s)) ?><?php endif; ?></span></div>
                   </li>
                 <?php endforeach; ?>
               </ol>

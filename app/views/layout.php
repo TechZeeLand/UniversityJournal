@@ -18,6 +18,7 @@ $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $otherLang = $loc === 'en' ? 'bn' : 'en';
 $uiCfg = \App\Services\Palette::config($cu);
 $pwaOn = isset($uiCfg['pwa']);
+$ann = \App\Services\Announcements::current($cu, $path);
 $unread = ($cu && isset($uiCfg['bell'])) ? \App\Services\Inbox::unread((int) $cu['id']) : 0;
 ?>
 <!doctype html>
@@ -57,7 +58,11 @@ $unread = ($cu && isset($uiCfg['bell'])) ? \App\Services\Inbox::unread((int) $cu
 <?php endif; ?>
 <?php if (isset($uiCfg['palette'])): ?>  <script src="<?= asset('js/palette.js') ?>" defer></script>
 <?php endif; ?>
+<?php if (isset($uiCfg['live']) && in_array($path, ['/', '/explore'], true)): ?>  <script src="<?= asset('js/livesearch.js') ?>" defer></script>
+<?php endif; ?>
 <?php if ($pwaOn): ?>  <script src="<?= asset('js/pwa.js') ?>" defer></script>
+<?php endif; ?>
+<?php if ($ann): ?>  <script src="<?= asset('js/announce.js') ?>" defer></script>
 <?php endif; ?>
 </head>
 <body>
@@ -150,5 +155,27 @@ $unread = ($cu && isset($uiCfg['bell'])) ? \App\Services\Inbox::unread((int) $cu
   <?php if ($uiCfg): ?><script type="application/json" id="uj-cfg"><?= json_encode($uiCfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script><?php endif; ?>
   <div class="toasts" id="uj-toasts" aria-live="polite" aria-atomic="false"></div>
   <?= \App\Services\Gads::boot() ?>
+<?php if ($ann):
+  $annTitle = \App\Services\Announcements::title($ann);
+  $annBody = \App\Services\Announcements::bodyHtml($ann);
+  $annLabel = \App\Services\Announcements::buttonLabel($ann);
+  $annUrl = (string) ($ann['button_url'] ?? '');
+  $annExt = preg_match('#^https?://#i', $annUrl) === 1;
+?>
+  <div class="ann-modal ann-<?= e((string) $ann['tone']) ?>" id="ann-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ann-title"
+       data-id="<?= (int) $ann['id'] ?>" data-ver="<?= e((string) strtotime((string) $ann['updated_at'])) ?>" data-mode="<?= e((string) $ann['repeat_mode']) ?>" data-preview="<?= !empty($ann['preview']) ? '1' : '0' ?>">
+    <div class="ann-box">
+      <button class="ann-x icon-btn" type="button" data-ann-close aria-label="<?= e(t('ann.close')) ?>"><?= icon('close') ?></button>
+      <?php if (!empty($ann['preview'])): ?><p class="ann-preview"><?= icon('eye') ?> <?= e(t('ann.preview_note')) ?></p><?php endif; ?>
+      <span class="ann-icon" aria-hidden="true"><?= icon(['info' => 'info', 'success' => 'circle-check', 'warning' => 'triangle-alert', 'urgent' => 'circle-alert'][(string) $ann['tone']] ?? 'info') ?></span>
+      <h2 class="ann-title" id="ann-title"><?= e($annTitle) ?></h2>
+      <?php if ($annBody !== ''): ?><div class="ann-body prose"><?= $annBody ?></div><?php endif; ?>
+      <div class="ann-actions">
+        <?php if ($annUrl !== '' && $annLabel !== ''): ?><a class="btn btn-primary" href="<?= e($annUrl) ?>" data-ann-go<?= $annExt ? ' target="_blank" rel="noopener"' : '' ?>><?= e($annLabel) ?></a><?php endif; ?>
+        <button class="btn btn-ghost" type="button" data-ann-close><?= e(t($annUrl !== '' && $annLabel !== '' ? 'ann.not_now' : 'ann.got_it')) ?></button>
+      </div>
+    </div>
+  </div>
+<?php endif; ?>
 </body>
 </html>

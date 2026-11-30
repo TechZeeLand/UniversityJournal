@@ -22,8 +22,9 @@ if ($f['to'] !== '') $active[] = [t('explore.to') . ' ' . $f['to'], $qs(['to' =>
   <div class="wrap">
     <h1 class="h-md"><?= e(t('explore.title')) ?></h1>
     <p class="lead"><?= e(t('explore.sub')) ?></p>
-    <form method="get" action="/explore" class="explore-form" role="search" data-autosubmit>
+    <form method="get" action="/explore" class="explore-form" role="search" data-autosubmit data-live="grid">
       <?php if ($f['tag'] !== ''): ?><input type="hidden" name="tag" value="<?= e($f['tag']) ?>"><?php endif; ?>
+      <?php if (!empty($f['author'])): ?><input type="hidden" name="author" value="<?= (int) $f['author'] ?>"><?php endif; ?>
       <div class="search-big">
         <?= icon('search') ?>
         <input type="search" name="q" value="<?= e($f['q']) ?>" placeholder="<?= e(t('explore.search_ph')) ?>" aria-label="<?= e(t('explore.search_ph')) ?>">
@@ -65,7 +66,7 @@ if ($f['to'] !== '') $active[] = [t('explore.to') . ' ' . $f['to'], $qs(['to' =>
   </div>
 </section>
 
-<section class="section tight">
+<section class="section tight" id="explore-results">
   <div class="wrap">
     <div class="result-bar">
       <p class="muted" role="status"><?= e(t('explore.count', ['n' => num($total)])) ?></p>

@@ -109,7 +109,8 @@ final class ProfileFields
         $h = preg_replace('/^(www|m|mobile)\./', '', $h) ?? $h;
         foreach (['facebook.com' => 'facebook', 'fb.com' => 'facebook', 'github.com' => 'github', 'instagram.com' => 'instagram', 'linkedin.com' => 'linkedin',
                   'x.com' => 'x', 'twitter.com' => 'x', 'youtube.com' => 'youtube', 'youtu.be' => 'youtube', 'tiktok.com' => 'tiktok',
-                  'medium.com' => 'medium', 'behance.net' => 'behance', 'dribbble.com' => 'dribbble', 'wa.me' => 'whatsapp', 'stackoverflow.com' => 'stackoverflow'] as $d => $ic) {
+                  'medium.com' => 'medium', 'behance.net' => 'behance', 'dribbble.com' => 'dribbble', 'wa.me' => 'whatsapp', 'stackoverflow.com' => 'stackoverflow',
+                  'signal.me' => 'signal', 'rayaz.org' => 'rayaz'] as $d => $ic) {
             if ($h === $d || str_ends_with($h, '.' . $d)) return $ic;
         }
         return 'globe';
@@ -138,7 +139,7 @@ final class ProfileFields
         if ($t !== '') return $t;
         $h = preg_replace('/^(www|m|mobile)\./', '', strtolower((string) parse_url((string) $l['u'], PHP_URL_HOST))) ?? '';
         foreach (['facebook' => 'Facebook', 'github' => 'GitHub', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn', 'x' => 'X', 'youtube' => 'YouTube',
-                  'tiktok' => 'TikTok', 'medium' => 'Medium', 'behance' => 'Behance', 'dribbble' => 'Dribbble', 'whatsapp' => 'WhatsApp'] as $ic => $name) {
+                  'tiktok' => 'TikTok', 'medium' => 'Medium', 'behance' => 'Behance', 'dribbble' => 'Dribbble', 'whatsapp' => 'WhatsApp', 'signal' => 'Signal', 'rayaz' => 'Rayaz'] as $ic => $name) {
             if (self::linkIcon((string) $l['u']) === $ic) return $name;
         }
         return $h !== '' ? $h : (string) $l['u'];

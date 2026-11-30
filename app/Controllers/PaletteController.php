@@ -24,7 +24,25 @@ final class PaletteController
         $min = max(1, min(5, (int) setting('palette_min_chars', '2')));
         if (mb_strlen(ltrim($q, '# ')) < $min) self::json($empty);
         $n = max(3, min(10, (int) setting('palette_results', '5')));
-        $out = $empty;
+        self::json(self::collect($q, $n));
+    }
+
+    /** Live results under the search boxes of the home and Explore pages (own switch, same public-only rules). */
+    public static function live(): void
+    {
+        $empty = ['ok' => true, 'articles' => [], 'authors' => [], 'tags' => []];
+        if (!Palette::liveEnabled()) self::json($empty);
+        $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80);
+        $min = max(1, min(5, (int) setting('live_min_chars', '2')));
+        if (mb_strlen(ltrim($q, '# ')) < $min) self::json($empty);
+        $n = max(3, min(10, (int) setting('live_results', '6')));
+        self::json(self::collect($q, $n));
+    }
+
+    /** @return array{ok:bool,articles:list<array>,authors:list<array>,tags:list<array>} */
+    private static function collect(string $q, int $n): array
+    {
+        $out = ['ok' => true, 'articles' => [], 'authors' => [], 'tags' => []];
 
         // articles (public ones only, the same rules as Explore)
         $found = Articles::search(['q' => $q, 'sort' => 'newest'], 1, $n);
@@ -70,6 +88,6 @@ final class PaletteController
                 $out['tags'][] = ['title' => '#' . $r['name'], 'url' => '/explore?tag=' . rawurlencode((string) $r['slug']), 'meta' => (string) $r['n']];
             }
         }
-        self::json($out);
+        return $out;
     }
 }

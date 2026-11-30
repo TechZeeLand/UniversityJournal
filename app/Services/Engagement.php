@@ -51,6 +51,10 @@ final class Engagement
         if (!in_array($reason, self::reasons(), true)) $reason = 'other';
         if (DB::val('SELECT 1 FROM comment_reports WHERE comment_id = ? AND user_id = ?', [$commentId, $userId]) !== null) return false;
         DB::exec('INSERT INTO comment_reports (comment_id, user_id, reason) VALUES (?, ?, ?)', [$commentId, $userId, $reason]);
+        // tell the staff about the first report of a comment (later reports only raise the number in the portal menu)
+        if ((int) DB::val('SELECT COUNT(*) FROM comment_reports WHERE comment_id = ?', [$commentId]) === 1) {
+            foreach (Inbox::staffIds() as $sid) Inbox::add($sid, 'comment_report', ['reason' => t('bm.r_' . $reason)], '/moderator/comments');
+        }
         return true;
     }
 

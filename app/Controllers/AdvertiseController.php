@@ -105,6 +105,9 @@ final class AdvertiseController
             [$in['name'], $in['email'], nn($in['phone']), nn($in['organization']), $in['topic'], $adId > 0 ? $adId : null, $pkgLabel, $in['message'], self::ipHash(), $mail]
         );
         $id = DB::lastId();
+        foreach (\App\Services\Inbox::staffIds() as $sid) {
+            \App\Services\Inbox::add($sid, 'ad_inquiry', ['name' => $in['name'], 'topic' => t('adv.topic_' . $in['topic'])], '/moderator/inquiries');
+        }
 
         if ($to !== '' && Mailer::configured()) {
             $lines = [t('adv.mail_from') . ': ' . $in['name'] . ($in['organization'] !== '' ? ' (' . $in['organization'] . ')' : ''),

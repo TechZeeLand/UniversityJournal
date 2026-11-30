@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{NotificationController, PaletteController, PwaController, AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
+use App\Controllers\{AnnouncementController, NotificationController, PaletteController, PwaController, AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
 use App\Core\{DB, I18n, Theme, View};
 
 /** @var App\Core\Router $router */
@@ -40,6 +40,7 @@ $router->get('/notifications/{id}/go', [NotificationController::class, 'go']);
 $router->post('/notifications/{id}/read', [NotificationController::class, 'read']);
 $router->post('/notifications/{id}/delete', [NotificationController::class, 'delete']);
 $router->get('/palette/search', [PaletteController::class, 'search']);
+$router->get('/search/live', [PaletteController::class, 'live']);
 
 $router->get('/health', function () {
     header('Content-Type: text/plain');
@@ -140,6 +141,14 @@ $router->get('/moderator/ads/{id}', [AdsController::class, 'edit']);
 $router->post('/moderator/ads/{id}', [AdsController::class, 'update']);
 $router->post('/moderator/ads/{id}/status', [AdsController::class, 'status']);
 $router->post('/moderator/ads/{id}/remove', [AdsController::class, 'remove']);
+// announcement pop-ups (moderators and tech admins)
+$router->get('/moderator/announcements', [AnnouncementController::class, 'index']);
+$router->get('/moderator/announcements/new', [AnnouncementController::class, 'create']);
+$router->post('/moderator/announcements', [AnnouncementController::class, 'store']);
+$router->get('/moderator/announcements/{id}', [AnnouncementController::class, 'edit']);
+$router->post('/moderator/announcements/{id}', [AnnouncementController::class, 'update']);
+$router->post('/moderator/announcements/{id}/status', [AnnouncementController::class, 'status']);
+$router->post('/moderator/announcements/{id}/remove', [AnnouncementController::class, 'remove']);
 $router->get('/moderator/inquiries', [AdvertiseController::class, 'inquiries']);
 $router->post('/moderator/inquiries/{id}/status', [AdvertiseController::class, 'inquiryStatus']);
 $router->post('/moderator/inquiries/{id}/delete', [AdvertiseController::class, 'inquiryDelete']);

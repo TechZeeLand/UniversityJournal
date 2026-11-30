@@ -28,7 +28,7 @@ $label = (string) $a['review_label'];
     <h1 class="article-title"<?= art_attrs($a) ?>><?= e($a['title']) ?></h1>
     <?php if (trim((string) $a['summary']) !== ''): ?><p class="article-dek"<?= art_attrs($a) ?>><?= e($a['summary']) ?></p><?php endif; ?>
     <div class="article-meta">
-      <?= $ad ? '<span class="card-icon">' . icon('megaphone') . '</span>' : avatar($a, 'avatar-lg') ?>
+      <?php if ($ad): ?><span class="card-icon"><?= icon('megaphone') ?></span><?php elseif ($authorPath): ?><a class="by-avatar" href="<?= e($authorPath) ?>" tabindex="-1" aria-hidden="true"><?= avatar($a, 'avatar-lg') ?></a><?php else: ?><?= avatar($a, 'avatar-lg') ?><?php endif; ?>
       <div>
         <p class="by-line"><?php if ($ad): ?><?= $a['ad_url'] ? '<a href="' . e($a['ad_url']) . '" target="_blank" rel="sponsored noopener">' . e($by) . '</a>' : e($by) ?>
           <span class="badge"><?= e(t('ads.sponsored')) ?></span>

@@ -8,6 +8,7 @@ use App\Core\{Auth, I18n};
 final class Palette
 {
     public static function enabled(): bool { return setting('palette_enabled', '1') === '1'; }
+    public static function liveEnabled(): bool { return setting('live_search_enabled', '1') === '1'; }
 
     /** @return list<array{label:string,url:string,icon:string,kw:string,act:string}> */
     public static function links(?array $cu): array
@@ -83,6 +84,13 @@ final class Palette
                 't' => ['ph' => t('pal.placeholder'), 'go' => t('pal.go'), 'articles' => t('pal.articles'), 'authors' => t('pal.authors'),
                         'tags' => t('pal.tags'), 'actions' => t('pal.actions'), 'none' => t('pal.none'), 'close' => t('pal.close'),
                         'hint' => t('pal.hint'), 'all' => t('pal.all_results'), 'label' => t('pal.label'), 'loading' => t('pal.loading')],
+            ];
+        }
+        if (self::liveEnabled()) {
+            $cfg['live'] = [
+                'search' => '/search/live', 'min' => max(1, min(5, (int) setting('live_min_chars', '2'))),
+                't' => ['articles' => t('pal.articles'), 'authors' => t('pal.authors'), 'tags' => t('pal.tags'), 'none' => t('pal.none'),
+                        'loading' => t('pal.loading'), 'all' => t('pal.all_results'), 'error' => t('live.error'), 'count' => t('explore.count', ['n' => '{n}'])],
             ];
         }
         if (setting('pwa_enabled', '1') === '1') {

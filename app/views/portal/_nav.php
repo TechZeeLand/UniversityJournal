@@ -12,6 +12,7 @@ $items = [
     'readers' => ['/moderator/readers', t('review.readers')],
     'resets' => ['/moderator/resets', t('resets.title')],
     'ads' => ['/moderator/ads', t('ads.title')],
+    'announcements' => ['/moderator/announcements', t('ann.title')],
     'inquiries' => ['/moderator/inquiries', t('adv.inq_title')],
     'magazines' => ['/moderator/magazines', t('mag.title')],
 ];

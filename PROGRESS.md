@@ -1,6 +1,48 @@
 # Progress
 
-Last updated: 2026-11-30 (twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
+Last updated: 2026-11-30 (thirteenth session: announcement pop-ups, live search, clickable authors, real policies, staff bell alerts; twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
+
+## Thirteenth session (2026-11-30): your four requests + staff alerts - written, UNTESTED (lint OK: 208 PHP files, 1943 keys per language)
+You said everything up to the twelfth session is tested. Answers recorded: push notifications YES (later phase), bell alerts for moderators on ad enquiries and reported comments YES (done), like notifications NO, Phase 3 ideas scrapped. **Needs a normal redeploy (migration 022 runs on start).**
+
+### 1. Announcement pop-ups (Moderator portal > Announcements)
+- New menu item **Announcements**: list with status (Showing now / Scheduled / Ended / Paused), **Preview**, Edit, Pause/Resume, Delete. Preview opens the home page with `?ann_preview=ID` (staff only; ignores dates and "already closed").
+- Form: title and message in English and Bangla (Markdown: bold, italic, lists, links), optional **button** (text + link to a page or https address), **look** (information, good news, warning, urgent), **show it for** a quick period (1 hour, 6 hours, 1 day, 3 days, 7 days; starts now) **or** exact start and end date-times, **who sees it** (everyone / not signed in / signed in), **where** (every public page / home page only), **how often** (once per person, once per visit, every page load).
+- One pop-up at a time (the newest that applies). Never shown on sign-in, portals, PDF/print or offline pages. Closing is remembered in the visitor's browser (local or session storage, key `uj-ann-<id>-<version>`); editing an announcement shows it again to everyone.
+- Accessible: focus moves into it and stays inside, Esc and a click outside close it, reduced-motion respected. No inline script (security policy unchanged).
+- Tech > Settings > App and alerts > **Announcement pop-ups** is the master switch. Every change is in the audit log.
+- Technical: table `announcements` (migration 022), `Services/Announcements.php`, `Controllers/AnnouncementController.php`, `views/portal/announcements.php` + `announcement_form.php`, `public/assets/js/announce.js`, markup at the end of `views/layout.php`. A failure in the lookup hides the pop-up instead of breaking the page.
+
+### 2. Author names are clickable
+- On article cards (home, Explore, tags, related, bookmarks) the **author name and small photo** now link to the author's public page, and so do the names in the home page "Most read" list and the **photo on the article page**. The name under the article title and the author box were already links. A name stays plain text when the person has no public page (hidden or incomplete profile, or a reader/staff account without one), which is deliberate.
+
+### 3. Cookies, Privacy and Terms (real texts, English and Bangla)
+- New page **/cookies** ("Cookie Policy") listing every cookie and storage item the site really uses: `ujsess` (session), `lang`, `theme`, `ujtd` (trusted device, optional), offline reading cache, `uj-ann-*` (announcements), `gads_consent` (only with Google ads), and the optional Google sign-in/ads third-party cases. It also says what we do not do. Footer link added.
+- **Privacy Policy** and **Terms and Conditions** replaced with full texts that match what the software actually does (profile fields and their visibility choices, security records, notifications, retention such as 90-day notification and email-log clearing, comments, review labels, sponsored content, GPL for the code).
+- **Important:** the migration replaces privacy/terms only when they still carry the old "Draft template" text, so anything you already edited is untouched. You can edit all three in Tech > Site content > Pages. The sources are in `tools/policies/*.md`. These are sound general policies, **not legal advice**: please have the university's office read them, especially the retention periods and the governing-law sentence.
+
+### 4. Live search
+- **Home page:** a list opens under the search box as you type (articles, authors, tags; arrows/Enter/Esc; "Search all articles for ..." at the bottom). **Explore:** the article grid and count update as you type and the address bar follows; filters, sort and the author/tag filter are kept. Any problem falls back to a normal page load.
+- Public content only, same rules as Explore and Ctrl+K. Settings: Tech > Settings > App and alerts > **Live search** (on/off, letters before searching, results per group). Endpoint `/search/live`, script `public/assets/js/livesearch.js`.
+
+### 5. Moderator bell alerts
+- Staff now get a bell notification for each **new advertising enquiry** (opens the enquiries list) and for the **first report of a comment** (opens the comments list; later reports of the same comment only raise the number in the menu).
+
+### Test checklist (newest first)
+- [ ] Redeploy (migration 022). Footer shows "Cookie Policy"; open /cookies, /privacy, /terms in English and Bangla; the {{...}} lines fill from your Contact settings (empty values are dropped).
+- [ ] Announcements: create one "next hour", Preview it, then open the home page in a private window: it appears once; close; reload: gone. Edit it: it appears again. Try audience "signed in", "home only", button with /explore and https link, Bangla text, pause, delete. Check the master switch.
+- [ ] Home page search: type "phy"; arrows, Enter, Esc, click outside; phone width. Explore: type, watch the grid; add a filter, type again; open an author-filtered Explore and type.
+- [ ] Authors: click names on cards and the photo on an article. A person with a hidden profile stays plain text.
+- [ ] Staff bell: send an advertising enquiry from /advertise (another browser); report a comment as a student.
+- [ ] Console (F12) errors on any of these: send me the text.
+
+### Decisions I took
+- A pop-up is skipped on portal pages so staff are never blocked while working; use Preview to see it.
+- Only the newest applicable announcement shows; older live ones wait until it ends or is paused.
+- Push notifications are **not** built in this session: they need VAPID keys and encrypted pushes written by hand in PHP, which I cannot run here, so I will build and test them last.
+
+### Next (my proposal for the rest of Phase 2, one sub-phase per update)
+2A **Community discussions**; 2B **Peer review** (reviewer assignment, review forms, rounds, decision); 2C **Citations** (references list, cite-this-article box with BibTeX/RIS, DOI field); 2D **Analytics** (author and moderator dashboards, charts, CSV export); then **push notifications**. Say "continue" for 2A, or reorder.
 
 ## Twelfth session (2026-11-30): Phase 1G-b built - notification bell, command palette (Ctrl+K), installable app - written, UNTESTED (lint OK: 202 PHP files, 1861 keys per language, all icons exist)
 You said "continue". The plan's next phase was 1G-b. Everything below is new; the earlier features are untouched.

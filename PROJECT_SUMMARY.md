@@ -72,7 +72,8 @@ I can't see my own token count, so I refresh `PROJECT.md` and `PROGRESS.md` afte
 | 1F | Publishing extras: autosave, reading list, comment reports, moderator submit alerts (versions and tags still to do) | Written (2026-11-28), needs your test |
 | 1G-a | Tags; moderator-approved edits of published articles with versions and restore | Written (2026-11-28), needs your test |
 | 1G-b | Notification bell, search-as-you-type, command palette, PWA, toasts | **Built (twelfth session), untested**; empty-state polish remains |
-| 2 | Community discussions, ads page, reviewer assignment, citations, versions, PDF export, analytics | Planned |
+| 1H | Announcement pop-ups, live search, clickable authors, Cookie Policy + real Privacy/Terms, staff bell alerts | **Built (thirteenth session), untested** |
+| 2 | Community discussions (2A), peer review (2B), citations (2C), analytics (2D), then push notifications | Planned; ads page, versions and PDF export already done; Phase 3 ideas scrapped |
 | 3 | Further ideas from your ideas file (collections and journals, ORCID, collaboration, etc.) | Planned |
 
 ## 6. What exists now (Phase 1A + 1B)
