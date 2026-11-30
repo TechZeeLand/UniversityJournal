@@ -1,6 +1,6 @@
 # University Journal: full summary
 
-Last updated: 2026-11-30 (eleventh session: packages and prices table on the Advertise page, teacher-moderators under /teachers; tenth session: Phase 2C Advertise page, enquiries to a separate advertising email, Google Ads tab, moderator public pages; ninth session: titled links, cover colour, university presence; eighth session: Phase 2B profiles, see PROGRESS.md; earlier: seventh session Phase 2A; earlier: third session footer credit and Phase 1G-a). Status: Phase 1A built and deployed; Phases 1B, 1B+, 1E-a, 1C/1D first slice, 1E-a2 (email), 1E-b (security), your 5 requests of 2026-11-28 (footer, copy button, README, profile articles, editable colours) and Phase 1F (publishing extras) written, awaiting your build and test (no PHP in my sandbox, so only static checks were possible; `tools/static-lint.py` runs them).
+Last updated: 2026-11-30 (twelfth session: Phase 1G-b notification bell, command palette, installable app; eleventh session: packages and prices table on the Advertise page, teacher-moderators under /teachers; tenth session: Phase 2C Advertise page, enquiries to a separate advertising email, Google Ads tab, moderator public pages; ninth session: titled links, cover colour, university presence; eighth session: Phase 2B profiles, see PROGRESS.md; earlier: seventh session Phase 2A; earlier: third session footer credit and Phase 1G-a). Status: Phase 1A built and deployed; Phases 1B, 1B+, 1E-a, 1C/1D first slice, 1E-a2 (email), 1E-b (security), your 5 requests of 2026-11-28 (footer, copy button, README, profile articles, editable colours) and Phase 1F (publishing extras) written, awaiting your build and test (no PHP in my sandbox, so only static checks were possible; `tools/static-lint.py` runs them).
 
 ## 1. What the project is
 An article publishing site for your university where students and professors publish their work. It is a student initiative; university officials are not involved yet. Licence: **GPL-3.0-or-later** (open source). Code lives on GitHub (also the backup) and is deployed by pulling the repo into Docker through Portainer's repository option, like your other projects.
@@ -71,7 +71,7 @@ I can't see my own token count, so I refresh `PROJECT.md` and `PROGRESS.md` afte
 | 1E-b | Security: 2FA by authenticator app and email code, backup codes, trusted browsers, signed-in devices list, admin reset, role requirements | Written (2026-11-28), needs your test |
 | 1F | Publishing extras: autosave, reading list, comment reports, moderator submit alerts (versions and tags still to do) | Written (2026-11-28), needs your test |
 | 1G-a | Tags; moderator-approved edits of published articles with versions and restore | Written (2026-11-28), needs your test |
-| 1G-b | Notification bell, search-as-you-type, command palette, PWA, toasts, empty states | Proposed next |
+| 1G-b | Notification bell, search-as-you-type, command palette, PWA, toasts | **Built (twelfth session), untested**; empty-state polish remains |
 | 2 | Community discussions, ads page, reviewer assignment, citations, versions, PDF export, analytics | Planned |
 | 3 | Further ideas from your ideas file (collections and journals, ORCID, collaboration, etc.) | Planned |
 
@@ -182,4 +182,7 @@ Answers: student moderators get public pages (yes), admins enter the extra detai
 
 ## 21. Eleventh session, 2026-11-30
 Packages and prices table on the Advertise page (edited in the Ads portal, bilingual, "Ask about this" links into the enquiry form, package saved with the enquiry); moderators who are teachers are placed under /teachers by an admin (new field on the user form). Migration 020. Written, untested. Next: Phase 1G-b.
+
+## 20. Twelfth session, 2026-11-30: Phase 1G-b
+Built (untested): notification bell and `/notifications` page (events: article and edit decisions, submissions to moderators, co-author invitations and answers, comments and replies; stored as kind + values, shown in each person's language; migration 021), command palette (Ctrl+K or "/", pages, actions and search-as-you-type for public articles, authors and tags), installable app (manifest, service worker, server-drawn icons, offline reading of the last public pages, offline page, install link; needs HTTPS), toast pop-ups, Tech portal tab "App and alerts". Details, test checklist and three open questions (push notifications, moderator alerts for enquiries and reports, like notifications) are in PROGRESS.md.
 

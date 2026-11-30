@@ -1,6 +1,62 @@
 # Progress
 
-Last updated: 2026-11-30 (eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 020 run on start); the PDF maker container is unchanged.**
+Last updated: 2026-11-30 (twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
+
+## Twelfth session (2026-11-30): Phase 1G-b built - notification bell, command palette (Ctrl+K), installable app - written, UNTESTED (lint OK: 202 PHP files, 1861 keys per language, all icons exist)
+You said "continue". The plan's next phase was 1G-b. Everything below is new; the earlier features are untouched.
+
+### 1. Notification bell
+- A **bell in the header** (signed-in people) with a red **unread count**. Click: a small panel with the latest items, **Mark all as read**, **See all notifications**. The full page is `/notifications` (All / Unread, remove one, **Clear read ones**, paging). The browser tab title shows the count, like "(3) Home".
+- **What creates a notification** (it happens even when email is not set up, and independent of the email switches): your article **published / changes requested / rejected**; an **edit of a published article** approved / changes requested / rejected; **moderators and tech admins** are told when an **article or an edit is submitted**; **co-author invitation**, answer (accepted / declined) and "all confirmed, sent to moderators"; a **comment** on your article and a **reply** to your comment.
+- The sentence is **not stored**: only the kind and the values (title, name), so each person reads it in **their own language** (English or Bangla). Clicking an item marks it read and opens the right page.
+- **Automatic check**: while a page is open and visible the bell asks for the count every 60 seconds (setting; smallest 20; 0 = off) and shows a small pop-up "You have a new notification". Old notifications are deleted after 90 days (setting).
+- Technical: table `notifications` (migration 021), `Services/Inbox.php`, `Controllers/NotificationController.php`, hooks in `Services/Notify.php`, `public/assets/js/notify.js`.
+
+### 2. Command palette (quick search, Ctrl+K)
+- A **search icon** in the header, and the keys **Ctrl+K** (Cmd+K on Mac) or **/** open a box. Type: **pages and actions** are filtered at once; **articles, authors and tags** appear as you type (public articles only, same rules as Explore; authors only with a public page). Arrow keys, Enter to open, Esc to close; a last line "Search all articles for ..." opens Explore.
+- **Shortcuts** follow the role: write a new article, my articles, notifications, reading list, profile, security; moderators: review queue, people, ads, magazines, comments; tech admins: settings, university, pages, backups. Plus: switch language, **switch light/dark theme**, **install the app**, sign in / sign out. The header menu items you set in the Tech portal appear too.
+- Technical: `Services/Palette.php`, `Controllers/PaletteController.php` (`/palette/search`), `public/assets/js/palette.js`. The page hands its texts to the script through one JSON block, so no inline script was added and the strict security policy is unchanged.
+
+### 3. Installable app (PWA)
+- **Install**: the site can be installed on a phone or computer (manifest at `/manifest.webmanifest`, name and colour from your branding). A footer link **"Install the app"** appears only where the browser can install it; on iPhone/iPad it shows the "Share, then Add to Home Screen" hint. Also in the palette.
+- **Icons** are drawn by the server (GD) from your uploaded **site icon** (PNG/JPG/WebP), or the built-in logo in your main colour; they follow colour changes. An SVG-only icon falls back to the built-in logo for the app icon.
+- **Offline**: a service worker (`/sw.js`) keeps the design files (CSS, JS, fonts, icons, pictures) and the **last 30 public articles and the home page** a person opened. Offline, those open normally; anything else shows an **offline page** with a "Try again" button and the list of articles saved on the device. "You are offline / back online" pop-ups.
+- **Privacy**: never kept: sign-in, account, writing, portals, notifications, bookmarks, PDF and print pages, and any non-public article. Saved pages are **deleted from the device when the person signs out**. Switch offline reading off in Settings if you prefer.
+- **Switching the feature off** (Tech > Settings > App and alerts > Installable app) makes the worker remove itself and its saved files from browsers that had it.
+- Technical: `Controllers/PwaController.php`, `public/assets/js/sw.js` (served through PHP so the version and settings are filled in), `public/assets/js/pwa.js`, `views/pages/offline.php`.
+
+### 4. Tech portal > Settings > **App and alerts** (new tab; every item has a Bangla and English label)
+Notification bell on/off, check interval, keep days, items in the bell; quick search on/off, letters before searching, results per group; installable app on/off, short name under the icon, how it opens (like an app / small browser bar / browser tab), footer install link, offline reading on/off, pages kept offline.
+
+### 5. Small things
+- A tiny pop-up helper (`ujToast`) in `app.js` used by the bell and the app features; text selection and focus handling follow the rest of the site.
+- Users who must change their password can still load the app files (`/sw.js`, manifest, `/offline`).
+
+### Test checklist (newest first)
+- [ ] Redeploy (migration 021). Hard refresh. Header shows a search icon and, when signed in, a bell.
+- [ ] Bell: as a student, write and submit an article. Sign in as a moderator in another browser: the bell shows 1; click it; the item opens the review page and the count drops. Publish it; the student's bell shows "published". Comment on it from a third account: the author's bell shows it; reply to that comment: the commenter's bell shows the reply. Try changes requested, reject, an edit of a published article, a co-author invitation and the answers.
+- [ ] `/notifications`: tabs, Mark all, Clear read, remove one, paging (create more than 20 by repeating comments). Switch to Bangla: sentences change language. Leave a page open 70 seconds while another account comments: the pop-up appears.
+- [ ] Palette: Ctrl+K (and "/"), type "phy": pages and articles/authors/tags appear; arrows and Enter; Esc; "#physics"; empty result; the theme and language actions; sign-out action; phone width. Check that a Private or Unlisted article never appears in it.
+- [ ] Install (HTTPS only): Chrome/Edge shows the install icon or the footer link; install; open from the home screen: no address bar; icon and name correct; change the main colour and the icon follows after a refresh. Android: "Add to Home screen". iPhone: footer link shows the hint.
+- [ ] Offline: open the home page and two articles, switch the device to airplane mode (or DevTools > Network > Offline): home and those articles open, any other page shows the offline page with the saved list. Sign out, go offline: the saved pages are gone.
+- [ ] Settings > App and alerts: switch each item off and check it disappears (bell, search icon, install link); set the interval to 0; turn the installable app off and reload twice: DevTools > Application shows no worker.
+- [ ] If something is wrong, open the browser console (F12) and send me the message. For the worker: DevTools > Application > Service Workers.
+
+### Decisions I took (tell me if you disagree)
+- A notification is created for every event listed above even when the person switched their email notifications off: the switch only controls email.
+- The page text of notifications is built when shown, so changing a wording in the language files also changes old notifications.
+- Palette search shows **public** content only, even to moderators (staff have their own lists); this avoids showing private titles in a pop-up on a shared screen.
+- Offline reading is **on by default** and clears at sign-out. Pages seen while signed in include the person's avatar in the header; that is why sign-out clears them.
+- The app icon for an SVG-only upload falls back to the built-in logo (GD cannot draw SVG). Upload a PNG icon in Branding to use your own.
+- No push notifications (messages to a closed app) yet: they need a server key and a user permission step; say if you want them.
+
+### Questions for you (not blocking)
+1. Do you want **push notifications** (phone alert even when the site is closed)? It needs HTTPS and is a separate small phase.
+2. Should the bell also tell moderators about **new ad enquiries** and **reported comments**? (Today those have their own red numbers in the portal menu.)
+3. Should students get a notification when someone **likes** their article? It can be noisy, so it is not built.
+
+### Next (my proposal)
+Fix what your tests find. Then the remaining planned items: empty-state polish, and anything you add. If you want something else first, tell me.
 
 ## Eleventh session (2026-11-30): your two answers - written, UNTESTED (lint OK: 193 PHP files, 1762 keys per language)
 You answered the two open questions: (1) **yes, show prices or packages as a table** on the Advertise page; (2) **all teachers are under /teachers**, including moderators who are teachers.

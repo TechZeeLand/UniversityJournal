@@ -439,3 +439,29 @@
   sel.addEventListener('change', apply);
   apply();
 })();
+
+/* Small pop-up messages (used by the bell, the app features and others): ujToast('text', {label:'Open', href:'/x', ms:5000}) */
+(function () {
+  'use strict';
+  window.ujToast = function (msg, opt) {
+    opt = opt || {};
+    var host = document.getElementById('uj-toasts');
+    if (!host || !msg) return;
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.setAttribute('role', 'status');
+    var sp = document.createElement('span');
+    sp.textContent = msg;
+    el.appendChild(sp);
+    if (opt.label && (opt.href || opt.onclick)) {
+      var act = document.createElement(opt.href ? 'a' : 'button');
+      if (opt.href) act.href = opt.href; else act.type = 'button';
+      act.textContent = opt.label;
+      if (opt.onclick) act.addEventListener('click', function () { opt.onclick(); el.remove(); });
+      el.appendChild(act);
+    }
+    host.appendChild(el);
+    while (host.children.length > 3) host.firstChild.remove();
+    setTimeout(function () { if (el.parentNode) el.remove(); }, opt.ms || 5000);
+  };
+})();

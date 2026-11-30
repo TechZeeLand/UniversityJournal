@@ -147,3 +147,9 @@ An open-source (GPL-3.0-or-later) article publishing platform for a university, 
 - **Teacher-moderators:** `users.public_kind` ('teachers' or empty = students) is set by an admin for moderators only; `PublicUrl::kind($role, $publicKind)` and `PublicUrl::scope($kind)` (SQL condition) replace the old role lists; every query that builds a public address must select `u.public_kind`.
 - **Packages:** table `ad_packages` (names, prices and details in both languages, active, sort order), edited on /moderator/ads/packages, shown on /advertise; price note in settings; the chosen package label is stored with the enquiry (`ad_inquiries.package_label`).
 
+## Decisions added 2026-11-30 (twelfth session: Phase 1G-b)
+- In-app notifications (the bell) are stored as kind + values and rendered in the viewer's language; created for article decisions, edit decisions, submissions (to moderators and tech admins), co-author invitations and answers, comments and replies; independent of email settings; pruned after `notif_keep_days` (90). Table `notifications` (migration 021).
+- Command palette (Ctrl+K, "/"): pages and actions filtered in the browser, articles/authors/tags from `/palette/search` (public content only). All texts reach the script through one JSON block (`#uj-cfg`); no inline scripts.
+- Installable app: manifest + service worker + server-drawn PNG icons. The worker keeps design files and up to `pwa_offline_pages` public pages marked `X-UJ-Offline`; it never keeps private or non-public pages; saved pages are removed at sign-out. Needs HTTPS. Turning the feature off makes the worker remove itself.
+- New settings tab "App and alerts" (all bilingual). No push notifications yet (asked the owner).
+

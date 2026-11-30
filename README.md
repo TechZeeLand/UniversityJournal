@@ -17,6 +17,9 @@ Think of it as a campus magazine that runs itself: writers write, moderators rev
 - Share an article (share sheet, copy link, Facebook, X, WhatsApp, Telegram, LinkedIn, email, print) and follow the site by **RSS** (`/feed.xml`).
 - Use the site in **English or Bangla**, in a **light or dark** theme. Articles can be written in English, Bangla or Arabic (Arabic is shown right to left).
 - Create a free **reader account** (email, or Google if the site offers it) to like, dislike and comment.
+- Press **Ctrl+K** (or **/**) anywhere to open quick search: jump to a page, or find articles, authors and tags as you type.
+- Signed-in people get a **notification bell** with news about their articles, comments, invitations and reviews, in their own language.
+- **Install the site as an app** on a phone or computer (over HTTPS). Recently opened public articles stay readable without a connection, and are removed from the device when you sign out.
 
 ### If you are a student or a teacher (author)
 - A moderator creates your account. Your university ID is your username; you choose a new password at your first sign-in.
@@ -146,6 +149,7 @@ Everything the site stores is in **one folder** on the host (`DATA_DIR`, default
 - **The "Share" button of your phone does not appear:** browsers offer the native share sheet only on HTTPS. Use the site through its HTTPS address (copy buttons also work on plain HTTP).
 - **Emails are not sent:** check **Settings > Email**; it shows what the mail server answered. Gmail needs an app password (port 587, STARTTLS).
 - **"Download PDF" or the magazine PDF fails:** the PDF maker is a second container (`university-journal-pdf`). Check that it is running, then use **Settings > Printing > Test the PDF maker**. The site and the PDF maker share a token: by default your `APP_KEY` (or set `PDF_TOKEN` in both). The browser's Print page keeps working without it.
+- **"Install the app" never appears, or offline reading does not work:** browsers only allow this over **HTTPS** (or on `localhost`). Check the address starts with `https://`, and that **Settings > App and alerts > Installable app** is on. In the browser, DevTools > Application > Service Workers shows what is wrong.
 - **Something looks old after an update:** hard refresh the browser (Ctrl+Shift+R).
 
 ---

@@ -27,6 +27,7 @@ final class ArticleController
         $n = max(4, min(40, (int) setting('home_latest_count', '20')));
         $latest = setting('home_show_latest', '1') === '1' ? Articles::latest($n) : [];
         $popular = $latest ? Articles::search(['sort' => 'most_read', 'period' => '30d'], 1, 5)['rows'] : [];
+        \App\Controllers\PwaController::markCacheable();
         View::render('pages/home', ['title' => null, 'latest' => $latest, 'popular' => $popular, 'stats' => Articles::stats(), 'ads' => \App\Services\Ads::pick('home')]);
     }
 
@@ -72,6 +73,7 @@ final class ArticleController
             redirect(Articles::url($a), 301);
         }
         if ($a['privacy'] !== 'public') header('X-Robots-Tag: noindex, nofollow');
+        elseif ($published) \App\Controllers\PwaController::markCacheable();   // public and live: may be kept for offline reading
         if ($published) Articles::countView((int) $a['id']);
 
         $isAdmin = Auth::isAdmin($u);

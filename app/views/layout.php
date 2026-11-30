@@ -16,6 +16,9 @@ $origin = rtrim((string) \App\Core\Env::get('APP_URL', ''), '/');
 $social = ['facebook' => 'Facebook', 'x' => 'X', 'youtube' => 'YouTube', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn', 'github' => 'GitHub', 'telegram' => 'Telegram'];
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $otherLang = $loc === 'en' ? 'bn' : 'en';
+$uiCfg = \App\Services\Palette::config($cu);
+$pwaOn = isset($uiCfg['pwa']);
+$unread = ($cu && isset($uiCfg['bell'])) ? \App\Services\Inbox::unread((int) $cu['id']) : 0;
 ?>
 <!doctype html>
 <html lang="<?= e($loc) ?>" dir="ltr" data-theme="<?= e(setting('default_theme', 'auto')) ?>">
@@ -40,6 +43,9 @@ $otherLang = $loc === 'en' ? 'bn' : 'en';
 <?php endif; ?>
   <link rel="icon" href="<?= e($icon ?? ('/brand-logo.svg?v=' . Theme::version())) ?>" type="<?= e($iconType) ?>">
 <?php if ($icon !== null && $iconType === 'image/png'): ?>  <link rel="apple-touch-icon" href="<?= e($icon) ?>">
+<?php elseif ($pwaOn): ?>  <link rel="apple-touch-icon" href="/pwa-icon/192.png?v=<?= e(Theme::version()) ?>">
+<?php endif; ?>
+<?php if ($pwaOn): ?>  <link rel="manifest" href="/manifest.webmanifest">
 <?php endif; ?>
   <script src="<?= asset('js/theme-init.js') ?>"></script>
   <link rel="stylesheet" href="<?= e(icons_base()) ?>/zi.css">
@@ -47,6 +53,12 @@ $otherLang = $loc === 'en' ? 'bn' : 'en';
   <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
   <link rel="stylesheet" href="/theme.css?v=<?= e(Theme::version()) ?>">
   <script src="<?= asset('js/app.js') ?>" defer></script>
+<?php if (isset($uiCfg['bell'])): ?>  <script src="<?= asset('js/notify.js') ?>" defer></script>
+<?php endif; ?>
+<?php if (isset($uiCfg['palette'])): ?>  <script src="<?= asset('js/palette.js') ?>" defer></script>
+<?php endif; ?>
+<?php if ($pwaOn): ?>  <script src="<?= asset('js/pwa.js') ?>" defer></script>
+<?php endif; ?>
 </head>
 <body>
   <a class="skip" href="#main"><?= e(t('ui.skip')) ?></a>
@@ -67,10 +79,17 @@ $otherLang = $loc === 'en' ? 'bn' : 'en';
         <?php endforeach; ?>
       </nav>
       <div class="tools">
+        <?php if (isset($uiCfg['palette'])): ?><button class="icon-btn palette-open" type="button" data-palette-open aria-haspopup="dialog" aria-label="<?= e(t('pal.label')) ?>" title="<?= e(t('pal.label')) ?> (Ctrl+K)"><?= icon('search') ?><kbd class="hide-sm" aria-hidden="true">Ctrl K</kbd></button><?php endif; ?>
         <a class="icon-btn" href="/lang/<?= $otherLang ?>" hreflang="<?= $otherLang ?>" aria-label="<?= e(t('ui.language')) ?>: <?= e(I18n::LOCALES[$otherLang]) ?>"><?= icon('languages') ?><span class="lang-label"><?= e(I18n::LOCALES[$otherLang]) ?></span></a>
         <button class="icon-btn theme-toggle" type="button" aria-label="<?= e(t('ui.theme')) ?>"><?= icon('moon', 'only-light') ?><?= icon('sun', 'only-dark') ?></button>
         <?php if ($cu): ?>
           <?php if (\App\Services\Engagement::bookmarksOn()): ?><a class="icon-btn" href="/bookmarks" aria-label="<?= e(t('nav.bookmarks')) ?>" title="<?= e(t('nav.bookmarks')) ?>"><?= icon('bookmark') ?></a><?php endif; ?>
+          <?php if (isset($uiCfg['bell'])): ?>
+          <div class="bell" data-bell>
+            <a class="icon-btn bell-btn" href="/notifications" data-bell-btn aria-haspopup="true" aria-expanded="false" aria-controls="bell-panel" aria-label="<?= e(t('notif.title')) ?><?= $unread > 0 ? ' (' . (int) $unread . ')' : '' ?>" title="<?= e(t('notif.title')) ?>"><?= icon('bell') ?><span class="bell-badge" data-bell-badge<?= $unread > 0 ? '' : ' hidden' ?>><?= $unread > 99 ? '99+' : (int) $unread ?></span></a>
+            <div class="bell-panel" id="bell-panel" data-bell-panel hidden></div>
+          </div>
+          <?php endif; ?>
           <a class="icon-btn" href="<?= $cu['role'] === 'reader' ? '/account' : '/profile' ?>" aria-label="<?= e(t('nav.profile')) ?>"><?= avatar($cu) ?></a>
           <a class="btn btn-ghost btn-sm" href="<?= e(Auth::homeFor($cu['role'])) ?>"><?= icon('layout-dashboard') ?><span class="hide-sm"><?= e(t('home.' . $cu['role'])) ?></span></a>
           <form method="post" action="/logout" class="inline"><?= Csrf::field() ?><button class="icon-btn" type="submit" aria-label="<?= e(t('nav.logout')) ?>" title="<?= e(t('nav.logout')) ?>"><?= icon('log-out') ?></button></form>
@@ -109,6 +128,7 @@ $otherLang = $loc === 'en' ? 'bn' : 'en';
           <a href="<?= e($m['url']) ?>"<?= Menus::external($m['url']) ? ' rel="noopener"' : '' ?>><?= e($m['label']) ?></a>
         <?php endforeach; ?>
         <?php if ($src = setting('source_repo_url')): ?><a href="<?= e($src) ?>" rel="noopener"><?= e(t('footer.source')) ?></a><?php endif; ?>
+        <?php if ($pwaOn && !empty($uiCfg['pwa']['install'])): ?><a href="#" class="install-link" data-install-app hidden><?= icon('download') ?> <?= e(t('pal.install')) ?></a><?php endif; ?>
       </nav>
     </div>
     <div class="wrap copy muted">
@@ -127,6 +147,8 @@ $otherLang = $loc === 'en' ? 'bn' : 'en';
       <?php endif; ?>
     </div>
   </footer>
+  <?php if ($uiCfg): ?><script type="application/json" id="uj-cfg"><?= json_encode($uiCfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script><?php endif; ?>
+  <div class="toasts" id="uj-toasts" aria-live="polite" aria-atomic="false"></div>
   <?= \App\Services\Gads::boot() ?>
 </body>
 </html>

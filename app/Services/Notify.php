@@ -79,8 +79,9 @@ final class Notify
     /** @param string $action publish | changes | reject */
     public static function articleDecision(array $a, string $action, string $note): void
     {
-        if (!Mailer::configured() || Settings::get('notify_author_status', '1') !== '1') return;
         if (!in_array($action, ['publish', 'changes', 'reject'], true)) return;
+        Inbox::add((int) $a['author_id'], 'art_' . $action, ['title' => (string) $a['title']], $action === 'publish' ? Articles::url($a) : '/write/' . (int) $a['id']);
+        if (!Mailer::configured() || Settings::get('notify_author_status', '1') !== '1') return;
         $uid = (int) $a['author_id'];
         $u = self::target($uid, true, true);
         if ($u === null) return;
@@ -98,8 +99,11 @@ final class Notify
     /** Tell every active moderator and tech admin (with a confirmed address who has not opted out) that an article waits for review. */
     public static function articleSubmitted(array $a): void
     {
-        if (!Mailer::configured() || Settings::get('notify_moderators_submit', '1') !== '1') return;
         $name = display_name($a);
+        foreach (Inbox::staffIds((int) $a['author_id']) as $sid) {
+            Inbox::add($sid, 'art_submitted', ['name' => $name !== '' ? $name : '?', 'title' => (string) $a['title']], '/moderator/articles/' . (int) $a['id']);
+        }
+        if (!Mailer::configured() || Settings::get('notify_moderators_submit', '1') !== '1') return;
         $url = abs_url('/moderator/articles/' . (int) $a['id']);
         foreach (DB::all("SELECT id FROM users WHERE role IN ('moderator', 'tech_admin') AND status = 'active'") as $m) {
             $uid = (int) $m['id'];
@@ -121,6 +125,7 @@ final class Notify
 
     private static function collabMail(int $toUserId, string $key, array $vars, string $path): void
     {
+        Inbox::add($toUserId, $key, $vars, $path);
         if (!Mailer::configured()) return;
         $u = self::target($toUserId, true, true);
         if ($u === null) return;
@@ -158,8 +163,11 @@ final class Notify
     /** Tell the moderators that a published article has a proposed edit waiting. */
     public static function revisionSubmitted(array $a, int $revId): void
     {
-        if (!Mailer::configured() || Settings::get('notify_moderators_submit', '1') !== '1') return;
         $name = display_name($a);
+        foreach (Inbox::staffIds((int) $a['author_id']) as $sid) {
+            Inbox::add($sid, 'rev_submitted', ['name' => $name !== '' ? $name : '?', 'title' => (string) $a['title']], '/moderator/revisions/' . $revId);
+        }
+        if (!Mailer::configured() || Settings::get('notify_moderators_submit', '1') !== '1') return;
         $url = abs_url('/moderator/revisions/' . $revId);
         foreach (DB::all("SELECT id FROM users WHERE role IN ('moderator', 'tech_admin') AND status = 'active'") as $m) {
             $uid = (int) $m['id'];
@@ -180,8 +188,10 @@ final class Notify
     /** @param string $action approve | changes | reject */
     public static function revisionDecision(array $a, array $rev, string $action, string $note): void
     {
-        if (!Mailer::configured() || Settings::get('notify_author_status', '1') !== '1') return;
         if (!in_array($action, ['approve', 'changes', 'reject'], true)) return;
+        Inbox::add((int) $a['author_id'], 'rev_' . $action, ['title' => (string) $a['title']],
+            $action === 'approve' ? Articles::url($a) : ($action === 'changes' ? '/write/' . (int) $a['id'] . '/revise' : '/write'));
+        if (!Mailer::configured() || Settings::get('notify_author_status', '1') !== '1') return;
         $uid = (int) $a['author_id'];
         $u = self::target($uid, true, true);
         if ($u === null) return;
@@ -199,7 +209,7 @@ final class Notify
     /** Tell the article's author, and the author of the comment being answered, about a new comment. */
     public static function commentPosted(array $a, int $commenterId, ?int $parentId): void
     {
-        if (!Mailer::configured() || Settings::get('notify_comments', '1') !== '1') return;
+        $mailOn = Mailer::configured() && Settings::get('notify_comments', '1') === '1';
         $who = [];                                        // user id => 'reply' | 'comment'
         if ($parentId !== null) {
             $pu = (int) DB::val('SELECT user_id FROM article_comments WHERE id = ?', [$parentId]);
@@ -212,6 +222,8 @@ final class Notify
         $url = abs_url(Articles::url($a)) . '#comments';
         foreach ($who as $uid => $kind) {
             if ($uid === $commenterId) continue;
+            Inbox::add($uid, $kind, ['name' => $name, 'title' => (string) $a['title']], Articles::url($a) . '#comments');
+            if (!$mailOn) continue;
             $u = self::target($uid, true, true);
             if ($u === null) continue;
             I18n::using($u['lang'], function () use ($u, $a, $kind, $name, $url, $uid): void {

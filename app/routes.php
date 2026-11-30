@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
+use App\Controllers\{NotificationController, PaletteController, PwaController, AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
 use App\Core\{DB, I18n, Theme, View};
 
 /** @var App\Core\Router $router */
@@ -24,6 +24,22 @@ $router->get('/brand-logo.svg', function () {
     header('Cache-Control: public, max-age=' . (isset($_GET['v']) ? '31536000, immutable' : '300'));
     echo Theme::logoSvg();
 });
+
+// ---- installable app (PWA): manifest, service worker, icons, offline page ----
+$router->get('/manifest.webmanifest', [PwaController::class, 'manifest']);
+$router->get('/sw.js', [PwaController::class, 'sw']);
+$router->get('/offline', [PwaController::class, 'offline']);
+$router->get('/pwa-icon/{name}', [PwaController::class, 'icon']);
+
+// ---- notifications (the bell) and the command palette ----
+$router->get('/notifications', [NotificationController::class, 'index']);
+$router->get('/notifications/feed', [NotificationController::class, 'feed']);
+$router->post('/notifications/read-all', [NotificationController::class, 'readAll']);
+$router->post('/notifications/clear-read', [NotificationController::class, 'clearRead']);
+$router->get('/notifications/{id}/go', [NotificationController::class, 'go']);
+$router->post('/notifications/{id}/read', [NotificationController::class, 'read']);
+$router->post('/notifications/{id}/delete', [NotificationController::class, 'delete']);
+$router->get('/palette/search', [PaletteController::class, 'search']);
 
 $router->get('/health', function () {
     header('Content-Type: text/plain');
