@@ -50,16 +50,15 @@ final class PublicController
         $page = max(1, (int) ($_GET['p'] ?? 1));
         $per = 24;
 
-        $roles = [];
+        $scopes = [];
         foreach (['student' => 'students', 'teacher' => 'teachers'] as $r => $kind) {
-            if (PublicUrl::enabled($kind) && ($role === '' || $role === $r)) $roles[] = $r;
+            if (PublicUrl::enabled($kind) && ($role === '' || $role === $r)) $scopes[] = PublicUrl::scope($kind);
         }
         $rows = [];
         $total = 0;
-        if ($roles) {
-            $in = implode(',', array_fill(0, count($roles), '?'));
-            $where = "u.status = 'active' AND p.profile_complete = 1 AND p.is_public = 1 AND u.role IN ($in)";
-            $params = $roles;
+        if ($scopes) {
+            $where = "u.status = 'active' AND p.profile_complete = 1 AND p.is_public = 1 AND (" . implode(' OR ', $scopes) . ')';
+            $params = [];
             if ($q !== '') {
                 $like = '%' . addcslashes($q, '%_\\') . '%';
                 $where .= ' AND (p.full_name LIKE ? OR p.full_name_bn LIKE ?)';
@@ -69,7 +68,7 @@ final class PublicController
             $total = (int) DB::val("SELECT COUNT(*) FROM users u JOIN user_profiles p ON p.user_id = u.id WHERE $where", $params);
             $off = ($page - 1) * $per;
             $rows = DB::all(
-                "SELECT u.id, u.uid, u.public_id, u.public_no, u.public_slug, u.role, p.full_name, p.full_name_bn, p.department_id,
+                "SELECT u.id, u.uid, u.public_id, u.public_no, u.public_slug, u.public_kind, u.role, p.full_name, p.full_name_bn, p.department_id,
                         p.academic_session, p.designation, p.photo_path,
                         (SELECT COUNT(*) FROM articles a WHERE a.author_id = u.id AND a.status = 'published' AND a.privacy = 'public') AS article_count
                    FROM users u JOIN user_profiles p ON p.user_id = u.id

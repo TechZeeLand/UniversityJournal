@@ -87,6 +87,7 @@ if ($f['to'] !== '') $active[] = [t('explore.to') . ' ' . $f['to'], $qs(['to' =>
       <div class="story-grid">
         <?php foreach ($rows as $a) \App\Core\View::partial('partials/article_card', ['a' => $a, 'v' => 'grid']); ?>
       </div>
+      <?= \App\Services\Gads::html('explore') ?>
       <?php \App\Core\View::partial('partials/pager', ['total' => $total, 'per' => $per, 'page' => $page]); ?>
     <?php endif; ?>
   </div>

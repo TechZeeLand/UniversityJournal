@@ -137,3 +137,13 @@ An open-source (GPL-3.0-or-later) article publishing platform for a university, 
 - **Cover colour:** `user_profiles.cover_color` (#rrggbb or empty = site colour); `ProfileFields::coverStyle()` sets `--pc` and a darker `--pc2` on the cover band; setting `profile_cover_choice` switches the feature.
 - **University presence:** settings `university_url`, `university_blurb(_bn)`, `uni_topbar`, `uni_home_section`, `uni_article_card`, `uni_footer_logo`; brand slots `uni_logo` and `uni_logo_dark`; helpers `university_url()`, `university_link_html()` (always opens in a new tab), `university_logo_html()`; partial `partials/uni_card.php`; page placeholders `{{university_url}}` and `{{university_link}}`.
 
+## Decisions added 2026-11-30 (tenth session: Phase 2C and moderator pages)
+- **Moderators** have public pages under /students (`PublicUrl::kind('moderator')`, `rolesOf()`); setting `profile_public_moderator`; they get a public number (`Users::PUBLIC_ROLES`).
+- **Admin forms and CSV** carry address, blood group, father's and mother's name (`Users::FIELDS`, `ModeratorController::input/check`).
+- **Advertise page:** editable page "advertise" (Pages) + running ads (`Ads::showcase`) + enquiry form. Enquiries are stored in `ad_inquiries` (always) and mailed to `ads_contact_email` (Reply-To = visitor, kind `advertising`); rate limit by hashed IP (`ads_inquiry_per_hour`); honeypot field `website`.
+- **Google Ads:** `Gads` service. A place is on only when its slot ID is filled in; staff never see them by default; `ads.js` loads Google (consent banner optional); `Gads::csp()` adds Google hosts to the CSP only while enabled; `/ads.txt` built from the publisher ID; article unit injected by `Gads::inject()` after the Nth top-level paragraph of long articles; never on sponsored, non-public or draft articles; hidden from print.
+
+## Decisions added 2026-11-30 (eleventh session)
+- **Teacher-moderators:** `users.public_kind` ('teachers' or empty = students) is set by an admin for moderators only; `PublicUrl::kind($role, $publicKind)` and `PublicUrl::scope($kind)` (SQL condition) replace the old role lists; every query that builds a public address must select `u.public_kind`.
+- **Packages:** table `ad_packages` (names, prices and details in both languages, active, sort order), edited on /moderator/ads/packages, shown on /advertise; price note in settings; the chosen package label is stored with the enquiry (`ad_inquiries.package_label`).
+

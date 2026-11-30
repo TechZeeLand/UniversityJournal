@@ -28,7 +28,7 @@ final class Articles
         a.privacy, a.for_submission, a.sub_to_user_id, a.sub_to_name, a.sub_to_designation, a.course_code, a.course_title, a.collab_wait,
         a.is_featured, a.like_count, a.dislike_count, a.comment_count, a.view_count, a.share_count, a.reading_minutes, a.published_at, a.created_at, a.updated_at,
         t.name_en AS type_en, t.name_bn AS type_bn, t.slug AS type_slug, d.name_en AS dept_en, d.name_bn AS dept_bn,
-        u.uid, u.role, u.status AS author_status, u.public_id, u.public_no, u.public_slug,
+        u.uid, u.role, u.status AS author_status, u.public_id, u.public_no, u.public_slug, u.public_kind,
         p.full_name, p.full_name_bn, p.photo_path, p.profile_complete, p.is_public,
         adv.id AS ad_id, adv.sponsor_name AS ad_sponsor, adv.sponsor_url AS ad_url, adv.status AS ad_status';
     private const FROM = 'FROM articles a JOIN users u ON u.id = a.author_id LEFT JOIN user_profiles p ON p.user_id = u.id
@@ -296,7 +296,7 @@ final class Articles
     {
         $uid = (int) ($a['sub_to_user_id'] ?? 0);
         if ($uid > 0) {
-            $r = DB::one('SELECT u.uid, u.role, u.status, u.public_id, u.public_no, u.public_slug, p.full_name, p.full_name_bn, p.designation, p.profile_complete, p.is_public
+            $r = DB::one('SELECT u.uid, u.role, u.status, u.public_id, u.public_no, u.public_slug, u.public_kind, p.full_name, p.full_name_bn, p.designation, p.profile_complete, p.is_public
                             FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id WHERE u.id = ?', [$uid]);
             if ($r !== null) {
                 $des = trim((string) ($r['designation'] ?? ''));

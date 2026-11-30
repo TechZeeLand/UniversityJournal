@@ -16,14 +16,29 @@ final class PublicUrl
     public const STUDENT_MODES = ['university_id', 'serial', 'random'];
     public const TEACHER_MODES = ['serial', 'university_id', 'random'];
 
-    private const COLS = 'u.id, u.uid, u.public_id, u.public_no, u.public_slug, u.role, u.status, u.created_at,
+    private const COLS = 'u.id, u.uid, u.public_id, u.public_no, u.public_slug, u.public_kind, u.role, u.status, u.created_at,
         u.email, p.full_name, p.full_name_bn, p.department_id, p.academic_session, p.batch, p.designation, p.bio, p.interests, p.photo_path, p.links,
         p.phone, p.address, p.blood_group, p.father_name, p.mother_name, p.privacy, p.cover_color, p.profile_complete, p.is_public';
 
-    /** 'students' | 'teachers' | null (moderators and tech admins have no public page) */
-    public static function kind(string $role): ?string
+    /**
+     * 'students' | 'teachers' | null (tech admins have no public page).
+     * A moderator is placed under /students or /teachers by users.public_kind (set by an admin; students when empty).
+     */
+    public static function kind(string $role, ?string $publicKind = null): ?string
     {
+        if ($role === 'moderator') {
+            if (Settings::get('profile_public_moderator', '1') !== '1') return null;
+            return $publicKind === 'teachers' ? 'teachers' : 'students';
+        }
         return $role === 'student' ? 'students' : ($role === 'teacher' ? 'teachers' : null);
+    }
+
+    /** SQL condition (no parameters) for "the people whose public pages live under /students or /teachers". */
+    public static function scope(string $kind): string
+    {
+        $mods = Settings::get('profile_public_moderator', '1') === '1';
+        if ($kind === 'teachers') return "(u.role = 'teacher'" . ($mods ? " OR (u.role = 'moderator' AND u.public_kind = 'teachers')" : '') . ')';
+        return "(u.role = 'student'" . ($mods ? " OR (u.role = 'moderator' AND COALESCE(u.public_kind, 'students') <> 'teachers')" : '') . ')';
     }
 
     public static function roleOf(string $kind): ?string
@@ -47,7 +62,7 @@ final class PublicUrl
     /** The last part of the address for this person: custom address, else by mode. Null when they have no public page. */
     public static function key(array $u): ?string
     {
-        $kind = self::kind((string) ($u['role'] ?? ''));
+        $kind = self::kind((string) ($u['role'] ?? ''), $u['public_kind'] ?? null);
         if ($kind === null) return null;
         $slug = trim((string) ($u['public_slug'] ?? ''));
         if ($slug !== '') return $slug;
@@ -65,7 +80,7 @@ final class PublicUrl
     /** "/students/2021001" (or null). */
     public static function path(array $u): ?string
     {
-        $kind = self::kind((string) ($u['role'] ?? ''));
+        $kind = self::kind((string) ($u['role'] ?? ''), $u['public_kind'] ?? null);
         $key = self::key($u);
         return ($kind === null || $key === null) ? null : '/' . $kind . '/' . rawurlencode($key);
     }
@@ -80,7 +95,7 @@ final class PublicUrl
     /** Is a public page for this person visible to visitors right now? */
     public static function visible(array $u): bool
     {
-        $kind = self::kind((string) ($u['role'] ?? ''));
+        $kind = self::kind((string) ($u['role'] ?? ''), $u['public_kind'] ?? null);
         return $kind !== null && self::enabled($kind)
             && ($u['status'] ?? 'active') === 'active'
             && (int) ($u['profile_complete'] ?? 0) === 1
@@ -90,25 +105,25 @@ final class PublicUrl
     /** Find the person behind /students/<key> or /teachers/<key>, only if their page is public. */
     public static function find(string $kind, string $key): ?array
     {
-        $role = self::roleOf($kind);
-        if ($role === null || !self::enabled($kind) || $key === '' || strlen($key) > 60) return null;
-        $base = 'SELECT ' . self::COLS . " FROM users u JOIN user_profiles p ON p.user_id = u.id
-                  WHERE u.role = ? AND u.status = 'active' AND p.profile_complete = 1 AND p.is_public = 1 AND ";
+        if (self::roleOf($kind) === null || !self::enabled($kind) || $key === '' || strlen($key) > 60) return null;
+        $base = 'SELECT ' . self::COLS . ' FROM users u JOIN user_profiles p ON p.user_id = u.id
+                  WHERE ' . self::scope($kind) . " AND u.status = 'active' AND p.profile_complete = 1 AND p.is_public = 1
+                    AND (COALESCE(p.full_name, '') <> '' OR COALESCE(p.full_name_bn, '') <> '') AND ";
         $mode = self::mode($kind);
 
-        $row = DB::one($base . 'u.public_slug = ?', [$role, $key]);
+        $row = DB::one($base . 'u.public_slug = ?', [$key]);
         if ($row === null) {
             if ($mode === 'university_id') {
-                $row = DB::one($base . 'u.uid = ?', [$role, $key]);
+                $row = DB::one($base . 'u.uid = ?', [$key]);
             } elseif ($mode === 'serial' && ctype_digit($key) && strlen($key) <= 18) {
-                $row = DB::one($base . 'u.public_no = ?', [$role, (int) $key]);
+                $row = DB::one($base . 'u.public_no = ?', [(int) $key]);
             } elseif ($mode === 'random') {
-                $row = DB::one($base . 'u.public_id = ?', [$role, $key]);
+                $row = DB::one($base . 'u.public_id = ?', [$key]);
             }
         }
         // People without a university ID (or public number) are reached by their random code instead.
         if ($row === null && $mode !== 'random' && preg_match('/^[0-9a-f]{12}$/', $key) === 1) {
-            $row = DB::one($base . 'u.public_id = ? AND ' . ($mode === 'university_id' ? 'u.uid IS NULL' : 'u.public_no IS NULL'), [$role, $key]);
+            $row = DB::one($base . 'u.public_id = ? AND ' . ($mode === 'university_id' ? 'u.uid IS NULL' : 'u.public_no IS NULL'), [$key]);
         }
         return $row;
     }

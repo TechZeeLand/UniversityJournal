@@ -9,7 +9,7 @@ use App\Services\TwoFactor;
 Session::start();
 I18n::init();
 
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https:; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; font-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'");
+header('Content-Security-Policy: ' . \App\Services\Gads::csp());
 
 $router = new Router();
 require APP_PATH . '/routes.php';

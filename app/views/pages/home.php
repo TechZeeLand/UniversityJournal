@@ -136,6 +136,8 @@ $wire = array_slice($latest, 6);
 </section>
 <?php endif; ?>
 
+<?php if (($gh = \App\Services\Gads::html('home')) !== ''): ?><section class="section gad-section"><div class="wrap"><?= $gh ?></div></section><?php endif; ?>
+
 <?php $uName = university_name(); if (setting('uni_home_section', '1') === '1' && $uName !== ''): $uUrl = university_url(); $uLogo = university_logo_html('', 72); $uBlurb = localized_setting('university_blurb'); ?>
 <section class="section uni-section">
   <div class="wrap">

@@ -6,7 +6,7 @@ $nameBn = $showNameBn ? trim((string) $p['full_name_bn']) : '';
 $main = ($bn && $nameBn !== '') ? $nameBn : ($nameEn !== '' ? $nameEn : ($nameBn !== '' ? $nameBn : (string) $p['uid']));
 $other = $main === $nameBn ? $nameEn : $nameBn;
 $chips = [];
-if ($p['role'] === 'teacher') { if ($showDesignation && trim((string) $p['designation']) !== '') $chips[] = ['school', (string) $p['designation']]; }
+if (\App\Services\PublicUrl::kind((string) $p['role'], $p['public_kind'] ?? null) === 'teachers') { if ($showDesignation && trim((string) $p['designation']) !== '') $chips[] = ['school', (string) $p['designation']]; }
 else {
     if ($showSession && trim((string) $p['academic_session']) !== '') $chips[] = ['calendar', t('profile.f.academic_session') . ' ' . $p['academic_session']];
     if ($showBatch && trim((string) $p['batch']) !== '') $chips[] = ['users', t('profile.f.batch') . ' ' . $p['batch']];

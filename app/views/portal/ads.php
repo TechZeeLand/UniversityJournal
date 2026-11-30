@@ -8,7 +8,8 @@ use App\Services\Ads;
     <h1 class="h-md"><?= e(t('portal.mod_title')) ?></h1>
     <?php \App\Core\View::partial('portal/_nav', ['active' => 'ads', 'actor' => $actor]); ?>
     <p class="muted"><?= e(t('ads.intro')) ?></p>
-    <p class="actions"><a class="btn btn-primary" href="/moderator/ads/new"><?= icon('plus') ?> <?= e(t('ads.new')) ?></a></p>
+    <p class="actions"><a class="btn btn-primary" href="/moderator/ads/new"><?= icon('plus') ?> <?= e(t('ads.new')) ?></a>
+      <a class="btn btn-ghost" href="/moderator/ads/packages"><?= icon('receipt') ?> <?= e(t('adv.pk_title')) ?></a></p>
     <?php if (!$ads): ?>
       <p class="muted"><?= e(t('ads.none')) ?></p>
     <?php else: ?>

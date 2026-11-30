@@ -55,4 +55,6 @@ return [
   'set.uni_article_card' => '"Published at" university card on article pages',
   'set.uni_footer_logo' => 'University logo in the footer',
   'set.profile_cover_choice' => 'People can choose the cover colour of their public page',
+  'set.profile_public_moderator' => 'Moderators have a public page like students',
+  'set.profile_public_moderator.hint' => 'When on, the public page of a moderator lives under /students (a moderator who is not a student can switch it off in their own profile with the whole-page switch).',
 ];

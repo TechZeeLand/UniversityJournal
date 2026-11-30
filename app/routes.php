@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
+use App\Controllers\{AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
 use App\Core\{DB, I18n, Theme, View};
 
 /** @var App\Core\Router $router */
@@ -116,12 +116,17 @@ $router->post('/tech/branding/{slot}', [TechController::class, 'brandingSave']);
 $router->post('/tech/pdf/test', [SiteAdminController::class, 'pdfTest']);
 // ads (moderators and tech admins)
 $router->get('/moderator/ads', [AdsController::class, 'index']);
+$router->get('/moderator/ads/packages', [AdvertiseController::class, 'packagesForm']);
+$router->post('/moderator/ads/packages', [AdvertiseController::class, 'packagesSave']);
 $router->get('/moderator/ads/new', [AdsController::class, 'create']);
 $router->post('/moderator/ads', [AdsController::class, 'store']);
 $router->get('/moderator/ads/{id}', [AdsController::class, 'edit']);
 $router->post('/moderator/ads/{id}', [AdsController::class, 'update']);
 $router->post('/moderator/ads/{id}/status', [AdsController::class, 'status']);
 $router->post('/moderator/ads/{id}/remove', [AdsController::class, 'remove']);
+$router->get('/moderator/inquiries', [AdvertiseController::class, 'inquiries']);
+$router->post('/moderator/inquiries/{id}/status', [AdvertiseController::class, 'inquiryStatus']);
+$router->post('/moderator/inquiries/{id}/delete', [AdvertiseController::class, 'inquiryDelete']);
 
 // print magazines (moderators and tech admins)
 $router->get('/moderator/magazines', [MagazineController::class, 'index']);
@@ -237,7 +242,11 @@ $router->get('/teachers/{key}', fn(string $key) => PublicController::profile('te
 
 // Pages planned for later phases show a friendly placeholder instead of a 404.
 $router->get('/departments', [PublicController::class, 'departments']);
-foreach (['collections', 'advertise', 'community'] as $slug) {
+$router->get('/advertise', [AdvertiseController::class, 'show']);
+$router->get('/advertise/contact', [AdvertiseController::class, 'form']);
+$router->post('/advertise/contact', [AdvertiseController::class, 'send']);
+$router->get('/ads.txt', fn() => \App\Services\Gads::adsTxt());
+foreach (['collections', 'community'] as $slug) {
     $router->get('/' . $slug, fn() => View::render('pages/soon', ['title' => t('nav.' . $slug)]));
 }
 

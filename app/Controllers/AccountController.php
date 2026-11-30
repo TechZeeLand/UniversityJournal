@@ -187,7 +187,7 @@ final class AccountController
 
         // Cover colour: a preset, a custom colour, or empty for the site colour
         $cover = (string) ($p['cover_color'] ?? '');
-        if (in_array($role, ['student', 'teacher'], true) && ProfileFields::coverChoice()) {
+        if (\App\Services\PublicUrl::kind($role, $u['public_kind'] ?? null) !== null && ProfileFields::coverChoice()) {
             $pick = post('cover_pick');
             $cover = $pick === 'custom' ? (string) ProfileFields::validColor(post('cover_custom')) : (string) ProfileFields::validColor($pick);
         }
@@ -275,7 +275,7 @@ final class AccountController
             'has' => fn(string $f): bool => self::has($role, $f),
             'choosable' => ProfileFields::choosable($role),
             'mandatory' => ProfileFields::mandatory(),
-            'hasPage' => in_array($role, ['student', 'teacher'], true),
+            'hasPage' => \App\Services\PublicUrl::kind($role, $u['public_kind'] ?? null) !== null,
             'pageUrl' => \App\Services\PublicUrl::path($u),
             'photoOptional' => ProfileFields::photoOptional(['gender' => \App\Services\Users::genderOrNull((string) ($old['gender'] ?? ''))]),
         ]);

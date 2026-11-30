@@ -30,6 +30,17 @@ final class Ads
         );
     }
 
+    /** Every ad running now (any place), for the Advertise page. @return list<array> article rows */
+    public static function showcase(int $n = 12): array
+    {
+        if (!self::enabled()) return [];
+        return Articles::rows(
+            "a.status = 'published' AND u.status = 'active' AND adv.status = 'active'
+             AND (adv.starts_on IS NULL OR adv.starts_on <= CURDATE()) AND (adv.ends_on IS NULL OR adv.ends_on >= CURDATE())",
+            [], 'adv.weight * RAND() DESC', $n
+        );
+    }
+
     /** @return list<array> every ad with its article, newest first */
     public static function all(): array
     {

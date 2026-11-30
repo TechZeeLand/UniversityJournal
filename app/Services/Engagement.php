@@ -130,7 +130,7 @@ final class Engagement
     public static function comments(int $articleId, bool $includeHidden): array
     {
         $rows = DB::all(
-            'SELECT c.id, c.user_id, c.parent_id, c.body, c.status, c.created_at, u.role, u.uid, u.status AS author_status, u.public_id, u.public_no, u.public_slug, p.full_name, p.full_name_bn, p.photo_path, p.profile_complete, p.is_public
+            'SELECT c.id, c.user_id, c.parent_id, c.body, c.status, c.created_at, u.role, u.uid, u.status AS author_status, u.public_id, u.public_no, u.public_slug, u.public_kind, p.full_name, p.full_name_bn, p.photo_path, p.profile_complete, p.is_public
                FROM article_comments c JOIN users u ON u.id = c.user_id LEFT JOIN user_profiles p ON p.user_id = u.id
               WHERE c.article_id = ?' . ($includeHidden ? '' : " AND c.status = 'visible'") . ' ORDER BY c.created_at ASC, c.id ASC LIMIT 500',
             [$articleId]

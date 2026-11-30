@@ -1,6 +1,79 @@
 # Progress
 
-Last updated: 2026-11-30 (ninth session: your 3 profile/university requests written). You have tested every update up to Phase 2B. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 185 PHP files, 1648 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migration 017 runs on start); the PDF maker container is unchanged.**
+Last updated: 2026-11-30 (eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 020 run on start); the PDF maker container is unchanged.**
+
+## Eleventh session (2026-11-30): your two answers - written, UNTESTED (lint OK: 193 PHP files, 1762 keys per language)
+You answered the two open questions: (1) **yes, show prices or packages as a table** on the Advertise page; (2) **all teachers are under /teachers**, including moderators who are teachers.
+
+### 1. Packages and prices table
+- **Where you edit it:** Moderator or Tech portal > Ads > **"Packages and prices"** (also linked from Tech > Settings > Ads and from Ads). One card per package: **name, price, what is included**, each in English and Bangla, plus **Show** and **Delete** boxes. Three empty cards at the bottom add new packages. A package needs an English name. The order is the order on the page.
+- **Public:** the Advertise page shows a **table** (Package, What you get, Price, "Ask about this"); on a phone it turns into stacked cards. A note under the table (Tech > Settings > Ads, "Note under the packages table", English and Bangla) is for things like "prices can change". Switch: "Show the packages table on the Advertise page". Hidden while there are no packages.
+- **"Ask about this"** opens the enquiry form saying which package it is about. The enquiry email, the saved enquiry and the portal list all show the **package and price**.
+- The table has no packages until you add them (I did not invent prices). Migration 020 (`ad_packages`, `ad_inquiries.package_label`).
+
+### 2. Teachers who are moderators
+- A new field on the **new-user and edit-user forms**, only for the role Moderator: **"Public page of this moderator: under students / under teachers"** (default students). A moderator you place under teachers appears at `/teachers/...`, in the Authors list under Teachers, in the sitemap and in bylines, and their page shows the designation instead of session and batch.
+- **Existing moderators stay under students until you edit them** and choose teachers. Column `users.public_kind` (migration 020). Teachers' address style (public number, university ID or code) follows the teacher setting.
+
+### Test checklist (newest first)
+- [ ] Redeploy (migration 020). Ads > Packages and prices: add two packages (English and Bangla), one inactive. Open `/advertise`: table, phone layout, note under it.
+- [ ] "Ask about this": the form names the package; send it; check the email, the portal list and that the package shows.
+- [ ] Edit a moderator who is a teacher: choose "under teachers"; open their public page (`/teachers/...`), the Authors list, a byline. Change back to students and check the old address no longer works.
+- [ ] Create a new moderator with "under teachers" through the new-user form.
+
+### Decisions I took
+- Prices are free text (like "BDT 5,000 / week"), not numbers, so you can write anything.
+- A moderator's placement is chosen by an admin only, not by the moderator.
+
+### Next
+Phase 1G-b (notification bell, command palette, PWA) is next unless you want something else first. Tell me if you would rather finish testing 2B and 2C first.
+
+## Tenth session (2026-11-30): Phase 2C + your 3 answers - written, UNTESTED (lint OK: 192 PHP files, 1737 keys per language)
+Your answers were: (1) student moderators get a public page: **yes**; (2) admins can enter the extra details in the new-user form: **yes**; (3) email protection: **no**. All three are done, then Phase 2C.
+
+### Your answers
+- **Moderators have a public page** under `/students/...` (like students), with their articles, details and cover colour. They appear in the Authors list, the sitemap and article bylines. Tech > Settings > Public addresses: switch **"Moderators have a public page like students"** (on by default). Moderators get a public number like students (existing ones get it the next time an admin saves them). A page needs a name to show. Migration 018.
+- **New-user and edit-user forms** (moderator and tech portals) now also have **blood group, address, father's and mother's name** (they follow the role like the other fields). The **CSV import** accepts the columns `address`, `blood_group`, `father_name`, `mother_name` and the template file has them. A bad blood group in a CSV row is skipped, not an error for the row.
+- Public emails stay as plain clickable links (no protection), as you decided.
+
+### Phase 2C: Advertise page, enquiries, Google Ads
+**Advertise page** (`/advertise`, linked from the footer; the editable text is the page "Advertise with us" in Tech > Site content > Pages, English and Bangla, seeded by migration 019):
+- Title, a **"Contact the advertising team"** button, site numbers (articles, authors, reads; switchable), your page text, then **"Running now"**: every sponsored article that is live today as cards, each with an **"Advertise like this"** button, then a contact card (with the phone number when you set one).
+- **Enquiry form** (`/advertise/contact`): name, organisation, email, phone, topic (site, sponsored article, magazine or print, other), message. Signed-in people get name and email filled in. Robots are stopped by a hidden field and a limit (default 3 per visitor per hour, changeable). Coming from "Advertise like this", the form says which ad it is about.
+- **Goes to a separate address:** Tech > Settings > **Ads** > "Advertising email address". The message is emailed there from the site's mail account with the visitor's own address as **Reply-To**, so you just press Reply. If email is not set up, enquiries are **still saved** and a warning shows in the list.
+- **Moderator and Tech portals > "Ad enquiries"** (new tab with a red number for new ones): list with New / Handled / All, mark handled, reopen, delete; the email and phone are links; an ad reference links to the ad.
+- Tech > Settings > Ads also has: show or hide the form, advertising phone, enquiries per hour, show running ads, show site numbers.
+
+**Google Ads** (Tech > Settings > **Google Ads**, a new tab):
+- Switch, **publisher ID** (`ca-pub-...`, checked; a bad one shows a warning and nothing loads), **test mode** (Google's test ads while you set up), **/ads.txt** served automatically from the ID.
+- One **slot ID per place**: Home page, Explore, **inside articles**, after articles, Advertise page. **A place with no slot ID shows nothing**, so you switch each place by filling or clearing its ID.
+- **Inside articles:** after paragraph N (default 4), only in articles with at least M paragraphs (default 8), never inside a quote, list, table or picture. Not shown on sponsored articles, private/unlisted articles, drafts or previews.
+- **Subtle:** a small grey "Advertisement" label, space reserved, hidden if Google has no ad, never printed, never in PDFs, and never on login, account, writing or portal pages.
+- **Who sees them:** moderators and tech admins never see Google ads (default, so nobody clicks by accident); an option hides them from everybody signed in too.
+- **Privacy:** optional **consent banner** (Google is not contacted until the visitor agrees; the choice is remembered), optional **non-personalised ads**, optional **Auto ads** (loads the script everywhere; enable Auto ads in AdSense too).
+- **Security policy:** the page's Content-Security-Policy opens up to Google's hosts **only while Google ads are on**; otherwise nothing changes. The Google script is loaded by `assets/js/ads.js`, so no inline scripts were added.
+- Your own **sponsored articles** (the existing Ads tab) are unchanged and work alongside Google ads.
+
+### Questions for you (not blocking)
+1. Google ads normally only show after AdSense approves the site; **test mode** lets you see the boxes before that. Do you want a **"Report this ad" or "Why this ad"** link? (Google already adds its own AdChoices icon.)
+2. Should the Advertise page also show **prices or packages** as a table? Today the text is free Markdown in the page editor.
+3. Moderator public pages show under `/students`. A moderator who is a **teacher** would also show under `/students`. Tell me if you want teachers who are moderators under `/teachers`.
+
+### Test checklist for 2C (newest first)
+- [ ] Redeploy (migrations 017, 018, 019). Hard refresh. Nothing Google-related should be visible yet.
+- [ ] `/advertise`: page text in both languages, stats, running ads (create or activate one in the Ads tab), buttons. Edit the text in Tech > Pages > "Advertise with us".
+- [ ] Tech > Settings > Ads: set the advertising email and phone. Send an enquiry as a visitor (signed out), once from "Advertise like this". Check the email arrives with Reply-To = the visitor, the list in the portal, mark handled, delete. Send 4 within an hour: the 4th is refused.
+- [ ] Without email set up: the enquiry is still saved and the list shows the warning.
+- [ ] Google Ads: put a publisher ID, turn **Test mode** on, add a slot ID for the Home page only; reload the home page signed out (the box appears near the bottom), signed in as an admin (nothing). Add the in-article slot: open a long article. `/ads.txt` shows the line. Try the consent banner. If a box stays empty, open the browser console (F12) and send me any "Content Security Policy" message.
+- [ ] Moderator public page: open a moderator's profile, "See my public page", Authors list, article byline; switch the setting off and check they disappear. Create a user with the new fields and the CSV template.
+
+### Decisions I took
+- The Google script and CSP rules were written from Google's documented hosts and could not be tried here; AdSense changes its hosts now and then, which is why test mode and the console hint exist.
+- Enquiries keep a hashed visitor address (for the hourly limit), not the plain address.
+- Enquiries are kept until someone deletes them.
+
+### Next
+Phase 1G-b (notification bell, command palette, PWA) is next unless you want something else first.
 
 ## Ninth session (2026-11-30): your 3 new requests - written, UNTESTED (lint OK: 185 PHP files, 1648 keys per language)
 You tested Phase 2B: all good. Your 3 requests, in your order:

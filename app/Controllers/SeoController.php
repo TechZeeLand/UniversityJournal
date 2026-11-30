@@ -31,12 +31,12 @@ final class SeoController
         foreach (DB::all("SELECT a.id, a.slug, a.updated_at FROM articles a JOIN users u ON u.id = a.author_id WHERE a.status = 'published' AND u.status = 'active' AND a.privacy = 'public' ORDER BY a.id DESC LIMIT 20000") as $a) {
             $urls[] = [Articles::url($a), (string) $a['updated_at']];
         }
-        foreach (['student' => 'students', 'teacher' => 'teachers'] as $role => $kind) {
+        foreach (['students', 'teachers'] as $kind) {
             if (!PublicUrl::enabled($kind)) continue;
             $rows = DB::all(
-                "SELECT u.id, u.uid, u.public_id, u.public_no, u.public_slug, u.role, u.status, p.is_public, p.profile_complete
+                "SELECT u.id, u.uid, u.public_id, u.public_no, u.public_slug, u.public_kind, u.role, u.status, p.is_public, p.profile_complete
                    FROM users u JOIN user_profiles p ON p.user_id = u.id
-                  WHERE u.role = ? AND u.status = 'active' AND p.is_public = 1 AND p.profile_complete = 1 LIMIT 5000", [$role]
+                  WHERE " . PublicUrl::scope($kind) . " AND u.status = 'active' AND p.is_public = 1 AND p.profile_complete = 1 LIMIT 5000"
             );
             foreach ($rows as $r) {
                 if (PublicUrl::visible($r) && ($path = PublicUrl::path($r)) !== null) $urls[] = [$path, null];

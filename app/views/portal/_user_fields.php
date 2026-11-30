@@ -52,6 +52,38 @@ $req = static fn(string $f): string => '<span class="req" data-req="' . $f . '"'
     </div>
   </div>
 
+  <div class="field" data-f="public_kind">
+    <label for="public_kind"><?= e(t('users.public_kind')) ?></label>
+    <select id="public_kind" name="public_kind">
+      <option value="students"<?= ($old['public_kind'] ?? '') !== 'teachers' ? ' selected' : '' ?>><?= e(t('users.pk_students')) ?></option>
+      <option value="teachers"<?= ($old['public_kind'] ?? '') === 'teachers' ? ' selected' : '' ?>><?= e(t('users.pk_teachers')) ?></option>
+    </select>
+    <p class="field-hint"><?= e(t('users.public_kind_hint')) ?></p>
+  </div>
+  <div class="row">
+    <div class="field" data-f="blood_group">
+      <label for="blood_group"><?= e(t('profile.f.blood_group')) ?></label>
+      <select id="blood_group" name="blood_group">
+        <option value=""><?= e(t('profile.select')) ?></option>
+        <?php foreach (\App\Services\ProfileFields::BLOOD as $b): ?><option value="<?= e($b) ?>"<?= ($old['blood_group'] ?? '') === $b ? ' selected' : '' ?>><?= e($b) ?></option><?php endforeach; ?>
+      </select>
+    </div>
+    <div class="field" data-f="address">
+      <label for="address"><?= e(t('profile.f.address')) ?></label>
+      <input id="address" name="address" type="text" maxlength="300" value="<?= e($old['address'] ?? '') ?>">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field" data-f="father_name">
+      <label for="father_name"><?= e(t('profile.f.father_name')) ?></label>
+      <input id="father_name" name="father_name" type="text" maxlength="120" value="<?= e($old['father_name'] ?? '') ?>">
+    </div>
+    <div class="field" data-f="mother_name">
+      <label for="mother_name"><?= e(t('profile.f.mother_name')) ?></label>
+      <input id="mother_name" name="mother_name" type="text" maxlength="120" value="<?= e($old['mother_name'] ?? '') ?>">
+    </div>
+  </div>
+
   <h3 class="form-sec" data-sec="academic"><?= e(t('users.sec_academic')) ?></h3>
   <div class="row">
     <div class="field" data-f="department_id">

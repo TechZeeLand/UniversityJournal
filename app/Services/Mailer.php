@@ -37,7 +37,7 @@ final class Mailer
      * Send now. Never throws.
      * @return array{ok:bool, error:?string}
      */
-    public static function send(string $to, string $subject, string $text, ?string $html = null, string $kind = 'other'): array
+    public static function send(string $to, string $subject, string $text, ?string $html = null, string $kind = 'other', ?string $replyTo = null): array
     {
         $to = self::clean($to);
         $subject = self::clean($subject);
@@ -59,7 +59,7 @@ final class Mailer
                 'Auto-Submitted: auto-generated',
                 'X-Auto-Response-Suppress: All',
             ];
-            $reply = trim((string) Settings::get('mail_reply_to', ''));
+            $reply = $replyTo !== null ? trim($replyTo) : trim((string) Settings::get('mail_reply_to', ''));
             if ($reply !== '' && filter_var($reply, FILTER_VALIDATE_EMAIL) !== false) $h[] = 'Reply-To: <' . $reply . '>';
 
             $b64 = static fn(string $s): string => chunk_split(base64_encode($s), 76, "\r\n");
@@ -90,16 +90,16 @@ final class Mailer
     }
 
     /** Send after the page has been delivered, so the visitor does not wait for the mail server. */
-    public static function later(string $to, string $subject, string $text, ?string $html = null, string $kind = 'other'): void
+    public static function later(string $to, string $subject, string $text, ?string $html = null, string $kind = 'other', ?string $replyTo = null): void
     {
         if (!self::configured()) return;
-        self::$queue[] = [$to, $subject, $text, $html, $kind];
+        self::$queue[] = [$to, $subject, $text, $html, $kind, $replyTo];
         if (self::$hooked) return;
         self::$hooked = true;
         register_shutdown_function(static function (): void {
             if (session_status() === PHP_SESSION_ACTIVE) @session_write_close();
             if (function_exists('fastcgi_finish_request')) @fastcgi_finish_request();
-            foreach (self::$queue as [$to, $s, $t, $h, $k]) self::send($to, $s, $t, $h, $k);
+            foreach (self::$queue as [$to, $s, $t, $h, $k, $rt]) self::send($to, $s, $t, $h, $k, $rt);
             self::$queue = [];
         });
     }

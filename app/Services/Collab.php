@@ -24,7 +24,7 @@ final class Collab
     public static function forArticle(int $articleId, bool $onlyAccepted = false): array
     {
         return DB::all(
-            'SELECT c.user_id, c.status, c.invited_at, c.responded_at, u.uid, u.role, u.status AS user_status, u.public_id, u.public_no, u.public_slug,
+            'SELECT c.user_id, c.status, c.invited_at, c.responded_at, u.uid, u.role, u.status AS user_status, u.public_id, u.public_no, u.public_slug, u.public_kind,
                     p.full_name, p.full_name_bn, p.photo_path, p.designation, p.profile_complete, p.is_public
                FROM article_collaborators c JOIN users u ON u.id = c.user_id LEFT JOIN user_profiles p ON p.user_id = u.id
               WHERE c.article_id = ?' . ($onlyAccepted ? " AND c.status = 'accepted'" : '') . ' ORDER BY c.invited_at, c.user_id',

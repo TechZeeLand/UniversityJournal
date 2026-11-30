@@ -127,5 +127,6 @@ $otherLang = $loc === 'en' ? 'bn' : 'en';
       <?php endif; ?>
     </div>
   </footer>
+  <?= \App\Services\Gads::boot() ?>
 </body>
 </html>

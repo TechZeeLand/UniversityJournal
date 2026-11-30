@@ -60,6 +60,17 @@ use App\Core\{Csrf, View};
       <div class="alert alert-info" role="note"><?= icon('info') ?><span><?= e(t('seo.intro')) ?>
         <a href="/sitemap.xml">/sitemap.xml</a> · <a href="/feed.xml">/feed.xml</a> · <a href="/robots.txt">/robots.txt</a></span></div>
     <?php endif; ?>
+    <?php if ($group === 'ads'): ?>
+      <p><a class="btn btn-ghost btn-sm" href="/moderator/ads/packages"><?= icon('receipt') ?> <?= e(t('adv.pk_title')) ?></a> <a class="btn btn-ghost btn-sm" href="/moderator/inquiries"><?= icon('mail') ?> <?= e(t('adv.inq_title')) ?></a></p>
+    <?php endif; ?>
+    <?php if ($group === 'gads'): $gOn = \App\Services\Gads::enabled(); ?>
+      <div class="alert alert-info" role="note"><?= icon('info') ?><span><?= e(t('gads.intro')) ?></span></div>
+      <?php if (setting('gads_enabled', '0') === '1' && \App\Services\Gads::client() === ''): ?>
+        <div class="alert alert-warn" role="status"><?= icon('triangle-alert') ?><span><?= e(t('gads.bad_client')) ?></span></div>
+      <?php elseif ($gOn): ?>
+        <div class="alert alert-ok" role="status"><?= icon('circle-check') ?><span><?= e(t('gads.on_note')) ?> <?php if (setting('gads_ads_txt', '1') === '1'): ?><a href="/ads.txt" target="_blank" rel="noopener">/ads.txt</a><?php endif; ?></span></div>
+      <?php endif; ?>
+    <?php endif; ?>
     <?php if ($group === 'backups'): ?>
       <p><a class="btn btn-ghost btn-sm" href="/tech/backups"><?= icon('hard-drive') ?> <?= e(t('backups.title')) ?></a></p>
     <?php endif; ?>

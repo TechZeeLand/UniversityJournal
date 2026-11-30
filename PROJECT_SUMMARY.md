@@ -1,6 +1,6 @@
 # University Journal: full summary
 
-Last updated: 2026-11-30 (ninth session: titled links, cover colour, university presence; eighth session: Phase 2B profiles, see PROGRESS.md; earlier: seventh session Phase 2A; earlier: third session footer credit and Phase 1G-a). Status: Phase 1A built and deployed; Phases 1B, 1B+, 1E-a, 1C/1D first slice, 1E-a2 (email), 1E-b (security), your 5 requests of 2026-11-28 (footer, copy button, README, profile articles, editable colours) and Phase 1F (publishing extras) written, awaiting your build and test (no PHP in my sandbox, so only static checks were possible; `tools/static-lint.py` runs them).
+Last updated: 2026-11-30 (eleventh session: packages and prices table on the Advertise page, teacher-moderators under /teachers; tenth session: Phase 2C Advertise page, enquiries to a separate advertising email, Google Ads tab, moderator public pages; ninth session: titled links, cover colour, university presence; eighth session: Phase 2B profiles, see PROGRESS.md; earlier: seventh session Phase 2A; earlier: third session footer credit and Phase 1G-a). Status: Phase 1A built and deployed; Phases 1B, 1B+, 1E-a, 1C/1D first slice, 1E-a2 (email), 1E-b (security), your 5 requests of 2026-11-28 (footer, copy button, README, profile articles, editable colours) and Phase 1F (publishing extras) written, awaiting your build and test (no PHP in my sandbox, so only static checks were possible; `tools/static-lint.py` runs them).
 
 ## 1. What the project is
 An article publishing site for your university where students and professors publish their work. It is a student initiative; university officials are not involved yet. Licence: **GPL-3.0-or-later** (open source). Code lives on GitHub (also the backup) and is deployed by pulling the repo into Docker through Portainer's repository option, like your other projects.
@@ -176,4 +176,10 @@ Built (untested): richer profile form by role (gender, blood group, father's and
 
 ## 19. Ninth session, 2026-11-30: three follow-up requests
 (1) Profile links have titles; the public page shows titles, not addresses. (2) People choose the cover colour of their public profile (switchable in Tech). (3) The university appears in more places: top bar, footer name link (new tab), home card, article card, departments page, profile details, About page, PDF masthead; Tech > Branding has the university website, blurb, logo upload (plus dark logo) and switches. Migration 017. Written, untested. Next: Phase 2C (ads), then 1G-b.
+
+## 20. Tenth session, 2026-11-30: Phase 2C and your answers
+Answers: student moderators get public pages (yes), admins enter the extra details in the new-user form (yes), no email protection. Built (untested): moderator public pages, extra fields in the admin form and CSV; Advertise page with running ads, enquiry form emailed to a separate advertising address (stored too), portal list of enquiries; Tech > Google Ads tab (publisher ID, per-place slot IDs, in-article unit, staff hidden, optional consent banner, non-personalised ads, Auto ads, /ads.txt, CSP opened only while on). Migrations 018, 019. Next: Phase 1G-b (notification bell, command palette, PWA).
+
+## 21. Eleventh session, 2026-11-30
+Packages and prices table on the Advertise page (edited in the Ads portal, bilingual, "Ask about this" links into the enquiry form, package saved with the enquiry); moderators who are teachers are placed under /teachers by an admin (new field on the user form). Migration 020. Written, untested. Next: Phase 1G-b.
 

@@ -2,7 +2,7 @@
 namespace App\Controllers;
 
 use App\Core\{Audit, Auth, DB, Flash, Identity, Password, View};
-use App\Services\{Profile, Users};
+use App\Services\{Profile, ProfileFields, Users};
 
 /** Moderator portal (moderators and tech admins): people, imports and password-reset requests. */
 final class ModeratorController
@@ -17,6 +17,8 @@ final class ModeratorController
         'session' => 'academic_session', 'academic_session' => 'academic_session',
         'designation' => 'designation', 'email' => 'email',
         'batch' => 'batch', 'gender' => 'gender', 'sex' => 'gender', 'phone' => 'phone', 'mobile' => 'phone',
+        'address' => 'address', 'blood_group' => 'blood_group', 'blood' => 'blood_group', 'father_name' => 'father_name', 'father' => 'father_name',
+        'mother_name' => 'mother_name', 'mother' => 'mother_name',
     ];
 
     private static function actor(): array
@@ -226,6 +228,7 @@ final class ModeratorController
             'department_id' => (string) $row['department_id'], 'academic_session' => (string) $row['academic_session'],
             'designation' => (string) $row['designation'], 'public_slug' => (string) $row['public_slug'],
             'batch' => (string) $row['batch'], 'gender' => (string) $row['gender'], 'phone' => (string) $row['phone'],
+            'public_kind' => (string) ($row['public_kind'] ?? ''), 'address' => (string) $row['address'], 'blood_group' => (string) $row['blood_group'], 'father_name' => (string) $row['father_name'], 'mother_name' => (string) $row['mother_name'],
         ];
         View::render('portal/user_show', [
             'title' => display_name($row), 'actor' => $actor, 'target' => $row, 'old' => $old, 'error' => $error, 'self' => $self,
@@ -249,7 +252,12 @@ final class ModeratorController
             'designation' => mb_substr(post('designation'), 0, 120),
             'batch' => mb_substr(post('batch'), 0, 20),
             'gender' => post('gender'),
+            'public_kind' => post('public_kind') === 'teachers' ? 'teachers' : 'students',
             'phone' => mb_substr(post('phone'), 0, 30),
+            'address' => mb_substr(str_replace(["\r", "\n"], ' ', post('address')), 0, 300),
+            'blood_group' => post('blood_group'),
+            'father_name' => mb_substr(post('father_name'), 0, 120),
+            'mother_name' => mb_substr(post('mother_name'), 0, 120),
             'email' => mb_substr(post('email'), 0, 190),
             'public_slug' => mb_strtolower(mb_substr(post('public_slug'), 0, 40)),
         ];
@@ -283,12 +291,15 @@ final class ModeratorController
         if ($err === null) {
             // keep only what this role uses, and check what it needs (the CSV import is lenient: $strict = false)
             $rf = Users::FIELDS[$in['role']] ?? ['show' => [], 'req' => []];
-            foreach (['department_id', 'academic_session', 'batch', 'designation', 'gender', 'phone', 'email'] as $f) {
+            foreach (['public_kind', 'department_id', 'academic_session', 'batch', 'designation', 'gender', 'phone', 'address', 'blood_group', 'father_name', 'mother_name', 'email'] as $f) {
                 if (!in_array($f, $rf['show'], true)) $c[$f] = $f === 'department_id' ? null : '';
             }
             $c['gender'] = (string) Users::genderOrNull((string) ($c['gender'] ?? ''));
             if ($in['gender'] !== '' && $c['gender'] === '' && $strict) $err = t('users.err_gender');
             elseif ($c['phone'] !== '' && preg_match('/^\+?[0-9][0-9 \-]{6,28}$/', (string) $c['phone']) !== 1) $err = t('users.err_phone');
+            elseif (($c['blood_group'] ?? '') !== '' && ProfileFields::bloodGroup((string) $c['blood_group']) === null) {
+                if ($strict) $err = t('profile.err_blood'); else $c['blood_group'] = '';
+            }
             elseif ($strict) {
                 foreach ($rf['req'] as $f) {
                     $v = $c[$f] ?? null;
@@ -379,6 +390,10 @@ final class ModeratorController
                 'batch' => mb_substr($cells['batch'] ?? '', 0, 20),
                 'gender' => (string) Users::genderOrNull($cells['gender'] ?? ''),
                 'phone' => mb_substr($cells['phone'] ?? '', 0, 30),
+                'address' => mb_substr($cells['address'] ?? '', 0, 300),
+                'blood_group' => $cells['blood_group'] ?? '',
+                'father_name' => mb_substr($cells['father_name'] ?? '', 0, 120),
+                'mother_name' => mb_substr($cells['mother_name'] ?? '', 0, 120),
                 'email' => mb_substr($cells['email'] ?? '', 0, 190),
             ];
             $entry = ['line' => $line, 'uid' => $in['uid'], 'name' => $in['full_name'], 'role' => $in['role'], 'status' => 'error', 'msg' => '', 'password' => ''];
@@ -454,9 +469,9 @@ final class ModeratorController
         header('Content-Disposition: attachment; filename="users-template.csv"');
         echo "\xEF\xBB\xBF";
         $out = fopen('php://output', 'w');
-        fputcsv($out, ['uid', 'full_name', 'full_name_bn', 'role', 'department', 'academic_session', 'batch', 'designation', 'gender', 'phone', 'email'], ',', '"', '');
-        fputcsv($out, ['2024-1-60-001', 'Rahim Uddin', 'রহিম উদ্দিন', 'student', 'computer-science', '2024-25', '54th', '', 'male', '01700000000', 'rahim@example.com'], ',', '"', '');
-        fputcsv($out, ['T-1002', 'Dr. Karim Ahmed', '', 'teacher', 'physics', '', '', 'Associate Professor', 'male', '', ''], ',', '"', '');
+        fputcsv($out, ['uid', 'full_name', 'full_name_bn', 'role', 'department', 'academic_session', 'batch', 'designation', 'gender', 'phone', 'address', 'blood_group', 'father_name', 'mother_name', 'email'], ',', '"', '');
+        fputcsv($out, ['2024-1-60-001', 'Rahim Uddin', 'রহিম উদ্দিন', 'student', 'computer-science', '2024-25', '54th', '', 'male', '01700000000', 'Habiganj', 'B+', 'Abdul Uddin', 'Rahima Begum', 'rahim@example.com'], ',', '"', '');
+        fputcsv($out, ['T-1002', 'Dr. Karim Ahmed', '', 'teacher', 'physics', '', '', 'Associate Professor', 'male', '', '', '', '', '', ''], ',', '"', '');
         fclose($out);
     }
 

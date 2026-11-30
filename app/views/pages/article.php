@@ -63,7 +63,7 @@ $label = (string) $a['review_label'];
   <?php if (!empty($a['cover_path'])): ?><figure class="article-cover wrap"><?= cover_html($a, 'cover-wide') ?></figure><?php endif; ?>
 
   <div class="wrap article-wrap">
-    <div class="article-body prose"<?= art_attrs($a) ?>><?= $html ?></div>
+    <div class="article-body prose"<?= art_attrs($a) ?>><?= ($a['status'] === 'published' && ($a['privacy'] ?? 'public') === 'public' && empty($a['ad_id'])) ? \App\Services\Gads::inject($html) : $html ?></div>
     <?php $tagRows = $a['status'] === 'published' ? \App\Services\Tags::forArticle((int) $a['id']) : []; if ($tagRows): ?>
       <ul class="tag-list" aria-label="<?= e(t('write.tags')) ?>"><?php foreach ($tagRows as $tg): ?><li><a href="/explore?tag=<?= e($tg['slug']) ?>">#<?= e($tg['name']) ?></a></li><?php endforeach; ?></ul>
     <?php endif; ?>
@@ -96,6 +96,7 @@ $label = (string) $a['review_label'];
       </div>
     </aside>
     <?php endif; ?>
+    <?php if (($a['privacy'] ?? 'public') === 'public' && empty($a['ad_id'])) echo \App\Services\Gads::html('article_end'); ?>
     <?php \App\Core\View::partial('partials/uni_card'); ?>
     <?php \App\Core\View::partial('partials/comments', ['a' => $a, 'comments' => $comments, 'canModerate' => $canModerate]); ?>
   </div>
