@@ -38,6 +38,10 @@ return [
   'forum.err_empty' => 'Write a message first.', 'forum.err_long' => 'The message is too long.', 'forum.err_fast' => 'Please wait {n} seconds before posting again.',
   'forum.err_dup' => 'You already started a discussion with this title today.', 'forum.err_cat' => 'Choose a category you can post in.',
 
+  'notif.forum_answer' => '{name} replied to your reply in “{title}”.',
+  'forum.reply' => 'Reply', 'forum.write_reply' => 'Write your reply…', 'forum.in_reply_to' => 'in reply to {name}', 'forum.reply_to_thread' => 'Reply to this discussion',
+  'forum.err_parent' => 'The reply you wanted to answer is no longer there.',
+
   // moderator portal
   'forum.portal' => 'Community', 'forum.portal_intro' => 'Reported discussions and replies, and the categories. Pin, lock, hide or move a discussion from its own page.',
   'forum.switched_off' => 'Community discussions are switched off in Tech portal > Settings > Community.', 'forum.open_community' => 'Open the Community',

@@ -91,19 +91,58 @@ final class Forum
         return DB::one('SELECT * FROM forum_posts WHERE id = ?', [$id]);
     }
 
-    /** @return array{rows:list<array>,total:int} oldest first */
+    /** Deepest level shown (a reply to a reply to a reply ...). Deeper answers attach to the level above, so threads stay readable. */
+    public const MAX_DEPTH = 4;
+
+    /**
+     * Direct replies to the discussion, oldest first and paged, together with everything under them.
+     * @return array{rows:list<array>,total:int} rows is a flat list (each row has parent_id and reply_to); total counts the direct replies only
+     */
     public static function posts(int $threadId, int $page, int $per, bool $includeHidden): array
     {
-        $w = 'x.thread_id = ?' . ($includeHidden ? '' : " AND x.status = 'visible'");
-        $total = (int) DB::val("SELECT COUNT(*) FROM forum_posts x WHERE $w", [$threadId]);
+        $vis = $includeHidden ? '' : " AND x.status = 'visible'";
+        $total = (int) DB::val("SELECT COUNT(*) FROM forum_posts x WHERE x.thread_id = ? AND x.parent_id IS NULL$vis", [$threadId]);
         $off = max(0, ($page - 1) * $per);
-        $rows = DB::all(
-            'SELECT x.*, ' . self::AUTHOR_COLS . "
-               FROM forum_posts x JOIN users u ON u.id = x.user_id LEFT JOIN user_profiles p ON p.user_id = u.id
-              WHERE $w ORDER BY x.id ASC LIMIT $per OFFSET $off",
-            [$threadId]
-        );
-        return ['rows' => $rows, 'total' => $total];
+        $sel = 'SELECT x.*, ' . self::AUTHOR_COLS . ' FROM forum_posts x JOIN users u ON u.id = x.user_id LEFT JOIN user_profiles p ON p.user_id = u.id';
+        $rows = DB::all("$sel WHERE x.thread_id = ? AND x.parent_id IS NULL$vis ORDER BY x.id ASC LIMIT $per OFFSET $off", [$threadId]);
+        $all = $rows;
+        $level = $rows;
+        for ($d = 1; $d < self::MAX_DEPTH && $level; $d++) {
+            $ids = array_map(static fn($r) => (int) $r['id'], $level);
+            $in = implode(',', array_fill(0, count($ids), '?'));
+            $level = DB::all("$sel WHERE x.parent_id IN ($in)$vis ORDER BY x.id ASC", $ids);
+            array_push($all, ...$level);
+        }
+        $names = [];
+        foreach ($all as $r) $names[(int) $r['id']] = display_name($r);
+        foreach ($all as &$r) $r['reply_to'] = $r['parent_id'] !== null ? ($names[(int) $r['parent_id']] ?? '') : '';
+        unset($r);
+        return ['rows' => $all, 'total' => $total];
+    }
+
+    /** How many levels deep a post sits (1 = direct reply to the discussion). */
+    private static function depth(int $postId): int
+    {
+        $d = 0;
+        while ($postId > 0 && $d < 20) {
+            $d++;
+            $pid = DB::val('SELECT parent_id FROM forum_posts WHERE id = ?', [$postId]);
+            $postId = $pid === null ? 0 : (int) $pid;
+        }
+        return $d;
+    }
+
+    /** The page of the thread (direct replies, oldest first) on which this post is shown. */
+    public static function pageOf(int $postId, int $threadId, int $per): int
+    {
+        $top = $postId;
+        for ($i = 0; $i < 20; $i++) {
+            $pid = DB::val('SELECT parent_id FROM forum_posts WHERE id = ?', [$top]);
+            if ($pid === null) break;
+            $top = (int) $pid;
+        }
+        $n = (int) DB::val("SELECT COUNT(*) FROM forum_posts WHERE thread_id = ? AND parent_id IS NULL AND status = 'visible' AND id <= ?", [$threadId, $top]);
+        return max(1, (int) ceil($n / max(1, $per)));
     }
 
     public static function countView(int $threadId): void
@@ -180,17 +219,28 @@ final class Forum
         return ['ok' => true, 'id' => (int) DB::lastId()];
     }
 
-    /** @return array{ok:bool,error?:string,wait?:int,id?:int} */
-    public static function addPost(array $thread, int $userId, string $body): array
+    /**
+     * @param ?int $parentId the reply being answered; null answers the discussion itself
+     * @return array{ok:bool,error?:string,wait?:int,id?:int,parent?:?int,parent_user?:?int}
+     */
+    public static function addPost(array $thread, int $userId, string $body, ?int $parentId = null): array
     {
         $body = self::cleanBody($body);
         if ($body === '') return ['ok' => false, 'error' => 'err_empty'];
         if (mb_strlen($body) > self::bodyMax()) return ['ok' => false, 'error' => 'err_long'];
+        $parentUser = null;
+        if ($parentId !== null) {
+            $p = DB::one("SELECT id, user_id, parent_id FROM forum_posts WHERE id = ? AND thread_id = ? AND status = 'visible'", [$parentId, (int) $thread['id']]);
+            if ($p === null) return ['ok' => false, 'error' => 'err_parent'];
+            $parentUser = (int) $p['user_id'];
+            // keep the tree shallow: answers below the deepest level attach one level up
+            if (self::depth((int) $p['id']) >= self::MAX_DEPTH && $p['parent_id'] !== null) $parentId = (int) $p['parent_id'];
+        }
         if (($w = self::cooldown($userId)) !== null) return ['ok' => false, 'error' => 'err_fast', 'wait' => $w];
-        DB::exec('INSERT INTO forum_posts (thread_id, user_id, body) VALUES (?, ?, ?)', [(int) $thread['id'], $userId, $body]);
+        DB::exec('INSERT INTO forum_posts (thread_id, user_id, parent_id, body) VALUES (?, ?, ?, ?)', [(int) $thread['id'], $userId, $parentId, $body]);
         $id = (int) DB::lastId();
         self::recount((int) $thread['id']);
-        return ['ok' => true, 'id' => $id];
+        return ['ok' => true, 'id' => $id, 'parent' => $parentId, 'parent_user' => $parentUser];
     }
 
     public static function recount(int $threadId): void
@@ -245,7 +295,17 @@ final class Forum
     {
         $p = self::post($postId);
         if ($p === null) return;
-        DB::exec('UPDATE forum_posts SET status = ? WHERE id = ?', [$hidden ? 'hidden' : 'visible', $postId]);
+        $ids = [$postId];
+        if ($hidden) {                                   // hiding a reply also hides the answers under it; showing it again restores only that reply
+            $level = [$postId];
+            for ($d = 0; $d < self::MAX_DEPTH && $level; $d++) {
+                $in = implode(',', array_fill(0, count($level), '?'));
+                $level = array_map('intval', array_column(DB::all("SELECT id FROM forum_posts WHERE parent_id IN ($in)", $level), 'id'));
+                array_push($ids, ...$level);
+            }
+        }
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        DB::exec("UPDATE forum_posts SET status = ? WHERE id IN ($in)", array_merge([$hidden ? 'hidden' : 'visible'], $ids));
         self::recount((int) $p['thread_id']);
     }
 
@@ -253,7 +313,15 @@ final class Forum
     {
         $p = self::post($postId);
         if ($p === null) return;
-        DB::exec('DELETE FROM forum_reports WHERE post_id = ?', [$postId]);
+        $ids = [$postId];                                // the answers under it go too (foreign key), so clear their reports as well
+        $level = [$postId];
+        for ($d = 0; $d < self::MAX_DEPTH && $level; $d++) {
+            $in = implode(',', array_fill(0, count($level), '?'));
+            $level = array_map('intval', array_column(DB::all("SELECT id FROM forum_posts WHERE parent_id IN ($in)", $level), 'id'));
+            array_push($ids, ...$level);
+        }
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        DB::exec("DELETE FROM forum_reports WHERE post_id IN ($in)", $ids);
         DB::exec('DELETE FROM forum_posts WHERE id = ?', [$postId]);
         self::recount((int) $p['thread_id']);
     }

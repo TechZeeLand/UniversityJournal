@@ -141,19 +141,26 @@ final class CommunityController
             Flash::add('error', t('forum.locked_note'));
             redirect($url);
         }
-        $res = Forum::addPost($t, (int) $u['id'], (string) ($_POST['body'] ?? ''));
+        $parent = ctype_digit(post('parent')) && post('parent') !== '0' ? (int) post('parent') : null;
+        $res = Forum::addPost($t, (int) $u['id'], (string) ($_POST['body'] ?? ''), $parent);
         if (!$res['ok']) {
             Flash::add('error', t('forum.' . $res['error'], ['n' => $res['wait'] ?? 0]));
-            redirect($url . '#reply');
+            redirect($url . ($parent !== null ? '#p' . $parent : '#reply'));
         }
-        if ((int) $t['user_id'] !== (int) $u['id']) {
-            $name = display_name($u);
-            Inbox::add((int) $t['user_id'], 'forum_reply', ['name' => $name !== '' ? $name : '?', 'title' => (string) $t['title']], $url . '#p' . (int) $res['id']);
+        $name = display_name($u);
+        $name = $name !== '' ? $name : '?';
+        $told = [(int) $u['id'] => true];
+        $pid = (int) $res['id'];
+        if (($res['parent_user'] ?? null) !== null && !isset($told[(int) $res['parent_user']])) {        // the person whose reply was answered
+            $told[(int) $res['parent_user']] = true;
+            Inbox::add((int) $res['parent_user'], 'forum_answer', ['name' => $name, 'title' => (string) $t['title']], $url . '#p' . $pid);
         }
-        $visible = (int) DB::val("SELECT COUNT(*) FROM forum_posts WHERE thread_id = ? AND status = 'visible'", [(int) $t['id']]);
-        $last = max(1, (int) ceil($visible / Forum::perPage()));
+        if (!isset($told[(int) $t['user_id']])) {                                                          // the person who started the discussion
+            Inbox::add((int) $t['user_id'], 'forum_reply', ['name' => $name, 'title' => (string) $t['title']], $url . '#p' . $pid);
+        }
+        $pg = Forum::pageOf($pid, (int) $t['id'], Forum::perPage());
         Flash::add('ok', t('forum.posted'));
-        redirect($url . ($last > 1 ? '?p=' . $last : '') . '#p' . (int) $res['id']);
+        redirect($url . ($pg > 1 ? '?p=' . $pg : '') . '#p' . $pid);
     }
 
     public static function editThreadForm(string $id): void

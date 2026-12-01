@@ -2,6 +2,14 @@
 
 Last updated: 2026-11-30 (fourteenth session: community discussions; thirteenth session: announcement pop-ups, live search, clickable authors, real policies, staff bell alerts; twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
 
+## Fourteenth session, part 2 (2026-12-01): replies to every discussion and to replies - written, UNTESTED (lint OK: 220 PHP files, 2053 keys per language)
+You tested 2A and found no clear way to reply. Fixed: **needs a redeploy (migration 024 adds `forum_posts.parent_id`).**
+- Every post now has a visible **Reply** button: on the discussion itself (jumps to the reply box at the bottom, now titled "Reply to this discussion") and on **every reply** (opens a small reply form right under it, no script needed). Replies are shown **nested** under the reply they answer, up to 4 levels (deeper answers attach one level up, labelled "in reply to Name").
+- Paging counts the direct replies; their answers come along on the same page. After posting, you land on the new reply (#anchor) on the right page.
+- Bell: the author of the reply you answered gets "replied to your reply", the discussion's author gets "replied to your discussion" (nobody is told twice, never yourself).
+- Moderators: hiding a reply also hides the answers under it (showing it again restores only that reply); deleting a reply deletes the answers under it and clears their reports.
+- Test: as a signed-in user open any discussion, press Reply under the opening post, under a reply, and under a reply to a reply; check the indentation (phone too), the bell, a locked thread (no Reply buttons), hide/show and delete of a reply that has answers.
+
 ## Fourteenth session (2026-11-30): Phase 2A community discussions - written, UNTESTED (lint OK: 220 PHP files, 2047 keys per language)
 You said the thirteenth session is tested. Decisions recorded: discussions = topic threads that any signed-in person can start, in categories, moderators pin/lock/hide/move (my suggestion); **peer review is scrapped entirely** (no reviewer assignment, no review rounds). **Needs a normal redeploy (migration 023 runs on start).**
 

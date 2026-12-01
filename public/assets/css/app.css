@@ -780,3 +780,15 @@ html.ann-open{overflow:hidden}
 .forum-mod{margin:0 0 1rem}
 .forum-mod-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;align-items:center}
 .forum-move{display:inline-flex;gap:.4rem;align-items:center}
+/* Community: replies to replies */
+.forum-post{flex-direction:column;gap:0}
+.forum-post-inner{display:flex;gap:.8rem}
+.forum-children{list-style:none;margin:.8rem 0 0;margin-inline-start:1.3rem;padding:0;padding-inline-start:.9rem;border-inline-start:2px solid var(--border)}
+.forum-children .forum-post{padding:.7rem 0 .2rem;border-bottom:0}
+.forum-children .forum-children{margin-inline-start:.6rem}
+@media (max-width:560px){.forum-children{margin-inline-start:.4rem;padding-inline-start:.6rem}.forum-children .forum-children{margin-inline-start:.2rem}}
+.forum-inreply{margin:.1rem 0 .3rem}
+.reply-box{display:inline-block}
+.reply-box[open]{display:block;width:100%;margin:.4rem 0}
+.reply-inline{margin-top:.5rem;display:flex;flex-direction:column;gap:.5rem;align-items:flex-start}
+.reply-inline textarea{width:100%}

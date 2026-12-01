@@ -8,19 +8,32 @@ $hidden = $t['status'] === 'hidden';
 $canReply = Forum::canReply($cu, $t);
 $max = Forum::bodyMax();
 $reportsOn = Forum::reportsOn();
-$back = static fn(): string => '';
 $firstPage = $page <= 1;
+$byParent = [];
+foreach ($posts as $p0) $byParent[(int) ($p0['parent_id'] ?? 0)][] = $p0;
 
-/** One post (the opening post or a reply). */
-$card = function (array $row, bool $isOpening) use ($cu, $t, $tid, $url, $staff, $reported, $reportsOn): void {
+/** The reply form that opens under a post (no script needed): answers that post, or the discussion itself when $pid is 0. */
+$replyBox = function (int $pid, string $label) use ($tid, $max): void { ?>
+        <details class="reply-box"><summary class="link-btn"><?= icon('undo') ?> <?= e($label) ?></summary>
+          <form method="post" action="/community/t/<?= $tid ?>/reply" class="form reply-inline"><?= Csrf::field() ?><input type="hidden" name="parent" value="<?= $pid ?>">
+            <label class="sr-only" for="rb<?= $pid ?>"><?= e(t('forum.your_reply')) ?></label>
+            <textarea id="rb<?= $pid ?>" name="body" rows="3" maxlength="<?= $max ?>" required placeholder="<?= e(t('forum.write_reply')) ?>"></textarea>
+            <button class="btn btn-primary btn-sm" type="submit"><?= icon('send') ?> <?= e(t('forum.post_reply')) ?></button>
+          </form></details>
+<?php };
+
+/** One post: the opening post, or a reply with the answers under it (shown nested, up to Forum::MAX_DEPTH levels). */
+$card = function (array $row, bool $isOpening, int $depth) use (&$card, &$byParent, $replyBox, $cu, $t, $tid, $url, $staff, $reported, $reportsOn, $canReply, $hidden): void {
     $pid = $isOpening ? 0 : (int) $row['id'];
     $postHidden = !$isOpening && $row['status'] === 'hidden';
     $own = $cu !== null && (int) $cu['id'] === (int) $row['user_id'];
     $path = comment_author_path($row);
     $edited = !empty($row['edited_at']);
     $base = $isOpening ? '/community/t/' . $tid : '/community/p/' . $pid;
+    $kids = $isOpening ? [] : ($byParent[$pid] ?? []);
 ?>
-  <li class="forum-post<?= $postHidden ? ' is-hidden' : '' ?><?= $isOpening ? ' is-opening' : '' ?>" id="<?= $isOpening ? 'top' : 'p' . $pid ?>">
+  <li class="forum-post<?= $postHidden ? ' is-hidden' : '' ?><?= $isOpening ? ' is-opening' : '' ?><?= $depth > 1 ? ' is-nested' : '' ?>" id="<?= $isOpening ? 'top' : 'p' . $pid ?>">
+    <div class="forum-post-inner">
     <?= avatar($row, 'avatar-sm') ?>
     <div class="forum-post-main">
       <p class="comment-head"><strong><?php if ($path): ?><a class="comment-user" href="<?= e($path) ?>"><?= e(display_name($row)) ?></a><?php else: ?><?= e(display_name($row)) ?><?php endif; ?></strong>
@@ -28,8 +41,12 @@ $card = function (array $row, bool $isOpening) use ($cu, $t, $tid, $url, $staff,
         <span class="muted small"><?= e(time_ago($row['created_at'])) ?></span>
         <?php if ($edited): ?><span class="muted small">· <?= e(t('forum.edited')) ?></span><?php endif; ?>
         <?php if ($postHidden): ?><span class="badge badge-warn"><?= e(t('forum.hidden')) ?></span><?php endif; ?></p>
+      <?php if (!$isOpening && $depth > 1 && ($row['reply_to'] ?? '') !== ''): ?><p class="muted small forum-inreply"><?= icon('undo') ?> <?= e(t('forum.in_reply_to', ['name' => $row['reply_to']])) ?></p><?php endif; ?>
       <div class="forum-post-body"><?= nl2br(e($row['body'])) ?></div>
-      <p class="comment-actions">
+      <div class="comment-actions">
+        <?php if ($isOpening && $cu !== null && $canReply && !$hidden): ?><a class="link-btn" href="#reply"><?= icon('undo') ?> <?= e(t('forum.reply')) ?></a><?php endif; ?>
+        <?php if ($cu === null && $isOpening): ?><a class="link-btn" href="/login?next=<?= rawurlencode($url) ?>"><?= icon('undo') ?> <?= e(t('forum.reply')) ?></a><?php endif; ?>
+        <?php if (!$isOpening && $cu !== null && $canReply && !$postHidden && !$hidden) $replyBox($pid, t('forum.reply')); ?>
         <?php if ($cu !== null && !$own && $reportsOn && !$postHidden): ?>
           <?php if (isset($reported[$tid . ':' . $pid])): ?><span class="muted small"><?= icon('flag') ?> <?= e(t('bm.reported_short')) ?></span>
           <?php else: ?>
@@ -46,8 +63,14 @@ $card = function (array $row, bool $isOpening) use ($cu, $t, $tid, $url, $staff,
         <?php if (!$isOpening && ($own || $staff)): ?>
           <form method="post" action="/community/p/<?= $pid ?>/delete" class="inline" data-confirm="<?= e(t('forum.confirm_delete')) ?>"><?= Csrf::field() ?><button class="link-btn danger" type="submit"><?= icon('trash-2') ?> <?= e(t('forum.delete')) ?></button></form>
         <?php endif; ?>
-      </p>
+      </div>
     </div>
+    </div>
+    <?php if ($kids): ?>
+      <ul class="forum-children">
+        <?php foreach ($kids as $k) $card($k, false, $depth + 1); ?>
+      </ul>
+    <?php endif; ?>
   </li>
 <?php
 };
@@ -82,11 +105,11 @@ $card = function (array $row, bool $isOpening) use ($cu, $t, $tid, $url, $staff,
     <?php endif; ?>
 
     <ul class="forum-posts card">
-      <?php if ($firstPage): $card($t, true); endif; ?>
-      <?php foreach ($posts as $p) $card($p, false); ?>
+      <?php if ($firstPage): $card($t, true, 0); endif; ?>
+      <?php foreach ($byParent[0] ?? [] as $p) $card($p, false, 1); ?>
     </ul>
     <?php View::partial('partials/pager', ['total' => $total, 'per' => $per, 'page' => $page]); ?>
-    <?php if ($firstPage && !$posts): ?><p class="muted"><?= e(t('forum.no_replies')) ?></p><?php endif; ?>
+    <?php if ($firstPage && !$byParent): ?><p class="muted"><?= e(t('forum.no_replies')) ?></p><?php endif; ?>
 
     <?php if (!$staff && $cu !== null && (int) $cu['id'] === (int) $t['user_id']
               && (int) \App\Core\DB::val('SELECT COUNT(*) FROM forum_posts WHERE thread_id = ?', [$tid]) === 0): ?>
@@ -101,9 +124,9 @@ $card = function (array $row, bool $isOpening) use ($cu, $t, $tid, $url, $staff,
           <p class="actions"><a class="btn btn-primary btn-sm" href="/login?next=<?= rawurlencode($url) ?>"><?= e(t('nav.login')) ?></a>
             <?php if (setting('reader_signup', '1') === '1'): ?><a class="btn btn-ghost btn-sm" href="/register?next=<?= rawurlencode($url) ?>"><?= e(t('reader.create')) ?></a><?php endif; ?></p></div>
       <?php elseif ($canReply && !$hidden): ?>
-        <h2 class="h-sm"><?= e(t('forum.your_reply')) ?></h2>
+        <h2 class="h-sm"><?= e(t('forum.reply_to_thread')) ?></h2>
         <form method="post" action="/community/t/<?= $tid ?>/reply" class="form comment-form">
-          <?= Csrf::field() ?>
+          <?= Csrf::field() ?><input type="hidden" name="parent" value="0">
           <div class="field"><label for="rbody" class="sr-only"><?= e(t('forum.your_reply')) ?></label>
             <textarea id="rbody" name="body" rows="5" maxlength="<?= $max ?>" required></textarea>
             <p class="muted small"><?= e(t('forum.body_hint', ['n' => num($max)])) ?></p></div>
