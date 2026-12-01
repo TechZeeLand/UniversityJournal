@@ -161,6 +161,15 @@ final class TechSettings
                 ['key' => 'gads_consent', 'type' => 'bool', 'default' => '0', 'grp' => 'gads'],
                 ['key' => 'gads_auto', 'type' => 'bool', 'default' => '0', 'grp' => 'gads'],
             ]],
+            'community' => ['icon' => 'message-square', 'fields' => [
+                ['key' => 'forum_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'community'],
+                ['key' => 'forum_guests_read', 'type' => 'bool', 'default' => '1', 'grp' => 'community'],
+                ['key' => 'forum_reports_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'community'],
+                ['key' => 'forum_per_page', 'type' => 'int', 'min' => 5, 'max' => 100, 'default' => '20', 'grp' => 'community', 'heading' => 'set.h.forum_limits'],
+                ['key' => 'forum_body_max', 'type' => 'int', 'min' => 200, 'max' => 20000, 'default' => '6000', 'grp' => 'community'],
+                ['key' => 'forum_cooldown_sec', 'type' => 'int', 'min' => 0, 'max' => 600, 'default' => '30', 'grp' => 'community'],
+                ['key' => 'forum_edit_minutes', 'type' => 'int', 'min' => 0, 'max' => 10080, 'default' => '30', 'grp' => 'community'],
+            ]],
             'app' => ['icon' => 'smartphone', 'fields' => [
                 ['key' => 'notif_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'app', 'heading' => 'set.h.notif'],
                 ['key' => 'notif_poll_seconds', 'type' => 'int', 'min' => 0, 'max' => 600, 'default' => '60', 'grp' => 'app'],

@@ -18,6 +18,7 @@ final class Inbox
         'collab_inv' => 'users', 'collab_yes' => 'user-check', 'collab_no' => 'user-x', 'collab_sent' => 'send',
         'comment' => 'message-square', 'reply' => 'message-square',
         'ad_inquiry' => 'megaphone', 'comment_report' => 'triangle-alert',
+        'forum_reply' => 'message-square', 'forum_report' => 'triangle-alert',
     ];
 
     public static function enabled(): bool { return Settings::get('notif_enabled', '1') === '1'; }

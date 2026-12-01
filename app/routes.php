@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AnnouncementController, NotificationController, PaletteController, PwaController, AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
+use App\Controllers\{CommunityController, AnnouncementController, NotificationController, PaletteController, PwaController, AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
 use App\Core\{DB, I18n, Theme, View};
 
 /** @var App\Core\Router $router */
@@ -265,13 +265,37 @@ $router->get('/authors', [PublicController::class, 'authors']);
 $router->get('/students/{key}', fn(string $key) => PublicController::profile('students', $key));
 $router->get('/teachers/{key}', fn(string $key) => PublicController::profile('teachers', $key));
 
+// ---- community discussions ----
+$router->get('/community', [CommunityController::class, 'index']);
+$router->get('/community/new', [CommunityController::class, 'newForm']);
+$router->post('/community/new', [CommunityController::class, 'create']);
+$router->get('/community/c/{slug}', [CommunityController::class, 'category']);
+$router->get('/community/t/{id}', [CommunityController::class, 'thread']);
+$router->post('/community/t/{id}/reply', [CommunityController::class, 'reply']);
+$router->get('/community/t/{id}/edit', [CommunityController::class, 'editThreadForm']);
+$router->post('/community/t/{id}/edit', [CommunityController::class, 'editThread']);
+$router->post('/community/t/{id}/delete', [CommunityController::class, 'deleteThread']);
+$router->post('/community/t/{id}/report', [CommunityController::class, 'report']);
+$router->post('/community/t/{id}/pin', [CommunityController::class, 'pin']);
+$router->post('/community/t/{id}/lock', [CommunityController::class, 'lock']);
+$router->post('/community/t/{id}/hide', [CommunityController::class, 'hide']);
+$router->post('/community/t/{id}/move', [CommunityController::class, 'move']);
+$router->get('/community/p/{id}/edit', [CommunityController::class, 'editPostForm']);
+$router->post('/community/p/{id}/edit', [CommunityController::class, 'editPost']);
+$router->post('/community/p/{id}/delete', [CommunityController::class, 'deletePost']);
+$router->post('/community/p/{id}/hide', [CommunityController::class, 'postHide']);
+$router->get('/moderator/community', [CommunityController::class, 'portal']);
+$router->post('/moderator/community/dismiss', [CommunityController::class, 'dismiss']);
+$router->get('/moderator/community/categories', [CommunityController::class, 'categoriesForm']);
+$router->post('/moderator/community/categories', [CommunityController::class, 'categoriesSave']);
+
 // Pages planned for later phases show a friendly placeholder instead of a 404.
 $router->get('/departments', [PublicController::class, 'departments']);
 $router->get('/advertise', [AdvertiseController::class, 'show']);
 $router->get('/advertise/contact', [AdvertiseController::class, 'form']);
 $router->post('/advertise/contact', [AdvertiseController::class, 'send']);
 $router->get('/ads.txt', fn() => \App\Services\Gads::adsTxt());
-foreach (['collections', 'community'] as $slug) {
+foreach (['collections'] as $slug) {
     $router->get('/' . $slug, fn() => View::render('pages/soon', ['title' => t('nav.' . $slug)]));
 }
 

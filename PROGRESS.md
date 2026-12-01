@@ -1,6 +1,30 @@
 # Progress
 
-Last updated: 2026-11-30 (thirteenth session: announcement pop-ups, live search, clickable authors, real policies, staff bell alerts; twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
+Last updated: 2026-11-30 (fourteenth session: community discussions; thirteenth session: announcement pop-ups, live search, clickable authors, real policies, staff bell alerts; twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
+
+## Fourteenth session (2026-11-30): Phase 2A community discussions - written, UNTESTED (lint OK: 220 PHP files, 2047 keys per language)
+You said the thirteenth session is tested. Decisions recorded: discussions = topic threads that any signed-in person can start, in categories, moderators pin/lock/hide/move (my suggestion); **peer review is scrapped entirely** (no reviewer assignment, no review rounds). **Needs a normal redeploy (migration 023 runs on start).**
+
+### What it does
+- **/community** (header menu link added, Ctrl+K entry added): category cards with counts and last activity, latest activity list, search box. **/community/c/{category}**: the category's threads, pinned first, paged. **/community/t/{id}**: the opening post, replies (oldest first, paged), reply box.
+- **Who may do what:** everyone can read (switchable); a signed-in person (reader accounts follow the existing "verified email" rule) can start a thread, reply, report, and edit their own post for a limited time (default 30 minutes) or delete their own reply; a thread author can delete their own thread only while it has no replies. A **staff-only category** (the seeded "News from the editors") can only be started by moderators, but everyone can reply.
+- **Moderators** (on the thread page): pin/unpin, lock/unlock (no new replies), hide/show a thread, move it to another category, delete a thread; per reply: hide/show, delete. Hidden threads are visible only to staff and their author.
+- **Reports:** "Report" on any post (spam, abuse, off topic, other). Staff get a bell notification on the first report of a post; the **Moderator portal > Community** page lists reported items with Hide / Delete / Dismiss, and a red number shows in the portal menu.
+- **Categories:** Moderator portal > Community > Categories: rename (English/Bangla), describe, hide, make staff-only, delete, and add new ones in the empty boxes. Six categories are seeded (News from the editors, General discussion, Study help and questions, Research and writing, Campus life, Site feedback and ideas).
+- **Bell:** the thread's author is told when someone replies ("forum_reply"), staff on reports ("forum_report").
+- **Anti-spam:** waiting time between posts (default 30 s), longest post (6000 characters), duplicate-title check, plain text only (line breaks kept, no HTML or Markdown).
+- **Settings:** new tab **Tech > Settings > Community**: on/off, visitors can read, reports on/off, posts per page, longest post, seconds between posts, minutes to edit.
+- Technical: tables `forum_categories`, `forum_threads`, `forum_posts`, `forum_reports` (migration 023), `Services/Forum.php`, `Controllers/CommunityController.php`, views `pages/community*.php`, `partials/forum_row.php`, `portal/community*.php`, `lang/*/community.php`.
+
+### Test checklist
+- [ ] Redeploy. Header shows "Community" (edit it in Site content > Menus if you prefer). Open /community in English and Bangla.
+- [ ] As a student: start a thread, reply (as a second user), edit within the time, delete own reply, report a post. Check the bell on the thread author.
+- [ ] As a moderator: pin, lock (reply box disappears), hide, move, delete; hide a reply; Community portal page: reported list, Dismiss; Categories: rename, add one, hide one, make one staff-only.
+- [ ] Visitors (not signed in): can read, see "Sign in" prompts, cannot post. Turn off "visitors can read" and check the sign-in redirect.
+- [ ] Phone width; long titles; search box.
+
+### Next
+2C **Citations** (references list on an article, "Cite this article" box with APA/MLA/BibTeX/RIS, DOI field), 2D **Analytics** (author and moderator dashboards, CSV export), then **push notifications**. Say "continue".
 
 ## Thirteenth session (2026-11-30): your four requests + staff alerts - written, UNTESTED (lint OK: 208 PHP files, 1943 keys per language)
 You said everything up to the twelfth session is tested. Answers recorded: push notifications YES (later phase), bell alerts for moderators on ad enquiries and reported comments YES (done), like notifications NO, Phase 3 ideas scrapped. **Needs a normal redeploy (migration 022 runs on start).**

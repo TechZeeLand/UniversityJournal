@@ -26,6 +26,7 @@ final class Palette
         $add(t('nav.explore'), '/explore', 'compass', 'articles search browse');
         $add(t('nav.authors'), '/authors', 'users', 'people students teachers writers');
         $add(t('nav.departments'), '/departments', 'building', 'faculty');
+        if (Forum::enabled()) $add(t('nav.community'), '/community', 'message-square', 'forum discussion questions talk');
         foreach (Menus::items('header') as $m) {
             if (!Menus::external($m['url'])) $add((string) $m['label'], (string) $m['url'], 'signpost');
         }

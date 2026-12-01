@@ -746,3 +746,37 @@ html.ann-open{overflow:hidden}
 @keyframes ann-fade{from{opacity:0}to{opacity:1}}
 @keyframes ann-pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ann-modal,.ann-box{animation:none}}
+
+/* Community discussions */
+.narrow-lg{max-width:860px}
+.crumbs{margin:0 0 .6rem;color:var(--muted)}
+.crumbs a{color:inherit}
+.forum-head{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;align-items:flex-start;justify-content:space-between;margin-bottom:1rem}
+.forum-head p{margin:.2rem 0 0}
+.forum-search{display:flex;gap:.5rem;margin:0 0 1.2rem}
+.forum-search input{flex:1;min-width:0}
+.forum-cats{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));margin-bottom:1.6rem}
+.forum-cat{display:flex;gap:.8rem;align-items:flex-start;padding:1rem;text-decoration:none;color:inherit}
+.forum-cat:hover{border-color:var(--primary)}
+.forum-cat-text{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+.forum-list,.forum-posts{list-style:none;margin:0 0 1rem;padding:0}
+.forum-row{display:flex;gap:.8rem;align-items:center;padding:.8rem 1rem;border-bottom:1px solid var(--border)}
+.forum-row:last-child{border-bottom:0}
+.forum-row.is-hidden,.forum-post.is-hidden{opacity:.6}
+.forum-row-main{flex:1;min-width:0}
+.forum-row-title{margin:0;font-size:1.02rem;line-height:1.35}
+.forum-row-title a{color:inherit;text-decoration:none}
+.forum-row-title a:hover{color:var(--primary)}
+.forum-row-meta{margin:.15rem 0 0}
+.forum-row-stats{display:flex;gap:.9rem;flex:none;white-space:nowrap}
+@media (max-width:560px){.forum-row{align-items:flex-start}.forum-row-stats{display:none}}
+.forum-title{display:flex;flex-wrap:wrap;gap:.4rem;align-items:baseline}
+.forum-post{display:flex;gap:.8rem;padding:1rem;border-bottom:1px solid var(--border);scroll-margin-top:5rem}
+.forum-post:last-child{border-bottom:0}
+.forum-post.is-opening{background:var(--surface-2)}
+.forum-post-main{flex:1;min-width:0}
+.forum-post-body{overflow-wrap:anywhere;line-height:1.6}
+.forum-reply{margin-top:1.4rem}
+.forum-mod{margin:0 0 1rem}
+.forum-mod-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;align-items:center}
+.forum-move{display:inline-flex;gap:.4rem;align-items:center}
