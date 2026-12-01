@@ -336,7 +336,7 @@
       if (busy) { aTimer = setTimeout(save, 1500); return; }
       busy = true; var mark = changed; say(form.getAttribute('data-s-saving'));
       var fd = new URLSearchParams();
-      ['title', 'summary', 'body', 'lang', 'type_id', 'department_id', 'tags'].forEach(function (n) { var el = form.elements[n]; if (el) fd.append(n, el.value); });
+      ['title', 'summary', 'body', 'lang', 'type_id', 'department_id', 'tags', 'doi', 'refs'].forEach(function (n) { var el = form.elements[n]; if (el) fd.append(n, el.value); });
       fd.append('id', artId);
       fetch(form.getAttribute('data-autosave-url') || '/write/autosave', { method: 'POST', credentials: 'same-origin', body: fd, headers: { 'X-CSRF-Token': csrf, 'Accept': 'application/json' } })
         .then(function (r) { return r.json(); })

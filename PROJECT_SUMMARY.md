@@ -74,7 +74,8 @@ I can't see my own token count, so I refresh `PROJECT.md` and `PROGRESS.md` afte
 | 1G-b | Notification bell, search-as-you-type, command palette, PWA, toasts | **Built (twelfth session), untested**; empty-state polish remains |
 | 1H | Announcement pop-ups, live search, clickable authors, Cookie Policy + real Privacy/Terms, staff bell alerts | **Built (thirteenth session), untested** |
 | 2A | Community discussions (threads in categories, moderation, reports) | **Built (fourteenth session), untested** |
-| 2 | Citations (2C), analytics (2D), then push notifications | Planned; peer review and Phase 3 ideas scrapped; ads page, versions and PDF export already done |
+| 2C | Citations: DOI and references per article, Cite this article (APA, MLA, Chicago, BibTeX, RIS), Google Scholar tags | **Built (fifteenth session), untested** |
+| 2 | Analytics (2D), then push notifications | Planned; peer review and Phase 3 ideas scrapped; ads page, versions and PDF export already done |
 | 3 | Further ideas from your ideas file (collections and journals, ORCID, collaboration, etc.) | Planned |
 
 ## 6. What exists now (Phase 1A + 1B)
@@ -187,4 +188,7 @@ Packages and prices table on the Advertise page (edited in the Ads portal, bilin
 
 ## 20. Twelfth session, 2026-11-30: Phase 1G-b
 Built (untested): notification bell and `/notifications` page (events: article and edit decisions, submissions to moderators, co-author invitations and answers, comments and replies; stored as kind + values, shown in each person's language; migration 021), command palette (Ctrl+K or "/", pages, actions and search-as-you-type for public articles, authors and tags), installable app (manifest, service worker, server-drawn icons, offline reading of the last public pages, offline page, install link; needs HTTPS), toast pop-ups, Tech portal tab "App and alerts". Details, test checklist and three open questions (push notifications, moderator alerts for enquiries and reports, like notifications) are in PROGRESS.md.
+
+## 22. Fifteenth session, 2026-12-01: Phase 2C citations
+Built (untested): DOI and references fields in the editor (kept with edits and versions), numbered References list and DOI link on the article, a "Cite this article" card (APA 7, MLA 9, Chicago, BibTeX, RIS with copy and .bib/.ris downloads), references in the single-article print page and PDF (optional for the printed magazine), Google Scholar tags, moderator compare shows DOI and reference changes, and a Tech > Settings > Citations tab. Migration 025. Details and test checklist in PROGRESS.md. Next: 2D analytics, then push notifications.
 

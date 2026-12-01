@@ -1,6 +1,35 @@
 # Progress
 
-Last updated: 2026-11-30 (fourteenth session: community discussions; thirteenth session: announcement pop-ups, live search, clickable authors, real policies, staff bell alerts; twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
+Last updated: 2026-12-01 (fifteenth session: Phase 2C citations and references; fourteenth session: community discussions; thirteenth session: announcement pop-ups, live search, clickable authors, real policies, staff bell alerts; twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
+
+## Fifteenth session (2026-12-01): Phase 2C citations and references - written, UNTESTED (lint OK: 224 PHP files, 2090 keys per language)
+You said "continue" and that everything so far is tested, so this is the next planned phase. **Needs a normal redeploy (migration 025 adds `doi` and `refs` to `articles` and `article_revisions`). The PDF maker container is unchanged.**
+
+### What it does
+- **Editor:** a new box "DOI and references (optional)": a **DOI** field (checked: it must look like `10.1234/abcd.5678`; a `https://doi.org/...` address or `doi:` prefix is accepted and cleaned) and a **References** box, one reference per line (numbers at the start of a line are dropped because the list is numbered for you; up to 60 per article, 600 characters each). Both are autosaved with the draft, and kept when you edit a published article (they travel with the edit, are saved in version history and restored with a version).
+- **Article page:** the DOI shows under the date as a link; a numbered **References** list sits under the text (web addresses and DOIs become links that open in a new tab); a **Cite this article** card sits under the reactions with **APA 7, MLA 9, Chicago, BibTeX and RIS**, each with a **Copy** button, and BibTeX and RIS also have a **download** button (`/article/ID/cite.bib`, `/article/ID/cite.ris`) for Zotero, Mendeley and EndNote. Authors are the writer plus co-authors who accepted; the date is the publication date; the DOI link is used when there is one, otherwise the article address. Not shown for private articles, drafts or paid ads.
+- **Print page and PDF:** the DOI and the references list are included in the single-article print page and PDF. In the **printed magazine** they are left out by default (switch in Tech > Settings > Citations).
+- **Google Scholar tags:** public articles get invisible `citation_title`, `citation_author`, `citation_publication_date`, `citation_journal_title`, `citation_doi` tags in the page head (switchable).
+- **Moderators:** the "what changed" list on an edit of a published article now also shows DOI and References changes.
+- **Tech > Settings > Citations (new tab, English and Bangla):** master switch for the Cite box, each of the five formats on/off, the journal/website name used in citations (English and Bangla; empty = the site name), Google Scholar tags on/off, writers can add a DOI on/off, writers can add references on/off, most references per article, references in the printed magazine on/off. Turning a writer field off hides it but keeps what was already saved.
+
+### Test checklist
+- [ ] Redeploy. Open the editor: the new box appears under Tags. Type `https://doi.org/10.1000/182` in DOI, save: it is stored as `10.1000/182`. Type `abc`, save: error under the field and nothing lost.
+- [ ] Paste 3 references (one with `1.` in front, one with a web address, one with a DOI), save, publish (or open the preview as the writer): numbered list, links open in a new tab.
+- [ ] Article page: DOI line, References, **Cite this article**. Press Copy on each format and paste it somewhere. Download `.bib` and `.ris` and open them in Zotero or any text editor. Check a Bangla-named author, a co-author, a title with `& % _ #`.
+- [ ] Print page and **Download PDF**: DOI and references appear. Make a magazine with that article: references are absent; switch the setting on and rebuild: they appear.
+- [ ] Edit a published article: the references come along; as a moderator the compare screen lists the changes; restore an older version and check the references return.
+- [ ] Tech > Settings > Citations: switch a format off (the box and the download link disappear), turn the whole box off, change the journal name. View source of a public article and look for `citation_title`.
+- [ ] Phone width; dark theme; an article with no DOI and no references (nothing extra shows).
+
+### Decisions I took (tell me if you disagree)
+- Citation styles are written in **English style** even on the Bangla interface (that is how APA, MLA and Chicago are defined); the names come from the profile in the article's language (Bangla articles prefer the Bangla name). Family name = the last word of the name; initials are made from the other words. If a name is written differently from that rule, the writer cannot fix it per article yet.
+- The "journal" in a citation is the site name (or the override in Tech settings); the university name goes into BibTeX (`institution`) and RIS (`PB`).
+- BibTeX special characters are escaped; non-English letters are kept as they are (works with modern BibTeX/biblatex and Zotero).
+- The reference list is plain text lines (no structured fields) so any style works.
+
+### Next
+2D **Analytics** (author and moderator dashboards, charts, CSV export), then **push notifications**. Say "continue".
 
 ## Fourteenth session, part 2 (2026-12-01): replies to every discussion and to replies - written, UNTESTED (lint OK: 220 PHP files, 2053 keys per language)
 You tested 2A and found no clear way to reply. Fixed: **needs a redeploy (migration 024 adds `forum_posts.parent_id`).**

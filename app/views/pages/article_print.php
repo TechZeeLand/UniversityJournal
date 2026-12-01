@@ -1,7 +1,9 @@
 <?php
 use App\Services\Articles;
 use App\Core\Theme;
-/** @var array $a @var string $html @var ?string $authorPath @var array $tags @var bool $draft */
+/** @var array $a @var string $html @var ?string $authorPath @var array $tags @var bool $draft @var list<string> $refs */
+$refs = $refs ?? [];
+$doiVal = \App\Services\Citations::doiEnabled() ? \App\Services\Citations::normalizeDoi((string) ($a['doi'] ?? '')) : '';
 $loc = \App\Core\I18n::locale();
 $by = byline_name($a);
 $size = setting('print_page_size', 'a4') === 'letter' ? 'Letter' : 'A4';
@@ -59,9 +61,11 @@ $deptName = Articles::deptName($a);
         <span><?= is_ad($a) ? e(t('ads.sponsored')) : e(role_label($a['role'])) . ($deptName !== '' ? ' · ' . e($deptName) : '') ?></span>
         <span><?php if ($a['published_at']): ?><?= e(fmt_date($a['published_at'])) ?> · <?php endif; ?><?= e(t('art.min_read', ['n' => num((int) $a['reading_minutes'])])) ?></span>
       </p>
+      <?php if ($doiVal !== '' && !is_ad($a)): ?><p class="pp-doi">DOI: <?= e(\App\Services\Citations::doiUrl($doiVal)) ?></p><?php endif; ?>
       <?php if ($draft): ?><p class="pp-draft"><?= e(t('art.preview', ['status' => t('art.status_' . $a['status'])])) ?></p><?php endif; ?>
       <?php if (!empty($a['cover_path'])): ?><figure class="pp-cover"><?= cover_html($a, 'pp-cover-img') ?></figure><?php endif; ?>
       <div class="pp-body prose"><?= $html ?></div>
+      <?php if ($refs): ?><section class="pp-refs"<?= art_attrs($a) ?>><h2><?= e(t('cite.refs_title')) ?></h2><ol><?php foreach ($refs as $rf): ?><li><?= \App\Services\Citations::refHtml($rf) ?></li><?php endforeach; ?></ol></section><?php endif; ?>
       <?php if ($tags): ?><p class="pp-tags"><?= e(t('print.tags')) ?>: <?php foreach ($tags as $tg): ?><span>#<?= e($tg['name']) ?></span> <?php endforeach; ?></p><?php endif; ?>
     </article>
 

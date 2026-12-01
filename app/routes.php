@@ -232,6 +232,8 @@ $router->post('/write/{id}/delete', [WriterController::class, 'delete']);
 // ---- reading, explore, reacting ----
 $router->get('/explore', [ArticleController::class, 'explore']);
 $router->get('/article/{id}/pdf', [ArticleController::class, 'pdf']);
+$router->get('/article/{id}/cite.bib', fn(string $id) => ArticleController::cite($id, 'bib'));
+$router->get('/article/{id}/cite.ris', fn(string $id) => ArticleController::cite($id, 'ris'));
 $router->get('/article/{id}/print', [ArticleController::class, 'printView']);   // before {id}/{slug}
 $router->get('/article/{id}', fn(string $id) => ArticleController::show($id));
 $router->get('/article/{id}/{slug}', fn(string $id, string $slug) => ArticleController::show($id, $slug));

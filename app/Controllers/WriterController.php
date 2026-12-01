@@ -31,7 +31,7 @@ final class WriterController
     {
         $u = self::writer();
         $dept = DB::val('SELECT department_id FROM user_profiles WHERE user_id = ?', [(int) $u['id']]);
-        $a = ['id' => 0, 'title' => '', 'summary' => '', 'body' => '', 'lang' => (\App\Core\I18n::locale() === 'bn' ? 'bn' : 'en'), 'type_id' => null, 'department_id' => $dept === null ? null : (int) $dept, 'cover_path' => null, 'status' => 'draft', 'review_note' => null, 'tags' => '',
+        $a = ['id' => 0, 'title' => '', 'summary' => '', 'body' => '', 'lang' => (\App\Core\I18n::locale() === 'bn' ? 'bn' : 'en'), 'type_id' => null, 'department_id' => $dept === null ? null : (int) $dept, 'cover_path' => null, 'status' => 'draft', 'review_note' => null, 'tags' => '', 'doi' => '', 'refs' => '',
               'privacy' => self::defaultPrivacy(), 'for_submission' => 0, 'sub_to_user_id' => null, 'sub_to_name' => '', 'sub_to_designation' => '', 'course_code' => '', 'course_title' => '', 'collab_wait' => 0];
         self::form($a, []);
     }
@@ -145,12 +145,16 @@ final class WriterController
             'department_id' => ctype_digit(post('department_id')) && post('department_id') !== '0' ? (int) post('department_id') : null,
             'cover_path' => $existing['cover_path'] ?? null,
             'tags' => mb_substr(post('tags'), 0, 600),
+            'doi' => mb_substr(trim(post('doi')), 0, 150),
+            'refs' => \App\Services\Citations::cleanRefs((string) ($_POST['refs'] ?? '')),
         ];
         if (mb_strlen($d['body']) > 200000) $d['body'] = mb_substr($d['body'], 0, 200000);
 
         $errors = [];
         $m = self::readMeta($u, $errors, $submit);
         if ($d['title'] === '') $errors['title'] = t('write.err_title');
+        if (!\App\Services\Citations::doiValid($d['doi'])) $errors['doi'] = t('cite.err_doi');
+        else $d['doi'] = \App\Services\Citations::normalizeDoi($d['doi']);
         if ($d['type_id'] !== null && DB::val('SELECT 1 FROM article_types WHERE id = ? AND active = 1', [$d['type_id']]) === null) $d['type_id'] = null;
         if ($d['department_id'] !== null && DB::val('SELECT 1 FROM departments WHERE id = ?', [$d['department_id']]) === null) $d['department_id'] = null;
         if ($submit) {
@@ -235,6 +239,7 @@ final class WriterController
             'title' => $title, 'summary' => mb_substr(post('summary'), 0, 500), 'body' => $body,
             'lang' => in_array(post('lang'), Articles::LANGS, true) ? post('lang') : 'en',
             'type_id' => $typeId, 'department_id' => $deptId, 'cover_path' => $existing['cover_path'] ?? null,
+            'doi' => \App\Services\Citations::normalizeDoi(post('doi')), 'refs' => \App\Services\Citations::cleanRefs((string) ($_POST['refs'] ?? '')),
         ];
         if ($existing === null) $aid = Articles::create((int) $u['id'], $d);
         else { Articles::update((int) $existing['id'], $d); $aid = (int) $existing['id']; }
@@ -259,7 +264,7 @@ final class WriterController
     {
         $id = (int) $a['id'];
         $form = ['id' => $id, 'title' => $rev['title'], 'summary' => (string) $rev['summary'], 'body' => $rev['body'], 'lang' => $rev['lang'], 'type_id' => $rev['type_id'],
-                 'department_id' => $rev['department_id'], 'cover_path' => $rev['cover_path'], 'status' => 'published', 'review_note' => $rev['review_note'], 'tags' => $rev['tags_csv']];
+                 'department_id' => $rev['department_id'], 'cover_path' => $rev['cover_path'], 'status' => 'published', 'review_note' => $rev['review_note'], 'tags' => $rev['tags_csv'], 'doi' => (string) ($rev['doi'] ?? ''), 'refs' => (string) ($rev['refs'] ?? '')];
         http_response_code($code);
         View::render('writer/edit', [
             'title' => t('write.edit_published'), 'a' => $form, 'errors' => $errors, 'types' => Articles::types(), 'departments' => Profile::departments(),
@@ -290,9 +295,12 @@ final class WriterController
             'type_id' => ctype_digit(post('type_id')) && post('type_id') !== '0' ? (int) post('type_id') : null,
             'department_id' => ctype_digit(post('department_id')) && post('department_id') !== '0' ? (int) post('department_id') : null,
             'cover_path' => $rev['cover_path'], 'tags_csv' => Tags::csv(Tags::parse(post('tags'))),
+            'doi' => mb_substr(trim(post('doi')), 0, 150), 'refs' => \App\Services\Citations::cleanRefs((string) ($_POST['refs'] ?? '')),
         ];
         $errors = [];
         if ($d['title'] === '') $errors['title'] = t('write.err_title');
+        if (!\App\Services\Citations::doiValid($d['doi'])) $errors['doi'] = t('cite.err_doi');
+        else $d['doi'] = \App\Services\Citations::normalizeDoi($d['doi']);
         if ($d['type_id'] !== null && DB::val('SELECT 1 FROM article_types WHERE id = ? AND active = 1', [$d['type_id']]) === null) $d['type_id'] = null;
         if ($d['department_id'] !== null && DB::val('SELECT 1 FROM departments WHERE id = ?', [$d['department_id']]) === null) $d['department_id'] = null;
         if ($submit) {
@@ -344,6 +352,7 @@ final class WriterController
             'body' => mb_substr(str_replace("\r", '', (string) ($_POST['body'] ?? '')), 0, 200000),
             'lang' => in_array(post('lang'), Articles::LANGS, true) ? post('lang') : 'en', 'type_id' => $typeId, 'department_id' => $deptId,
             'cover_path' => $rev['cover_path'], 'tags_csv' => Tags::csv(Tags::parse(post('tags'))),
+            'doi' => \App\Services\Citations::normalizeDoi(post('doi')), 'refs' => \App\Services\Citations::cleanRefs((string) ($_POST['refs'] ?? '')),
         ]);
         echo json_encode(['ok' => true, 'id' => (int) $a['id'], 'at' => date('H:i')]);
     }

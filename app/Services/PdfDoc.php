@@ -77,14 +77,14 @@ final class PdfDoc
         return self::partial('pdf/_article', [
             'a' => $a, 'html' => Markdown::render((string) ($a['body'] ?? '')),
             'tags' => $a['status'] === 'published' ? Tags::forArticle((int) $a['id']) : [],
-            'layout' => (string) ($o['layout'] ?? 'single'), 'qr' => !empty($o['qr']), 'anchor' => (string) ($o['id'] ?? ''),
+            'layout' => (string) ($o['layout'] ?? 'single'), 'qr' => !empty($o['qr']), 'anchor' => (string) ($o['id'] ?? ''), 'showRefs' => !empty($o['refs']),
         ]);
     }
 
     /** A single article as a PDF document. */
     public static function articleDoc(array $a, bool $qr = true): string
     {
-        $body = self::masthead(Articles::typeName($a) ?: t('art.article')) . self::articleSection($a, ['layout' => 'single', 'qr' => $qr])
+        $body = self::masthead(Articles::typeName($a) ?: t('art.article')) . self::articleSection($a, ['layout' => 'single', 'qr' => $qr, 'refs' => true])
             . '<p class="printed">' . e(t('print.printed', ['date' => fmt_date(date('Y-m-d H:i:s'))])) . '</p>';
         return self::wrap((string) $a['title'], $body, ['lang' => (string) $a['lang'], 'footer' => localized_setting('print_footer_note'), 'class' => 'doc-article']);
     }

@@ -180,7 +180,7 @@ final class Magazines
             if ($it['kind'] === 'article') {
                 $a = Articles::find((int) $it['article_id']);
                 if ($a === null || $a['status'] !== 'published' || $a['author_status'] !== 'active') continue;
-                $body[] = PdfDoc::articleSection($a, ['layout' => $it['layout'], 'qr' => (int) $it['show_qr'] === 1, 'id' => $anchor]);
+                $body[] = PdfDoc::articleSection($a, ['layout' => $it['layout'], 'qr' => (int) $it['show_qr'] === 1, 'id' => $anchor, 'refs' => setting('cite_refs_in_magazine', '0') === '1']);
                 $toc[] = [$anchor, (string) $a['title'], is_ad($a) ? t('ads.badge') : (Articles::typeName($a) ?: t('art.article'))];
             } elseif ($it['kind'] === 'text') {
                 $cls = $it['layout'] === 'two' ? ' two' : ($it['layout'] === 'flow' ? ' flow' : '');

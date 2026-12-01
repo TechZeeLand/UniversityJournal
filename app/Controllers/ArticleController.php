@@ -91,7 +91,10 @@ final class ArticleController
             'canModerate' => $isAdmin,
             'coauthors' => \App\Services\Collab::names((int) $a['id']),
             'submittedTo' => (int) $a['for_submission'] === 1 ? Articles::submittedTo($a) : null,
-            'meta' => ['description' => Articles::excerpt($a, 200), 'image' => $a['cover_path'] ? '/uploads/' . $a['cover_path'] : null, 'type' => 'article', 'noindex' => $a['privacy'] !== 'public'],
+            'refs' => (!is_ad($a) && \App\Services\Citations::refsEnabled()) ? \App\Services\Citations::parseRefs((string) $a['refs']) : [],
+            'cite' => \App\Services\Citations::citable($a) ? \App\Services\Citations::all($a) : [],
+            'meta' => ['description' => Articles::excerpt($a, 200), 'image' => $a['cover_path'] ? '/uploads/' . $a['cover_path'] : null, 'type' => 'article', 'noindex' => $a['privacy'] !== 'public',
+                       'head' => \App\Services\Citations::metaTags($a)],
         ]);
     }
 
@@ -111,8 +114,22 @@ final class ArticleController
             'html' => Markdown::render((string) $a['body']),
             'authorPath' => Articles::authorPath($a),
             'tags' => $published ? \App\Services\Tags::forArticle((int) $a['id']) : [],
+            'refs' => (!is_ad($a) && \App\Services\Citations::refsEnabled()) ? \App\Services\Citations::parseRefs((string) $a['refs']) : [],
             'draft' => !$published,
         ], false);
+    }
+
+    /** Download of the citation as a BibTeX (.bib) or RIS (.ris) file, for reference managers. */
+    public static function cite(string $id, string $ext): void
+    {
+        $a = ctype_digit($id) ? Articles::find((int) $id) : null;
+        if ($a === null || !\App\Services\Citations::citable($a) || !Articles::canView($a, Auth::user())) abort(404);
+        $fmt = $ext === 'bib' ? 'bibtex' : 'ris';
+        if (!in_array($fmt, \App\Services\Citations::formats(), true)) abort(404);
+        header('Content-Type: ' . ($fmt === 'bibtex' ? 'application/x-bibtex' : 'application/x-research-info-systems') . '; charset=utf-8');
+        header('Content-Disposition: attachment; filename="article-' . (int) $a['id'] . '.' . $ext . '"');
+        header('X-Content-Type-Options: nosniff');
+        echo $fmt === 'bibtex' ? \App\Services\Citations::bibtex($a) . "\n" : \App\Services\Citations::ris($a, "\r\n");
     }
 
     /** The article as a PDF file made by the separate PDF maker. Falls back to the browser print page when the maker is not available. */

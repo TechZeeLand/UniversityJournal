@@ -81,6 +81,8 @@ final class ModerationController
             ['dept', self::deptLabelOf($live['department_id'] === null ? null : (int) $live['department_id']), self::deptLabelOf($rev['department_id'] === null ? null : (int) $rev['department_id'])],
             ['lang', t('explore.lang_' . $live['lang']), t('explore.lang_' . $rev['lang'])],
             ['tags', $liveTags, (string) $rev['tags_csv']],
+            ['doi', (string) ($live['doi'] ?? ''), (string) ($rev['doi'] ?? '')],
+            ['refs', (string) ($live['refs'] ?? ''), (string) ($rev['refs'] ?? '')],
         ];
         $out = [];
         foreach ($pairs as [$k, $o, $n]) if ($o !== $n) $out[] = ['rev.f_' . $k, $o, $n];

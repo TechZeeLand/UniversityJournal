@@ -1,6 +1,7 @@
 <?php
 use App\Services\Articles;
-/** @var array $a @var string $html @var bool $preview @var ?string $authorPath @var int $mine @var array $comments @var array $related @var bool $canModerate @var array $coauthors @var ?array $submittedTo */
+/** @var array $a @var string $html @var bool $preview @var ?string $authorPath @var int $mine @var array $comments @var array $related @var bool $canModerate @var array $coauthors @var ?array $submittedTo @var list<string> $refs @var list<array> $cite */
+$refs = $refs ?? []; $cite = $cite ?? [];
 $cu = \App\Core\Auth::user();
 $ad = is_ad($a);
 $by = byline_name($a);
@@ -42,6 +43,9 @@ $label = (string) $a['review_label'];
           <?= e(t('art.min_read', ['n' => num((int) $a['reading_minutes'])])) ?> ·
           <?= icon('eye') ?> <?= e(num_short((int) $a['view_count'])) ?>
         </p>
+        <?php $doiVal = \App\Services\Citations::normalizeDoi((string) ($a['doi'] ?? '')); if ($doiVal !== '' && \App\Services\Citations::doiEnabled() && !$ad): ?>
+          <p class="muted small doi-line">DOI: <a href="<?= e(\App\Services\Citations::doiUrl($doiVal)) ?>" target="_blank" rel="noopener"><?= e($doiVal) ?></a></p>
+        <?php endif; ?>
       </div>
       <?php if (setting('print_enabled', '1') === '1'): ?>
         <a class="btn btn-ghost btn-sm print-link" href="/article/<?= (int) $a['id'] ?>/print" target="_blank" rel="noopener"><?= icon('printer') ?> <?= e(t('print.button')) ?></a>
@@ -64,6 +68,12 @@ $label = (string) $a['review_label'];
 
   <div class="wrap article-wrap">
     <div class="article-body prose"<?= art_attrs($a) ?>><?= ($a['status'] === 'published' && ($a['privacy'] ?? 'public') === 'public' && empty($a['ad_id'])) ? \App\Services\Gads::inject($html) : $html ?></div>
+    <?php if ($refs): ?>
+      <section class="refs" id="references" aria-labelledby="refs-h"<?= art_attrs($a) ?>>
+        <h2 id="refs-h" class="h-sm"><?= e(t('cite.refs_title')) ?></h2>
+        <ol class="refs-list"><?php foreach ($refs as $rf): ?><li><?= \App\Services\Citations::refHtml($rf) ?></li><?php endforeach; ?></ol>
+      </section>
+    <?php endif; ?>
     <?php $tagRows = $a['status'] === 'published' ? \App\Services\Tags::forArticle((int) $a['id']) : []; if ($tagRows): ?>
       <ul class="tag-list" aria-label="<?= e(t('write.tags')) ?>"><?php foreach ($tagRows as $tg): ?><li><a href="/explore?tag=<?= e($tg['slug']) ?>">#<?= e($tg['name']) ?></a></li><?php endforeach; ?></ul>
     <?php endif; ?>
@@ -76,6 +86,7 @@ $label = (string) $a['review_label'];
   </div>
 
   <div class="wrap article-wrap">
+    <?php if ($cite) \App\Core\View::partial('partials/cite', ['a' => $a, 'cite' => $cite]); ?>
     <?php if ($ad): ?>
     <aside class="author-card card pad sponsor-card">
       <span class="card-icon"><?= icon('megaphone') ?></span>

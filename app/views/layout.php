@@ -42,6 +42,7 @@ $unread = ($cu && isset($uiCfg['bell'])) ? \App\Services\Inbox::unread((int) $cu
 <?php endif; ?>
 <?php if (setting('seo_indexing', '1') !== '1' || !empty($meta['noindex'])): ?>  <meta name="robots" content="noindex,nofollow">
 <?php endif; ?>
+<?php if (!empty($meta['head'])) echo $meta['head']; ?>
   <link rel="icon" href="<?= e($icon ?? ('/brand-logo.svg?v=' . Theme::version())) ?>" type="<?= e($iconType) ?>">
 <?php if ($icon !== null && $iconType === 'image/png'): ?>  <link rel="apple-touch-icon" href="<?= e($icon) ?>">
 <?php elseif ($pwaOn): ?>  <link rel="apple-touch-icon" href="/pwa-icon/192.png?v=<?= e(Theme::version()) ?>">

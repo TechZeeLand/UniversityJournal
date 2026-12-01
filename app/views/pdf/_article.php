@@ -18,6 +18,8 @@ $dept = Articles::deptName($a);
   </header>
   <?php if (!empty($a['cover_path'])): ?><figure class="pa-cover"><img src="/uploads/<?= e($a['cover_path']) ?>" alt=""></figure><?php endif; ?>
   <div class="pa-body"<?= art_attrs($a) ?>><?= $html ?></div>
+  <?php $refs = (!$ad && !empty($showRefs) && \App\Services\Citations::refsEnabled()) ? \App\Services\Citations::parseRefs((string) ($a['refs'] ?? '')) : []; ?>
+  <?php if ($refs): ?><div class="pa-refs"<?= art_attrs($a) ?>><h2><?= e(t('cite.refs_title')) ?></h2><ol><?php foreach ($refs as $rf): ?><li><?= \App\Services\Citations::refHtml($rf) ?></li><?php endforeach; ?></ol></div><?php endif; ?>
   <?php if ($tags): ?><p class="pa-tags"><?php foreach ($tags as $tg): ?><span>#<?= e($tg['name']) ?></span> <?php endforeach; ?></p><?php endif; ?>
   <?php if ($qr): ?>
     <footer class="pa-end">

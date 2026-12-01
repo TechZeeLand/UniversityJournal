@@ -64,3 +64,9 @@ body.pp-sans,body.pp-sans .pp-title,body.pp-sans .pp-body h2,body.pp-sans .pp-bo
 .pp-go{display:inline-block;text-decoration:none}
 .pp-alt{background:#fff;color:#111;border:1px solid #999}
 .pp-bar a.pp-go{color:#fff}
+.pp-doi{font-family:var(--font-ui,system-ui,sans-serif);font-size:.85rem;color:#444;margin:.2rem 0 0;word-break:break-all}
+.pp-refs{margin-top:1.4rem;padding-top:.8rem;border-top:1px solid #999;font-size:.9rem}
+.pp-refs h2{font-size:1.05rem;margin:0 0 .4rem}
+.pp-refs ol{margin:0;padding-left:1.3rem}
+.pp-refs li{margin:0 0 .3rem;overflow-wrap:anywhere;break-inside:avoid}
+.pp-refs a{color:#000;text-decoration:underline}

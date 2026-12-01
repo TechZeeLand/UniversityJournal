@@ -47,10 +47,10 @@ final class Revisions
         $open = self::open((int) $article['id']);
         if ($open !== null) return $open;
         DB::exec(
-            "INSERT INTO article_revisions (article_id, author_id, status, type_id, department_id, lang, title, summary, body, cover_path, tags_csv)
-             VALUES (?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO article_revisions (article_id, author_id, status, type_id, department_id, lang, title, summary, doi, refs, body, cover_path, tags_csv)
+             VALUES (?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [(int) $article['id'], (int) $article['author_id'], $article['type_id'], $article['department_id'], $article['lang'], $article['title'],
-             nn($article['summary']), $article['body'], $article['cover_path'], Tags::csvFor((int) $article['id'])]
+             nn($article['summary']), nn($article['doi'] ?? null), nn($article['refs'] ?? null), $article['body'], $article['cover_path'], Tags::csvFor((int) $article['id'])]
         );
         return self::find(DB::lastId()) ?? [];
     }
@@ -59,8 +59,8 @@ final class Revisions
     public static function save(int $id, array $d): void
     {
         DB::exec(
-            "UPDATE article_revisions SET type_id = ?, department_id = ?, lang = ?, title = ?, summary = ?, body = ?, cover_path = ?, tags_csv = ? WHERE id = ?",
-            [$d['type_id'], $d['department_id'], $d['lang'], $d['title'], nn($d['summary']), $d['body'], $d['cover_path'], $d['tags_csv'], $id]
+            "UPDATE article_revisions SET type_id = ?, department_id = ?, lang = ?, title = ?, summary = ?, doi = ?, refs = ?, body = ?, cover_path = ?, tags_csv = ? WHERE id = ?",
+            [$d['type_id'], $d['department_id'], $d['lang'], $d['title'], nn($d['summary']), nn($d['doi'] ?? null), nn($d['refs'] ?? null), $d['body'], $d['cover_path'], $d['tags_csv'], $id]
         );
     }
 
@@ -124,13 +124,13 @@ final class Revisions
             if ($cur === null) { $pdo->rollBack(); return; }
             $next = 1 + (int) DB::val("SELECT COALESCE(MAX(version_no), 0) FROM article_revisions WHERE article_id = ? AND status = 'history'", [$aid]);
             DB::exec(
-                "INSERT INTO article_revisions (article_id, author_id, status, version_no, type_id, department_id, lang, title, summary, body, cover_path, tags_csv, reviewed_by, decided_at)
-                 VALUES (?, ?, 'history', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())",
-                [$aid, (int) $cur['author_id'], $next, $cur['type_id'], $cur['department_id'], $cur['lang'], $cur['title'], $cur['summary'], $cur['body'], $cur['cover_path'], Tags::csvFor($aid), $by]
+                "INSERT INTO article_revisions (article_id, author_id, status, version_no, type_id, department_id, lang, title, summary, doi, refs, body, cover_path, tags_csv, reviewed_by, decided_at)
+                 VALUES (?, ?, 'history', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())",
+                [$aid, (int) $cur['author_id'], $next, $cur['type_id'], $cur['department_id'], $cur['lang'], $cur['title'], $cur['summary'], $cur['doi'], $cur['refs'], $cur['body'], $cur['cover_path'], Tags::csvFor($aid), $by]
             );
             DB::exec(
-                'UPDATE articles SET type_id = ?, department_id = ?, lang = ?, title = ?, slug = ?, summary = ?, body = ?, cover_path = ?, reading_minutes = ?, edited_at = NOW() WHERE id = ?',
-                [$rev['type_id'], $rev['department_id'], $rev['lang'], $rev['title'], Articles::slugify((string) $rev['title']), nn($rev['summary']), $rev['body'],
+                'UPDATE articles SET type_id = ?, department_id = ?, lang = ?, title = ?, slug = ?, summary = ?, doi = ?, refs = ?, body = ?, cover_path = ?, reading_minutes = ?, edited_at = NOW() WHERE id = ?',
+                [$rev['type_id'], $rev['department_id'], $rev['lang'], $rev['title'], Articles::slugify((string) $rev['title']), nn($rev['summary']), nn($rev['doi'] ?? null), nn($rev['refs'] ?? null), $rev['body'],
                  $rev['cover_path'], Articles::readingMinutes((string) $rev['body']), $aid]
             );
             Tags::set($aid, (string) $rev['tags_csv']);

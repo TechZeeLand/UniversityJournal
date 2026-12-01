@@ -105,7 +105,7 @@ final class Articles
 
     public static function find(int $id): ?array
     {
-        return DB::one('SELECT ' . self::SELECT . ', a.body, a.review_note, a.submitted_at, a.edited_at ' . self::FROM . ' WHERE a.id = ?', [$id]);
+        return DB::one('SELECT ' . self::SELECT . ', a.body, a.doi, a.refs, a.review_note, a.submitted_at, a.edited_at ' . self::FROM . ' WHERE a.id = ?', [$id]);
     }
 
     /** A published article by an active author that the current visitor may see (private ones only for the people allowed), or null. */
@@ -262,10 +262,10 @@ final class Articles
     public static function create(int $authorId, array $d): int
     {
         DB::exec(
-            "INSERT INTO articles (author_id, type_id, department_id, lang, title, slug, summary, body, cover_path, reading_minutes, status)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft')",
+            "INSERT INTO articles (author_id, type_id, department_id, lang, title, slug, summary, body, doi, refs, cover_path, reading_minutes, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft')",
             [$authorId, $d['type_id'], $d['department_id'], $d['lang'], $d['title'], self::slugify($d['title']), nn($d['summary']), $d['body'],
-             $d['cover_path'] ?? null, self::readingMinutes($d['body'])]
+             nn($d['doi'] ?? null), nn($d['refs'] ?? null), $d['cover_path'] ?? null, self::readingMinutes($d['body'])]
         );
         return DB::lastId();
     }
@@ -273,9 +273,9 @@ final class Articles
     public static function update(int $id, array $d): void
     {
         DB::exec(
-            'UPDATE articles SET type_id = ?, department_id = ?, lang = ?, title = ?, slug = ?, summary = ?, body = ?, cover_path = ?, reading_minutes = ? WHERE id = ?',
+            'UPDATE articles SET type_id = ?, department_id = ?, lang = ?, title = ?, slug = ?, summary = ?, body = ?, doi = ?, refs = ?, cover_path = ?, reading_minutes = ? WHERE id = ?',
             [$d['type_id'], $d['department_id'], $d['lang'], $d['title'], self::slugify($d['title']), nn($d['summary']), $d['body'],
-             $d['cover_path'] ?? null, self::readingMinutes($d['body']), $id]
+             nn($d['doi'] ?? null), nn($d['refs'] ?? null), $d['cover_path'] ?? null, self::readingMinutes($d['body']), $id]
         );
     }
 

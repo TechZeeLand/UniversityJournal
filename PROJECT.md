@@ -153,3 +153,8 @@ An open-source (GPL-3.0-or-later) article publishing platform for a university, 
 - Installable app: manifest + service worker + server-drawn PNG icons. The worker keeps design files and up to `pwa_offline_pages` public pages marked `X-UJ-Offline`; it never keeps private or non-public pages; saved pages are removed at sign-out. Needs HTTPS. Turning the feature off makes the worker remove itself.
 - New settings tab "App and alerts" (all bilingual). No push notifications yet (asked the owner).
 
+## Decisions added 2026-12-01 (fifteenth session: Phase 2C citations)
+- **Citations** live in `App\Services\Citations` (DOI check, reference parsing and linking, APA/MLA/Chicago/BibTeX/RIS texts, Google Scholar tags). `articles.doi` and `articles.refs` (one reference per line) are copied into `article_revisions` for edits and saved versions; anything that copies article text between the two tables must carry both columns (migration 025).
+- The Cite box is shown only for published, non-private, non-ad articles; downloads `/article/{id}/cite.bib` and `/cite.ris` follow the same rule and the per-format switches. Citation texts are English-style whatever the interface language.
+- References print with a single article (print page and PDF) and are omitted from the printed magazine unless `cite_refs_in_magazine` is on. New Tech tab "Citations" (all keys `cite_*`, `doi_enabled`, `refs_enabled`, `refs_max`). Page head tags can be added by any controller through `$meta['head']` (already-escaped HTML).
+

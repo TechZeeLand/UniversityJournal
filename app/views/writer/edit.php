@@ -1,6 +1,6 @@
 <?php
 /** @var array $a @var array $errors @var array $types @var array $departments @var array $teachers @var array $chips */
-use App\Core\Csrf; use App\Services\{Articles, Revisions, Tags};
+use App\Core\Csrf; use App\Services\{Articles, Citations, Revisions, Tags};
 $err = static fn(string $k) => isset($errors[$k]) ? '<p class="field-error" role="alert">' . e($errors[$k]) . '</p>' : '';
 $isRev = isset($revision);
 $action = $formAction ?? ($a['id'] ? '/write/' . (int) $a['id'] : '/write');
@@ -42,6 +42,22 @@ $autosaveUrl = $autosaveUrl ?? '/write/autosave';
         <input id="tags" name="tags" type="text" maxlength="600" value="<?= e((string) ($a['tags'] ?? '')) ?>" autocomplete="off"<?= art_attrs($a) ?>>
         <p class="field-hint"><?= e(t('write.tags_hint', ['n' => Tags::max()])) ?></p>
         <?php if ($popular): ?><p class="chips-inline"><?php foreach ($popular as $pt): ?><button type="button" class="chip-btn" data-tag-add="<?= e($pt['name']) ?>">#<?= e($pt['name']) ?></button> <?php endforeach; ?></p><?php endif; ?></div>
+      <?php endif; ?>
+
+<?php if (Citations::doiEnabled() || Citations::refsEnabled()): ?>
+      <fieldset class="field-group" id="cite-box">
+        <legend><?= icon('quote') ?> <?= e(t('cite.editor_title')) ?></legend>
+        <?php if (Citations::doiEnabled()): ?>
+        <div class="field"><label for="doi"><?= e(t('cite.doi')) ?></label>
+          <input id="doi" name="doi" type="text" maxlength="150" inputmode="url" autocomplete="off" placeholder="10.1234/example.5678" value="<?= e((string) ($a['doi'] ?? '')) ?>"><?= $err('doi') ?>
+          <p class="field-hint"><?= e(t('cite.doi_hint')) ?></p></div>
+        <?php else: ?><input type="hidden" name="doi" value="<?= e((string) ($a['doi'] ?? '')) ?>"><?php endif; ?>
+        <?php if (Citations::refsEnabled()): ?>
+        <div class="field"><label for="refs"><?= e(t('cite.refs')) ?></label>
+          <textarea id="refs" name="refs" rows="6"<?= art_attrs($a) ?>><?= e((string) ($a['refs'] ?? '')) ?></textarea>
+          <p class="field-hint"><?= e(t('cite.refs_hint', ['n' => Citations::refsMax()])) ?></p></div>
+        <?php else: ?><input type="hidden" name="refs" value="<?= e((string) ($a['refs'] ?? '')) ?>"><?php endif; ?>
+      </fieldset>
       <?php endif; ?>
 
 <?php if (!$isRev): ?>
