@@ -244,7 +244,9 @@ final class Articles
         if (!is_array($seen) || isset($seen[$id])) return;
         $seen[$id] = 1;
         $_SESSION['seen_articles'] = array_slice($seen, -200, null, true);
+        if (!Analytics::shouldCount($id)) return;   // search engines and (by default) the writer's own visits are not reads
         DB::exec('UPDATE articles SET view_count = view_count + 1 WHERE id = ?', [$id]);
+        Analytics::record($id);
     }
 
     // ---- the writer's side ---------------------------------------------------------------------

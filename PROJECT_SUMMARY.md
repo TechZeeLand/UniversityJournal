@@ -75,7 +75,8 @@ I can't see my own token count, so I refresh `PROJECT.md` and `PROGRESS.md` afte
 | 1H | Announcement pop-ups, live search, clickable authors, Cookie Policy + real Privacy/Terms, staff bell alerts | **Built (thirteenth session), untested** |
 | 2A | Community discussions (threads in categories, moderation, reports) | **Built (fourteenth session), untested** |
 | 2C | Citations: DOI and references per article, Cite this article (APA, MLA, Chicago, BibTeX, RIS), Google Scholar tags | **Built (fifteenth session), untested** |
-| 2 | Analytics (2D), then push notifications | Planned; peer review and Phase 3 ideas scrapped; ads page, versions and PDF export already done |
+| 2D | Analytics: daily reads, writer and moderator dashboards, charts, CSV | **Built (sixteenth session), untested** |
+| 2 | Push notifications | Planned; peer review and Phase 3 ideas scrapped; ads page, versions and PDF export already done |
 | 3 | Further ideas from your ideas file (collections and journals, ORCID, collaboration, etc.) | Planned |
 
 ## 6. What exists now (Phase 1A + 1B)
@@ -191,4 +192,7 @@ Built (untested): notification bell and `/notifications` page (events: article a
 
 ## 22. Fifteenth session, 2026-12-01: Phase 2C citations
 Built (untested): DOI and references fields in the editor (kept with edits and versions), numbered References list and DOI link on the article, a "Cite this article" card (APA 7, MLA 9, Chicago, BibTeX, RIS with copy and .bib/.ris downloads), references in the single-article print page and PDF (optional for the printed magazine), Google Scholar tags, moderator compare shows DOI and reference changes, and a Tech > Settings > Citations tab. Migration 025. Details and test checklist in PROGRESS.md. Next: 2D analytics, then push notifications.
+
+## 23. Sixteenth session, 2026-12-02: Phase 2D analytics
+Built (untested): daily read numbers (`article_daily`, from the deploy day), "My statistics" for writers, a moderator Analytics page (cards, line and bar charts, top articles, top writers, by type and department, workflow counts), CSV downloads, robot and own-visit filtering of the read counter, and a Tech > Settings > Analytics tab. Migration 026. Details, test checklist and open questions in PROGRESS.md. Next: push notifications.
 

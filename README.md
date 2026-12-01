@@ -13,6 +13,7 @@ Think of it as a campus magazine that runs itself: writers write, moderators rev
 ### If you are a reader (no account needed)
 - Read the latest stories on a newspaper-style home page, or search and filter everything on the **Explore** page: newest, oldest, top rated, most liked, most read, most discussed; by type, department, language, period or date range.
 - Open an author's public page to see who they are and everything they have published (`/students/<university ID>` and `/teachers/<number>`), or browse the **Authors** directory.
+- See reads, likes and comments over time: writers get **My statistics**, moderators get a site-wide **Analytics** page with charts and CSV downloads.
 - Copy a ready citation (APA, MLA, Chicago) or download it as BibTeX or RIS for Zotero, Mendeley and EndNote from the **Cite this article** box, and read the numbered **references** under an article.
 - Print any article as a clean page or save it as a PDF, and browse the university by faculty and department (`/departments`).
 - Share an article (share sheet, copy link, Facebook, X, WhatsApp, Telegram, LinkedIn, email, print) and follow the site by **RSS** (`/feed.xml`).

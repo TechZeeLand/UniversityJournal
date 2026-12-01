@@ -1,6 +1,35 @@
 # Progress
 
-Last updated: 2026-12-01 (fifteenth session: Phase 2C citations and references; fourteenth session: community discussions; thirteenth session: announcement pop-ups, live search, clickable authors, real policies, staff bell alerts; twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
+Last updated: 2026-12-02 (sixteenth session: Phase 2D analytics; fifteenth session: Phase 2C citations and references; fourteenth session: community discussions; thirteenth session: announcement pop-ups, live search, clickable authors, real policies, staff bell alerts; twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
+
+## Sixteenth session (2026-12-02): Phase 2D analytics - written, UNTESTED (lint OK: 233 PHP files, 2148 keys per language)
+Phase 2C (citations) is still waiting for your test; this builds on top of it. **Needs a normal redeploy (migration 026 adds the `article_daily` table).**
+
+### What it does
+- **Daily read numbers:** every counted read now also adds one to that article's count for the day (`article_daily`). The running total on each article is unchanged. **Daily numbers start from the day you deploy**; older reads only exist in the totals, and the pages say so.
+- **My statistics** (`/write/stats`, button on "My articles"): for writers, including articles they co-wrote. Period buttons (7 days, 30 days, 90 days, 1 year), cards (reads in the period, reads all time, likes, comments, saved, shares), a line chart of reads, likes and comments per day, and a table of the writer's articles you can sort by reads, total reads, likes, comments or saved. Two CSV downloads: per article and per day.
+- **Moderator Analytics** (`/moderator/analytics`, new item in the moderator menu, also for tech admins): reads in the period, published articles, published and submitted in the period, average days from submission to publishing, new students/teachers, new readers, comments, community topics and replies; a line chart of daily activity; a bar chart of articles published per month (12 months); top articles, most read writers, by article type, by department; articles by status now. CSV downloads (per article, per day).
+- **Charts** are drawn on the server as small SVG pictures (no scripts, work in dark theme, have a text description for screen readers).
+- **Cleaner read counter (changes existing behaviour, switchable):** search engines/robots and a writer reading their own article are no longer counted, in the running total as well as the daily numbers. Both switches are in Tech > Settings > Analytics.
+- **Tech > Settings > Analytics (new tab, English and Bangla):** keep statistics on/off, skip robots, skip the writer's own reads, days to keep daily numbers (default 730, cleaned automatically), writers may see their statistics, first period shown, rows in top lists.
+- CSV files open correctly in Excel with Bangla text, and cells that start with `=`, `+`, `-` or `@` are made safe.
+- Private articles are never in the site-wide numbers; "unlisted" and private ones do show in the writer's own page.
+
+### Test checklist
+- [ ] Redeploy. Open a public article in a private window (not signed in), reload after closing the tab, open it again from another browser: Tech or Moderator > Analytics shows reads going up for today. Open it while signed in as its writer: not counted. Open with `curl -A Googlebot`: not counted.
+- [ ] Moderator > Analytics: all cards, both charts, the four tables, period buttons, sorting by clicking a column title. Check Bangla digits and month names on the Bangla interface, dark theme, phone width.
+- [ ] Writer: "My articles" > My statistics; an article with co-authors shows for both; sort and period buttons; a writer with no articles sees "Nothing to show yet".
+- [ ] CSV downloads open in Excel/LibreOffice with Bangla titles readable; the daily file has one row per day.
+- [ ] Tech > Settings > Analytics: switch "writers can see" off: button and page disappear for writers (404 by link). Switch statistics off: moderator page disappears and nothing new is recorded.
+- [ ] Today's likes/comments/saves show on the chart for the right day.
+
+### Questions for you
+1. Do you want **where readers come from** (Google, Facebook, direct, inside the site) in the next round? It needs a small extra table and a privacy sentence on the Privacy page.
+2. Should writers also see **how many different people** read (not just reads)? It needs a cookie-less daily hash of visitor and browser; I would keep it off by default.
+3. Should moderators get a **weekly email digest** of these numbers?
+
+### Next
+Push notifications (browser notifications for new comments, replies, review decisions, announcements), then whatever you want from the questions above. Say "continue", or send me bugs from 2C and 2D first.
 
 ## Fifteenth session (2026-12-01): Phase 2C citations and references - written, UNTESTED (lint OK: 224 PHP files, 2090 keys per language)
 You said "continue" and that everything so far is tested, so this is the next planned phase. **Needs a normal redeploy (migration 025 adds `doi` and `refs` to `articles` and `article_revisions`). The PDF maker container is unchanged.**

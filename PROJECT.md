@@ -158,3 +158,8 @@ An open-source (GPL-3.0-or-later) article publishing platform for a university, 
 - The Cite box is shown only for published, non-private, non-ad articles; downloads `/article/{id}/cite.bib` and `/cite.ris` follow the same rule and the per-format switches. Citation texts are English-style whatever the interface language.
 - References print with a single article (print page and PDF) and are omitted from the printed magazine unless `cite_refs_in_magazine` is on. New Tech tab "Citations" (all keys `cite_*`, `doi_enabled`, `refs_enabled`, `refs_max`). Page head tags can be added by any controller through `$meta['head']` (already-escaped HTML).
 
+## Decisions added 2026-12-02 (sixteenth session: Phase 2D analytics)
+- `App\Services\Analytics` records reads per day in `article_daily` (article, day, views; pruned after `analytics_keep_days`), and reads likes, comments and bookmarks by their own dates. `Articles::countView` asks `Analytics::shouldCount` first (robots, and the writer's own visit, are skipped by default) so the running total and the daily numbers always agree.
+- Writers see only their own and co-written articles (`/write/stats`); moderators and tech admins see the whole site (`/moderator/analytics`). Site-wide numbers use `Articles::LISTED` (public, published, active writer).
+- Charts are server-drawn SVG (`partials/chart.php`), no JavaScript. CSV files carry a byte-order mark and are formula-safe (`Analytics::csv`). New Tech tab "Analytics" (`analytics_*` keys).
+

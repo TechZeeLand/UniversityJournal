@@ -1,0 +1,30 @@
+<?php
+// Phase 2D: analytics. Edit together with lang/bn/analytics.php.
+return [
+  'settings.tab.analytics' => 'Analytics',
+  'set.h.an_count' => 'Counting reads', 
+  'set.analytics_enabled' => 'Keep daily read numbers and show statistics', 'set.analytics_enabled.hint' => 'Off = nothing new is recorded and both statistics pages are hidden.',
+  'set.analytics_skip_bots' => 'Do not count search engines and robots', 'set.analytics_skip_bots.hint' => 'Applies to the read counter shown on every article too.',
+  'set.analytics_skip_own' => 'Do not count a writer reading their own article', 'set.analytics_skip_own.hint' => 'Applies to the read counter shown on every article too.',
+  'set.analytics_keep_days' => 'Keep daily numbers for (days)', 'set.analytics_keep_days.hint' => 'Older days are removed automatically. The running total on each article is kept.',
+  'set.h.an_show' => 'Who sees statistics',
+  'set.analytics_authors' => 'Writers can see statistics of their own articles',
+  'set.analytics_default_range' => 'Period shown first', 'set.opt.7d' => 'Last 7 days', 'set.opt.30d' => 'Last 30 days', 'set.opt.90d' => 'Last 90 days', 'set.opt.1y' => 'Last year',
+  'set.analytics_top_n' => 'Rows in the moderator top lists',
+
+  'analytics.title' => 'Analytics', 'analytics.mine' => 'My statistics',
+  'analytics.mine_intro' => 'How readers are finding and responding to your articles, including articles you wrote together with others.',
+  'analytics.range' => 'Period', 'analytics.r_7d' => '7 days', 'analytics.r_30d' => '30 days', 'analytics.r_90d' => '90 days', 'analytics.r_1y' => '1 year',
+  'analytics.csv_articles' => 'Articles (CSV)', 'analytics.csv_daily' => 'Per day (CSV)',
+  'analytics.since' => 'Daily numbers are counted from {date}, when this feature started. Earlier reads only exist in the running totals.',
+  'analytics.views_in' => 'Reads, {d}', 'analytics.views_total' => 'Reads, all time', 'analytics.views' => 'Reads',
+  'analytics.likes' => 'Likes', 'analytics.comments' => 'Comments', 'analytics.saved' => 'Saved', 'analytics.shares' => 'Shares',
+  'analytics.activity' => 'Activity', 'analytics.your_articles' => 'Your articles', 'analytics.top_articles' => 'Top articles',
+  'analytics.none' => 'Nothing to show yet.', 'analytics.author' => 'Writer', 'analytics.articles' => 'Articles', 'analytics.type' => 'Type', 'analytics.dept' => 'Department',
+  'analytics.published_total' => 'Published articles', 'analytics.published_in' => 'Published in this period', 'analytics.submitted_in' => 'Submitted in this period',
+  'analytics.review_days' => 'Days from submission to publishing (average)', 'analytics.new_members' => 'New students and teachers', 'analytics.new_readers' => 'New readers',
+  'analytics.comments_in' => 'Comments in this period', 'analytics.forum_in' => 'Community topics / replies',
+  'analytics.per_month' => 'Articles published per month', 'analytics.top_authors' => 'Most read writers', 'analytics.by_type' => 'By article type', 'analytics.by_dept' => 'By department',
+  'analytics.workflow' => 'Articles by status (now)',
+  'analytics.note_counting' => 'A read is counted once per visit session. Search engines and the writer’s own visits are not counted (the Tech portal can change this). Private articles are not in the site-wide numbers.',
+];

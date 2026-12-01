@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{CommunityController, AnnouncementController, NotificationController, PaletteController, PwaController, AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
+use App\Controllers\{AnalyticsController, CommunityController, AnnouncementController, NotificationController, PaletteController, PwaController, AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
 use App\Core\{DB, I18n, Theme, View};
 
 /** @var App\Core\Router $router */
@@ -132,6 +132,8 @@ $router->post('/tech/branding/{slot}', [TechController::class, 'brandingSave']);
 
 $router->post('/tech/pdf/test', [SiteAdminController::class, 'pdfTest']);
 // ads (moderators and tech admins)
+$router->get('/moderator/analytics', [AnalyticsController::class, 'site']);
+$router->get('/moderator/analytics.csv', [AnalyticsController::class, 'siteCsv']);
 $router->get('/moderator/ads', [AdsController::class, 'index']);
 $router->get('/moderator/ads/packages', [AdvertiseController::class, 'packagesForm']);
 $router->post('/moderator/ads/packages', [AdvertiseController::class, 'packagesSave']);
@@ -210,6 +212,8 @@ $router->post('/account', [ReaderController::class, 'accountSave']);
 $router->get('/write', [WriterController::class, 'index']);
 $router->get('/write/new', [WriterController::class, 'newForm']);
 $router->get('/write/people', [WriterController::class, 'people']);
+$router->get('/write/stats', [AnalyticsController::class, 'mine']);
+$router->get('/write/stats.csv', [AnalyticsController::class, 'mineCsv']);
 $router->get('/collab', [CollabController::class, 'index']);
 $router->post('/collab/{id}/accept', [CollabController::class, 'accept']);
 $router->post('/collab/{id}/decline', [CollabController::class, 'decline']);

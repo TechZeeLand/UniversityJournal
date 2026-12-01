@@ -10,6 +10,7 @@ $items = [
     'users' => ['/moderator/users', t('users.title')],
     'articles' => ['/moderator/articles', t('review.title')],
     'comments' => ['/moderator/comments', t('review.comments')],
+    'analytics' => ['/moderator/analytics', t('analytics.title')],
     'readers' => ['/moderator/readers', t('review.readers')],
     'resets' => ['/moderator/resets', t('resets.title')],
     'ads' => ['/moderator/ads', t('ads.title')],

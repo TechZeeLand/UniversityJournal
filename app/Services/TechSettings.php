@@ -170,6 +170,15 @@ final class TechSettings
                 ['key' => 'forum_cooldown_sec', 'type' => 'int', 'min' => 0, 'max' => 600, 'default' => '30', 'grp' => 'community'],
                 ['key' => 'forum_edit_minutes', 'type' => 'int', 'min' => 0, 'max' => 10080, 'default' => '30', 'grp' => 'community'],
             ]],
+            'analytics' => ['icon' => 'chart-bar', 'fields' => [
+                ['key' => 'analytics_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'analytics', 'heading' => 'set.h.an_count'],
+                ['key' => 'analytics_skip_bots', 'type' => 'bool', 'default' => '1', 'grp' => 'analytics'],
+                ['key' => 'analytics_skip_own', 'type' => 'bool', 'default' => '1', 'grp' => 'analytics'],
+                ['key' => 'analytics_keep_days', 'type' => 'int', 'min' => 30, 'max' => 3650, 'default' => '730', 'grp' => 'analytics'],
+                ['key' => 'analytics_authors', 'type' => 'bool', 'default' => '1', 'grp' => 'analytics', 'heading' => 'set.h.an_show'],
+                ['key' => 'analytics_default_range', 'type' => 'select', 'options' => ['7d', '30d', '90d', '1y'], 'default' => '30d', 'grp' => 'analytics'],
+                ['key' => 'analytics_top_n', 'type' => 'int', 'min' => 3, 'max' => 50, 'default' => '10', 'grp' => 'analytics'],
+            ]],
             'citations' => ['icon' => 'quote', 'fields' => [
                 ['key' => 'cite_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'citations', 'heading' => 'set.h.cite_box'],
                 ['key' => 'cite_apa', 'type' => 'bool', 'default' => '1', 'grp' => 'citations'],

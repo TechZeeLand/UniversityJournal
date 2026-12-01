@@ -1,0 +1,30 @@
+<?php
+// Phase 2D: analytics. Edit together with lang/en/analytics.php.
+return [
+  'settings.tab.analytics' => 'পরিসংখ্যান',
+  'set.h.an_count' => 'পড়া গণনা',
+  'set.analytics_enabled' => 'দৈনিক পড়ার সংখ্যা রাখুন ও পরিসংখ্যান দেখান', 'set.analytics_enabled.hint' => 'বন্ধ থাকলে নতুন কিছু জমা হবে না এবং দুটি পরিসংখ্যান পাতাই লুকানো থাকবে।',
+  'set.analytics_skip_bots' => 'সার্চ ইঞ্জিন ও রোবট গণনা করবেন না', 'set.analytics_skip_bots.hint' => 'প্রতিটি লেখায় দেখানো পড়ার কাউন্টারেও এটি খাটে।',
+  'set.analytics_skip_own' => 'লেখক নিজের লেখা পড়লে গণনা করবেন না', 'set.analytics_skip_own.hint' => 'প্রতিটি লেখায় দেখানো পড়ার কাউন্টারেও এটি খাটে।',
+  'set.analytics_keep_days' => 'দৈনিক সংখ্যা কত দিন রাখা হবে', 'set.analytics_keep_days.hint' => 'পুরনো দিনগুলো নিজে থেকেই মুছে যায়। প্রতিটি লেখার মোট সংখ্যা থেকে যায়।',
+  'set.h.an_show' => 'কারা পরিসংখ্যান দেখবেন',
+  'set.analytics_authors' => 'লেখকেরা নিজেদের লেখার পরিসংখ্যান দেখতে পারবেন',
+  'set.analytics_default_range' => 'প্রথমে কোন সময় দেখানো হবে', 'set.opt.7d' => 'গত ৭ দিন', 'set.opt.30d' => 'গত ৩০ দিন', 'set.opt.90d' => 'গত ৯০ দিন', 'set.opt.1y' => 'গত এক বছর',
+  'set.analytics_top_n' => 'মডারেটরের সেরা তালিকায় কত সারি',
+
+  'analytics.title' => 'পরিসংখ্যান', 'analytics.mine' => 'আমার পরিসংখ্যান',
+  'analytics.mine_intro' => 'পাঠকেরা আপনার লেখা কীভাবে খুঁজে পাচ্ছেন ও কেমন সাড়া দিচ্ছেন, অন্যদের সঙ্গে মিলে লেখা লেখাসহ।',
+  'analytics.range' => 'সময়', 'analytics.r_7d' => '৭ দিন', 'analytics.r_30d' => '৩০ দিন', 'analytics.r_90d' => '৯০ দিন', 'analytics.r_1y' => '১ বছর',
+  'analytics.csv_articles' => 'লেখা (CSV)', 'analytics.csv_daily' => 'দিনওয়ারি (CSV)',
+  'analytics.since' => 'দৈনিক সংখ্যা {date} থেকে গোনা হচ্ছে, যেদিন এই সুবিধা চালু হয়েছে। তার আগের পড়া শুধু মোট সংখ্যায় আছে।',
+  'analytics.views_in' => 'পড়া, {d}', 'analytics.views_total' => 'পড়া, সব সময়', 'analytics.views' => 'পড়া',
+  'analytics.likes' => 'পছন্দ', 'analytics.comments' => 'মন্তব্য', 'analytics.saved' => 'সংরক্ষিত', 'analytics.shares' => 'শেয়ার',
+  'analytics.activity' => 'কার্যকলাপ', 'analytics.your_articles' => 'আপনার লেখা', 'analytics.top_articles' => 'সেরা লেখা',
+  'analytics.none' => 'এখনো দেখানোর মতো কিছু নেই।', 'analytics.author' => 'লেখক', 'analytics.articles' => 'লেখা', 'analytics.type' => 'ধরন', 'analytics.dept' => 'বিভাগ',
+  'analytics.published_total' => 'প্রকাশিত লেখা', 'analytics.published_in' => 'এই সময়ে প্রকাশিত', 'analytics.submitted_in' => 'এই সময়ে জমা পড়েছে',
+  'analytics.review_days' => 'জমা থেকে প্রকাশ পর্যন্ত গড় দিন', 'analytics.new_members' => 'নতুন শিক্ষার্থী ও শিক্ষক', 'analytics.new_readers' => 'নতুন পাঠক',
+  'analytics.comments_in' => 'এই সময়ের মন্তব্য', 'analytics.forum_in' => 'কমিউনিটি বিষয় / উত্তর',
+  'analytics.per_month' => 'প্রতি মাসে প্রকাশিত লেখা', 'analytics.top_authors' => 'সবচেয়ে বেশি পড়া লেখক', 'analytics.by_type' => 'লেখার ধরন অনুযায়ী', 'analytics.by_dept' => 'বিভাগ অনুযায়ী',
+  'analytics.workflow' => 'অবস্থা অনুযায়ী লেখা (এখন)',
+  'analytics.note_counting' => 'একটি ভিজিট সেশনে একবারই পড়া গোনা হয়। সার্চ ইঞ্জিন ও লেখকের নিজের ভিজিট গোনা হয় না (টেক পোর্টাল থেকে বদলানো যায়)। ব্যক্তিগত লেখা সাইটজোড়া সংখ্যায় ধরা হয় না।',
+];
