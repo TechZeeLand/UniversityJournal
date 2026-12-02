@@ -6,12 +6,6 @@ use App\Core\{Csrf, View};
   <div class="wrap narrow-md">
     <h1 class="h-md"><?= e(t('portal.tech_title')) ?></h1>
     <?php View::partial('portal/_nav', ['active' => 'settings', 'actor' => $actor]); ?>
-    <nav class="portal-nav" aria-label="<?= e(t('settings.tabs')) ?>">
-      <?php foreach ($groups as $g => $def): ?>
-        <a href="/tech/settings/<?= e($g) ?>"<?= $g === $group ? ' aria-current="page"' : '' ?>><?= icon($def['icon']) ?> <?= e(t('settings.tab.' . $g)) ?></a>
-      <?php endforeach; ?>
-      <a href="/tech/settings/all"><?= icon('search') ?> <?= e(t('setall.title')) ?></a>
-    </nav>
 
     <?php if ($idInfo !== null): $seq = $idInfo['mode'] === 'sequential'; ?>
       <form method="post" action="/tech/settings/id-mode" class="form card pad" data-confirm="<?= e(t('id.confirm')) ?>">
@@ -114,7 +108,7 @@ use App\Core\{Csrf, View};
             <?php elseif ($type === 'font'): ?>
               <input id="f_<?= e($k) ?>" name="<?= e($k) ?>" type="text" maxlength="60" list="font_names" value="<?= e($val) ?>" autocomplete="off" spellcheck="false">
             <?php else:
-              $inType = $type === 'url' ? 'url' : ($type === 'email' ? 'email' : 'text'); $ml = (int) ($f['max_len'] ?? 190); ?>
+              $inType = $type === 'url' ? 'url' : ($type === 'email' ? 'email' : ($type === 'phone' ? 'tel' : 'text')); $ml = (int) ($f['max_len'] ?? 190); ?>
               <input id="f_<?= e($k) ?>" name="<?= e($k) ?>" type="<?= $inType ?>" maxlength="<?= $ml ?>" value="<?= e($val) ?>"<?= in_array($k, ['site_name_bn', 'site_tagline_bn', 'university_name_bn'], true) ? ' lang="bn"' : '' ?>>
             <?php endif; ?>
           <?php endif; ?>

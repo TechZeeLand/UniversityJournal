@@ -1,8 +1,7 @@
 <?php /** @var array $rows @var int $total @var int $per @var int $page */ ?>
-<section class="section">
+<?php \App\Core\View::partial('partials/page_head', ['heading' => t('bm.title') . ($total > 0 ? ' (' . num($total) . ')' : ''), 'sub' => t('bm.sub'), 'icon' => 'bookmark']); ?>
+<section class="section after-page-hero">
   <div class="wrap">
-    <h1 class="h-md"><?= icon('bookmark') ?> <?= e(t('bm.title')) ?><?php if ($total > 0): ?> <span class="muted small">(<?= e(num($total)) ?>)</span><?php endif; ?></h1>
-    <p class="lead"><?= e(t('bm.sub')) ?></p>
     <?php if (!$rows): ?>
       <div class="card pad center"><p class="muted"><?= e(t('bm.empty')) ?></p><p><a class="btn btn-primary btn-sm" href="/explore"><?= icon('search') ?> <?= e(t('nav.explore')) ?></a></p></div>
     <?php else: ?>

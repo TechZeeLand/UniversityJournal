@@ -1,6 +1,94 @@
 # Progress
 
-Last updated: 2026-12-02 (seventeenth session: push notifications, two fixes; sixteenth session: Phase 2D analytics; fifteenth session: Phase 2C citations and references; fourteenth session: community discussions; thirteenth session: announcement pop-ups, live search, clickable authors, real policies, staff bell alerts; twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
+Last updated: 2026-12-03 (twenty-first session: Phase 3D admin portals with a left sidebar; twentieth session: Phase 3C author dashboard; nineteenth session: Phase 3B contact form, emails by purpose, profile WhatsApp/Signal; eighteenth session: Phase 3A header/footer/drawer/consistent headings; seventeenth session: push notifications, two fixes; sixteenth session: Phase 2D analytics; fifteenth session: Phase 2C citations and references; fourteenth session: community discussions; thirteenth session: announcement pop-ups, live search, clickable authors, real policies, staff bell alerts; twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
+
+## Twenty-first session (2026-12-03): Phase 3D admin portals with a left sidebar - written, UNTESTED (lint OK: 251 PHP files, 2307 keys per language)
+**No migration. A normal redeploy is enough.** Phases 3A, 3B and 3C are still waiting for your test; 3D builds on them. Still no PHP in my sandbox: please send any error text.
+
+### What changed
+- **One shell for both portals.** Every moderator and Tech page now sits in the same layout: a **left sidebar** and a page header with breadcrumbs and the page title. On phones the sidebar becomes a slide-in menu behind a **Menu** button (Esc or tapping outside closes it). The public footer and university bar are hidden inside the portals.
+- **Sidebar groups:** Overview; People (Users, Readers, Password requests); Content (Articles and edits, Comments, Community, Announcements, Magazines); Inbox (Messages, Ad enquiries); Growth (Analytics, Ads); then, for tech admins only: Tech (overview, faculties and departments, article types, audit log, backups), Site content (Pages, Menus, Emails, Texts) and **Settings**; finally My account (My articles, Security). Red-ish counters show open work (articles to review, reports, resets, messages, enquiries) per item and per group.
+- **Settings are no longer 28 tabs in one row.** They are grouped in the sidebar: Look and feel (Branding, Colours, Fonts, Layout, Look, General), Public site (Home, Contact, URLs, SEO, App), People and security (Accounts, Two-factor, Profiles, Readers, Uploads), Publishing (Engagement, Community, Citations, Print, Analytics), Ads, email and alerts (Ads, Google Ads, Push, Email), System (Backups). A tab that I add later and forget to classify appears under "More", never hidden. **All settings** (the searchable list) is the first item under Settings.
+- **Find a page or setting:** the box at the top of the sidebar filters links as you type (it also opens the groups that match).
+- **Old tab rows removed:** the Site content tabs, the University tabs and the settings tab row are gone (they are sidebar items now). Old per-page "Moderator portal / Tech portal" headings were replaced by the new header.
+- **Moderator overview:** "Needs your attention" cards (only what is open, each opens its list; a friendly all-clear otherwise), people numbers (students and teachers link to the filtered user list), quick actions.
+- **Tech overview:** cards grouped as People and structure, The website, System, then the system information.
+- Technical: `App\Services\AdminNav` builds the sidebar (the active item is the longest matching address, so detail pages keep their section highlighted); `portal/_nav.php` now only flags the page and `layout.php` wraps it with `portal/_shell.php`; styles are the "Phase 3D" block at the end of `app.css`; `public/assets/js/admin.js`; texts in `app/lang/*/admin.php`.
+
+### Test checklist
+- [ ] Redeploy. Open `/moderator` and `/tech`: sidebar on the left, breadcrumbs and title on top, the right item highlighted.
+- [ ] Click through every sidebar item as a tech admin and as a moderator (a moderator must not see Tech, Site content or Settings). Open one detail page (an article, a user, an ad, a magazine, a page edit): its section stays highlighted.
+- [ ] Settings: open a category, switch between tabs, save one; `/tech/settings` (no tab) highlights the first tab; "All settings" still searches.
+- [ ] Type "mail" in the sidebar filter: matching links show, others hide; clear it and the groups return.
+- [ ] Phone width: Menu button opens the sidebar, Esc / outside tap / close button close it. Dark theme, Bangla.
+- [ ] Counters: create a contact message or a password request and see the badge.
+
+### Still open / next
+- **Phase 3E: the magazine PDF redesign** (breaks, imperfect, ugly) is the last redesign phase. I would like some examples of what looks wrong (a screenshot or the PDF) before I start, see my questions in the chat.
+- The inner pages of some portal screens (user list, article review) keep their old tables and forms; they now sit in the new shell. A second polish pass on those individual pages can follow if you want it.
+
+## Twentieth session (2026-12-02): Phase 3C author dashboard - written, UNTESTED (lint OK: 247 PHP files, 2270 keys per language)
+No migration. Replaces the old card pile on `/dashboard` (students, teachers).
+- Shared page heading with **New article** and **My articles** buttons.
+- **Needs your attention** strip (only when something is open): incomplete profile (with what is missing), pending co-author invitations, articles with changes requested.
+- Four number tiles: published, in review, drafts, total reads.
+- **Your recent articles** (6 latest, status badge, reads and likes for published ones, link to all and to My statistics), with a friendly empty state.
+- Tiles for Collaboration and, for teachers, Submissions.
+- Right column: you (photo, public page link, "profile complete"), and an Account list: edit profile, password, security (2FA on/off badge), notifications, reading list. Phone: single column.
+Test: sign in as a student with and without articles/drafts; as a teacher; incomplete profile; Bangla; dark; phone.
+
+## Nineteenth session (2026-12-02): Phase 3B contact, emails by purpose, profile numbers - written, UNTESTED (lint OK: 247 PHP files, 2260 keys per language)
+**Needs a normal redeploy (migration 029).** Phase 3A is still waiting for your test; this builds on it. No PHP in my sandbox, so please send any error text.
+
+### What changed
+- **WhatsApp and Signal in profiles:** two new optional fields (with country code) in everyone's profile form, validated, stored in `user_profiles` (`whatsapp`, `signal_no`). They follow the same privacy rules as the phone number: hidden unless the person switches them on (or you make them mandatory/default in Tech > Profile rules). On the public profile they show as WhatsApp/Signal chat links. The admin "new user" form and the CSV import do not have them (people add them themselves).
+- **Emails by purpose:** new page **Tech > Site content > Emails**. Starts with General contact, Advertising, Support and Press (your existing contact and advertising addresses were carried over by the migration; Support and Press are empty, so they stay hidden until you fill them). Per row: English and Bangla name, address, "Show on the Contact page", "Offer in the contact form", order; you can add your own purposes (up to 12). General and Advertising cannot be removed. The old single fields were removed from the Contact and Ads settings tabs; everything that used them (the `{{contact_email}}` text in pages, advertising enquiries, push notifications) now reads this list.
+- **Contact page form:** the Contact page now shows a "Reach us" card (emails, phone, WhatsApp, Signal, address) and a message form (name, email, what it is about, subject, message). The message goes to the address of the chosen purpose (Reply-To is the sender), is saved, and moderators get a bell alert. Spam protection: hidden field and a per-hour limit (Tech > Contact and social > Contact form, also an on/off switch). If email is not set up the message is still saved.
+- **Messages list:** moderator menu **Messages** (`/moderator/messages`): new / handled / all, mark handled, delete.
+- **Community thread page** now uses the shared page heading, so every list and info page matches.
+
+### Test checklist
+- [ ] Redeploy. Tech > Site content > Emails: the four rows; fill Support, save; reload.
+- [ ] Contact page: Reach us card shows the public addresses, phone, WhatsApp and Signal (fill them in Tech > Contact and social); the form's purpose list shows rows ticked "Offer in the contact form" that have an address.
+- [ ] Send a message with and without email set up: saved in Moderator > Messages, bell alert for moderators, mail arrives at the right address with Reply-To = sender. Send 4 quickly: the limit message appears. Empty/short message shows errors and keeps what you typed.
+- [ ] Profile: add WhatsApp and Signal, switch them on under "show on my public page", check the public profile links. A wrong number shows an error.
+- [ ] Advertise enquiry still mails the Advertising address; push notifications still work.
+- [ ] Bangla interface, phone width, dark theme.
+
+### Still open
+Article and profile pages keep their own top area (cover, article header) on purpose; they already share the accent colour. Tell me if you want them forced into the same heading anyway.
+
+## Eighteenth session (2026-12-02): Phase 3A header, footer, account drawer, consistent page heading - written, UNTESTED (lint OK: 242 PHP files, 2224 keys per language)
+**Needs a normal redeploy (migration 028 adds a "Legal" footer menu and moves Privacy, Cookies and Terms into it).** No PHP in my sandbox, so please test and send any error text.
+
+### What changed
+- **Header:** signed-in people now see only search, the notifications bell and their profile picture. The picture opens a **drawer** from the side with: your name and role (links to your profile), a **Dashboard / Moderator portal / Tech portal** button, the Reading list, a **Preferences** section (a dark-theme switch and an English | Bangla switch) and, at the bottom, **Sign out**, which first shows a warning box (Stay signed in / Yes, sign out). Esc, the close button or a tap outside closes the drawer. Signed-out visitors still see language, theme and Sign in.
+- **Footer:** four columns (one column on phones): logo + name with a short description (no university logo), **More** (About, Contact, Advertise), **Socials**, **Legal** (Privacy Policy, Cookies Policy, Terms & Conditions). The university line and the credit stay at the bottom, with the source link and the install link.
+- **Tech portal > Settings > Header and footer (new tab):** sticky header on/off, show/hide each footer column, footer description (English and Bangla), source link and install link on/off. Links of More and Legal: Tech > Site content > Menus (new "Legal menu"). Column titles: Site content > Texts (`footer.more`, `footer.socials`, `footer.legal`).
+- **Socials:** new **WhatsApp** and **Signal** number fields under Tech > Settings > Contact and social (with country code); the footer turns them into chat links. Each filled network shows with its icon.
+- **Consistent public pages:** one shared page heading (`partials/page_head.php`: small accent label, same title size, subtitle, buttons on the right, optional breadcrumbs) now starts Explore, Authors, Departments, Community and its categories, Reading list, Notifications, Advertise, the Advertise form and every editable page (About, Contact, Privacy, Cookies, Terms). Section titles everywhere get the same accent bar, and sign-in cards get the accent top line.
+- **Home page:** the feature cards now sit below the articles and above the university card.
+
+### Test checklist
+- [ ] Redeploy. Footer: four columns; Legal shows Privacy Policy, Cookies Policy, Terms & Conditions; More shows About, Contact, Advertise (if you had edited menus before, check Tech > Site content > Menus).
+- [ ] Sign in: only bell + picture in the header; picture opens the drawer; theme switch and language switch work; Esc and outside click close it; Sign out asks first, Stay signed in closes the warning.
+- [ ] Phone width and dark theme: drawer, footer stacking, page headings.
+- [ ] Tech > Settings > Contact and social: enter a WhatsApp number such as +8801712345678 and a Signal number; the footer shows both and the links open chats. An invalid number shows an error.
+- [ ] Tech > Settings > Header and footer: switch columns off/on, edit the description in both languages.
+- [ ] Compare Explore, Authors, Departments, Community, Reading list, Notifications, Advertise and About: same heading style and accent.
+- [ ] Home page order: articles, feature cards, university card.
+
+### Not done yet (see the redesign backlog below)
+The article page, profile pages, community thread page and sign-in pages keep their own top area (they only got the accent lines); the admin portals, author dashboard and magazine PDF are untouched.
+
+### Redesign backlog (your 2026-12-02 requests, to be done in this order)
+Your answers: email purposes = General contact, Advertising, Support, Press; admin portals use a LEFT SIDEBAR layout.
+1. **Phase 3A (written this session):** header and footer redesign, account drawer, consistent public page heading, home page card order, university WhatsApp/Signal in the footer, header/footer settings in the Tech portal.
+2. **Phase 3B (written, see Nineteenth session):** consistency pass on the remaining public pages (article, profile, community thread, sign-in pages), WhatsApp and Signal numbers in people's profiles, several emails for different purposes (general contact, advertising enquiries, etc.) in Tech > Contact, and a contact form on the Contact page.
+3. **Phase 3C (written, see Twentieth session):** cleaner author dashboard.
+4. **Phase 3D:** complete redesign of the moderator and Tech portals (one consistent layout, grouped navigation, one search-able settings area).
+5. **Phase 3E:** redesign of the magazine PDF (breaks, imperfect, ugly now).
+Your wording, kept for later: all public pages must follow ONE theme and pattern (accent colour, same things in the same places); the settings in the admin portals are scattered and hard to navigate, so make them polished and consistent.
 
 ## Seventeenth session (2026-12-02): push notifications (the last feature) and two fixes - written, UNTESTED (lint OK with your icon doc: 238 PHP files, 2185 keys per language)
 **Needs a normal redeploy (migration 027). Needs HTTPS to try the notifications. The PDF maker is unchanged.** Your answers (no referrers, no unique readers, no email digest) are recorded; none of those are built.

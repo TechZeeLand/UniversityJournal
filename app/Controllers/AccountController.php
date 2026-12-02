@@ -15,7 +15,8 @@ final class AccountController
         $missing = Profile::missing($p, $u['role']);
         if (((int) ($p['profile_complete'] ?? 0) === 1) !== ($missing === [])) Profile::recalc((int) $u['id']);
 
-        View::render('account/dashboard', ['title' => t('dash.title'), 'u' => $u, 'p' => $p, 'missing' => $missing]);
+        $mine = \App\Services\Articles::canWrite($u) ? \App\Services\Articles::byAuthor((int) $u['id']) : [];
+        View::render('account/dashboard', ['title' => t('dash.title'), 'u' => $u, 'p' => $p, 'missing' => $missing, 'mine' => $mine]);
     }
 
     // ---- password ------------------------------------------------------------------------------
@@ -93,6 +94,8 @@ final class AccountController
             'batch' => (string) ($p['batch'] ?? ''),
             'designation' => (string) ($p['designation'] ?? ''),
             'phone' => (string) ($p['phone'] ?? ''),
+            'whatsapp' => (string) ($p['whatsapp'] ?? ''),
+            'signal_no' => (string) ($p['signal_no'] ?? ''),
             'address' => (string) ($p['address'] ?? ''),
             'blood_group' => (string) ($p['blood_group'] ?? ''),
             'father_name' => (string) ($p['father_name'] ?? ''),
@@ -126,6 +129,8 @@ final class AccountController
             'batch' => mb_substr(post('batch'), 0, 20),
             'designation' => mb_substr(post('designation'), 0, 120),
             'phone' => mb_substr(post('phone'), 0, 30),
+            'whatsapp' => mb_substr(post('whatsapp'), 0, 30),
+            'signal_no' => mb_substr(post('signal_no'), 0, 30),
             'address' => mb_substr(str_replace(["\r", "\n"], ' ', post('address')), 0, 300),
             'blood_group' => post('blood_group'),
             'father_name' => mb_substr(post('father_name'), 0, 120),
@@ -136,7 +141,7 @@ final class AccountController
             'is_public' => post('is_public') === '1' ? '1' : '0',
         ];
         // Details that this role does not have are left exactly as they are.
-        foreach (['department_id', 'academic_session', 'batch', 'designation', 'gender', 'phone', 'address', 'blood_group', 'father_name', 'mother_name'] as $f) {
+        foreach (['department_id', 'academic_session', 'batch', 'designation', 'gender', 'phone', 'whatsapp', 'signal_no', 'address', 'blood_group', 'father_name', 'mother_name'] as $f) {
             if (!self::has($role, $f) && $f !== 'department_id' && $f !== 'gender') $in[$f] = (string) ($p[$f] ?? '');
         }
         if ($role === 'tech_admin') $in['department_id'] = (string) ($p['department_id'] ?? '');
@@ -152,6 +157,7 @@ final class AccountController
         if ($in['gender'] !== '' && $gender === null) $errors['gender'] = t('users.err_gender');
         if (!self::has($role, 'gender')) $gender = isset($p['gender']) ? (\App\Services\Users::genderOrNull((string) $p['gender'])) : null;
         if ($in['phone'] !== '' && preg_match('/^\+?[0-9][0-9 \-]{6,28}$/', $in['phone']) !== 1) $errors['phone'] = t('users.err_phone');
+        foreach (['whatsapp', 'signal_no'] as $pf) if (!\App\Services\Socials::validPhone($in[$pf])) $errors[$pf] = t('set.err_phone');
         $blood = null;
         if ($in['blood_group'] !== '') {
             $blood = ProfileFields::bloodGroup($in['blood_group']);
@@ -230,16 +236,16 @@ final class AccountController
         }
 
         DB::exec(
-            'INSERT INTO user_profiles (user_id, full_name, full_name_bn, gender, department_id, academic_session, batch, designation, phone, address, blood_group,
+            'INSERT INTO user_profiles (user_id, full_name, full_name_bn, gender, department_id, academic_session, batch, designation, phone, whatsapp, signal_no, address, blood_group,
                                         father_name, mother_name, bio, interests, links, photo_path, is_public, privacy, cover_color)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE full_name = VALUES(full_name), full_name_bn = VALUES(full_name_bn), gender = VALUES(gender), department_id = VALUES(department_id),
-                academic_session = VALUES(academic_session), batch = VALUES(batch), designation = VALUES(designation), phone = VALUES(phone), address = VALUES(address),
+                academic_session = VALUES(academic_session), batch = VALUES(batch), designation = VALUES(designation), phone = VALUES(phone), whatsapp = VALUES(whatsapp), signal_no = VALUES(signal_no), address = VALUES(address),
                 blood_group = VALUES(blood_group), father_name = VALUES(father_name), mother_name = VALUES(mother_name), bio = VALUES(bio),
                 interests = VALUES(interests), links = VALUES(links), photo_path = VALUES(photo_path), is_public = VALUES(is_public), privacy = VALUES(privacy), cover_color = VALUES(cover_color)',
             [
                 $id, nn($in['full_name']), nn($in['full_name_bn']), $gender, $dept === null ? null : (int) $dept,
-                nn($in['academic_session']), nn($in['batch']), nn($in['designation']), nn($in['phone']), nn($in['address']), $blood,
+                nn($in['academic_session']), nn($in['batch']), nn($in['designation']), nn($in['phone']), nn($in['whatsapp']), nn($in['signal_no']), nn($in['address']), $blood,
                 nn($in['father_name']), nn($in['mother_name']), nn($in['bio']), nn($in['interests']),
                 $links ? json_encode($links, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : null,
                 nn($photo), (int) $in['is_public'], $privacy ? json_encode($privacy) : null, nn($cover),

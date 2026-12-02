@@ -1,9 +1,6 @@
 <?php /** @var list<array> $packages; @var string $priceNote; @var string $html; @var array $ads; @var ?array $stats; @var bool $formOpen; @var string $phone; @var string $title */ ?>
-<section class="page-hero"><div class="wrap">
-  <p class="eyebrow"><?= icon('megaphone') ?> <?= e(t('adv.eyebrow')) ?></p>
-  <h1 class="h-lg"><?= e($title) ?></h1>
-  <?php if ($formOpen): ?><p class="actions"><a class="btn btn-primary btn-lg" href="/advertise/contact"><?= icon('mail') ?> <?= e(t('adv.cta')) ?></a></p><?php endif; ?>
-</div></section>
+<?php ob_start(); ?><?php if ($formOpen): ?><a class="btn btn-primary btn-lg" href="/advertise/contact"><?= icon('mail') ?> <?= e(t('adv.cta')) ?></a><?php endif; ?><?php $actions = ob_get_clean();
+\App\Core\View::partial('partials/page_head', ['heading' => $title, 'eyebrow' => t('adv.eyebrow'), 'icon' => 'megaphone', 'actions' => $actions]); ?>
 
 <section class="section"><div class="wrap">
   <?php if ($stats !== null && (int) $stats['articles'] > 0): ?>

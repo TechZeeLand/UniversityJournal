@@ -17,7 +17,7 @@ final class Inbox
         'rev_approve' => 'circle-check', 'rev_changes' => 'pencil', 'rev_reject' => 'circle-alert',
         'collab_inv' => 'users', 'collab_yes' => 'user-check', 'collab_no' => 'user-x', 'collab_sent' => 'send',
         'comment' => 'message-square', 'reply' => 'message-square',
-        'ad_inquiry' => 'megaphone', 'comment_report' => 'triangle-alert',
+        'ad_inquiry' => 'megaphone', 'contact_msg' => 'mail', 'comment_report' => 'triangle-alert',
         'forum_reply' => 'message-square', 'forum_answer' => 'message-square', 'forum_report' => 'triangle-alert',
     ];
 

@@ -1,10 +1,10 @@
 <?php /** @var ?array $pkg; @var array $old; @var array $errors; @var ?array $ad; @var list<string> $topics */
 $fe = fn(string $k) => empty($errors[$k]) ? '' : '<p class="field-error">' . e($errors[$k]) . '</p>';
 ?>
-<section class="section"><div class="wrap narrow-md">
-  <p class="pf-back"><a href="/advertise">‹ <?= e(t('nav.advertise')) ?></a></p>
-  <h1 class="h-md"><?= e(t('adv.contact_title')) ?></h1>
-  <p class="muted"><?= e(t('adv.contact_intro')) ?></p>
+<?php \App\Core\View::partial('partials/page_head', ['heading' => t('adv.contact_title'), 'sub' => t('adv.contact_intro'), 'eyebrow' => t('adv.eyebrow'), 'icon' => 'megaphone',
+  'crumbs' => [[t('nav.advertise'), '/advertise'], [t('adv.contact_title'), null]], 'width' => 'narrow-md']); ?>
+<section class="section after-page-hero">
+  <div class="wrap narrow-md">
   <?php if ($ad): ?><div class="alert alert-info" role="note"><?= icon('info') ?><span><?= e(t('adv.about_ad', ['title' => $ad['title'], 'sponsor' => $ad['sponsor_name']])) ?></span></div><?php endif; ?>
   <?php if ($pkg): ?><div class="alert alert-info" role="note"><?= icon('info') ?><span><?= e(t('adv.about_pkg', ['pkg' => \App\Controllers\AdvertiseController::packageLabel($pkg)])) ?></span></div><?php endif; ?>
   <form method="post" action="/advertise/contact" class="form card pad" novalidate>

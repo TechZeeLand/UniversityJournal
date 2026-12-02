@@ -60,7 +60,7 @@ final class Pages
             'university_name' => university_name(),
             'university_url' => university_url(),
             'university_link' => university_url() !== '' ? '[' . str_replace(['[', ']'], '', university_name()) . '](' . university_url() . ')' : '',
-            'contact_email' => trim((string) setting('contact_email', '')),
+            'contact_email' => ContactEmails::address('general'),
             'contact_phone' => trim((string) setting('contact_phone', '')),
             'contact_address' => trim(preg_replace('/\s*\R\s*/u', ', ', (string) setting('contact_address', '')) ?? ''),
             'year' => date('Y'),

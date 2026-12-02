@@ -98,7 +98,7 @@ final class AdvertiseController
         }
         if ($errors) { self::renderForm($in, $errors, $adId, $pkg); return; }
 
-        $to = trim((string) setting('ads_contact_email', ''));
+        $to = \App\Services\ContactEmails::address('advertising');
         $mail = 'saved';
         DB::exec(
             'INSERT INTO ad_inquiries (name, email, phone, organization, topic, ad_id, package_label, message, ip_hash, mail_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -135,7 +135,7 @@ final class AdvertiseController
                           WHERE $where ORDER BY q.id DESC LIMIT 200");
         View::render('portal/inquiries', [
             'title' => t('adv.inq_title'), 'actor' => $actor, 'rows' => $rows, 'filter' => $filter,
-            'mailOn' => Mailer::configured() && trim((string) setting('ads_contact_email', '')) !== '',
+            'mailOn' => Mailer::configured() && \App\Services\ContactEmails::address('advertising') !== '',
         ]);
     }
 

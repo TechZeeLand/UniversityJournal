@@ -75,17 +75,15 @@ $card = function (array $row, bool $isOpening, int $depth) use (&$card, &$byPare
 <?php
 };
 ?>
-<section class="section">
-  <div class="wrap narrow-lg">
-    <p class="crumbs small"><a href="/community"><?= e(t('nav.community')) ?></a> › <a href="/community/c/<?= e($t['cat_slug']) ?>"><?= e(Forum::name($t)) ?></a></p>
-    <h1 class="h-md forum-title">
+<?php ob_start(); ?>
       <?php if ((int) $t['is_pinned'] === 1): ?><span class="badge badge-ok"><?= icon('bookmark') ?> <?= e(t('forum.pinned')) ?></span> <?php endif; ?>
       <?php if ($t['status'] === 'locked'): ?><span class="badge"><?= icon('lock') ?> <?= e(t('forum.locked')) ?></span> <?php endif; ?>
       <?php if ($hidden): ?><span class="badge badge-warn"><?= e(t('forum.hidden')) ?></span> <?php endif; ?>
-      <?= e($t['title']) ?>
-    </h1>
-    <p class="muted small"><?= e(t('forum.thread_meta', ['r' => num((int) $t['reply_count']), 'v' => num((int) $t['view_count'])])) ?></p>
-
+      <span class="muted small"><?= e(t('forum.thread_meta', ['r' => num((int) $t['reply_count']), 'v' => num((int) $t['view_count'])])) ?></span>
+<?php $slot = ob_get_clean(); \App\Core\View::partial('partials/page_head', ['heading' => $t['title'], 'eyebrow' => t('nav.community'), 'icon' => 'message-square', 'width' => 'narrow-lg',
+  'crumbs' => [[t('nav.community'), '/community'], [Forum::name($t), '/community/c/' . $t['cat_slug']]], 'slot' => $slot]); ?>
+<section class="section after-page-hero">
+  <div class="wrap narrow-lg">
     <?php if ($hidden): ?><div class="alert alert-warn" role="status"><?= icon('triangle-alert') ?><span><?= e(t('forum.hidden_note')) ?></span></div><?php endif; ?>
 
     <?php if ($staff): ?>

@@ -4,18 +4,12 @@ use App\Core\View;
 use App\Services\Forum;
 $canPost = $cu !== null;
 ?>
-<section class="section">
-  <div class="wrap">
-    <div class="forum-head">
-      <div>
-        <h1 class="h-lg"><?= e(t('nav.community')) ?></h1>
-        <p class="muted"><?= e(t('forum.intro')) ?></p>
-      </div>
-      <p class="actions">
+<?php ob_start(); ?>
         <?php if ($canPost): ?><a class="btn btn-primary" href="/community/new"><?= icon('plus') ?> <?= e(t('forum.new')) ?></a>
         <?php else: ?><a class="btn btn-primary" href="/login?next=<?= rawurlencode('/community/new') ?>"><?= e(t('forum.signin_to_post')) ?></a><?php endif; ?>
-      </p>
-    </div>
+<?php $actions = ob_get_clean(); \App\Core\View::partial('partials/page_head', ['heading' => t('nav.community'), 'sub' => t('forum.intro'), 'icon' => 'message-square', 'actions' => $actions]); ?>
+<section class="section after-page-hero">
+  <div class="wrap">
     <form class="forum-search" method="get" action="/community" role="search">
       <label class="sr-only" for="fq"><?= e(t('forum.search')) ?></label>
       <input id="fq" type="search" name="q" value="<?= e($q) ?>" placeholder="<?= e(t('forum.search')) ?>" maxlength="80">

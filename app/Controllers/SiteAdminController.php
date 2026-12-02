@@ -149,7 +149,7 @@ final class SiteAdminController
             foreach (Menus::all($loc) as $r) $existing[(int) $r['id']] = $loc;
         }
 
-        $rows = ['header' => [], 'footer' => []];
+        $rows = ['header' => [], 'footer' => [], 'legal' => []];
         $errors = [];
         $deletes = [];
         foreach ($posted as $key => $r) {
@@ -207,6 +207,79 @@ final class SiteAdminController
         Audit::log('menus.updated', null, count($deletes) . ' removed');
         Flash::add('ok', t('menus.saved'));
         redirect('/tech/menus');
+    }
+
+    // ---- emails by purpose ---------------------------------------------------------------------
+
+    public static function emails(): void
+    {
+        $actor = self::actor();
+        $rows = [];
+        foreach (\App\Services\ContactEmails::all() as $r) {
+            $rows[] = ['key' => (string) $r['id'], 'purpose' => (string) $r['purpose'], 'label_en' => (string) $r['label_en'], 'label_bn' => (string) $r['label_bn'],
+                       'email' => (string) $r['email'], 'show_public' => (int) $r['show_public'], 'in_form' => (int) $r['in_form'], 'sort_order' => (int) $r['sort_order']];
+        }
+        for ($i = 1; $i <= 3; $i++) $rows[] = ['key' => 'n' . $i, 'purpose' => '', 'label_en' => '', 'label_bn' => '', 'email' => '', 'show_public' => 1, 'in_form' => 1, 'sort_order' => 900 + $i];
+        View::render('tech/emails', ['title' => t('emails.title'), 'actor' => $actor, 'rows' => $rows, 'errors' => []]);
+    }
+
+    public static function emailsSave(): void
+    {
+        $actor = self::actor();
+        $posted = isset($_POST['e']) && is_array($_POST['e']) ? $_POST['e'] : [];
+        $existing = [];
+        foreach (\App\Services\ContactEmails::all() as $r) $existing[(int) $r['id']] = (string) $r['purpose'];
+        $rows = [];
+        $errors = [];
+        $deletes = [];
+        foreach ($posted as $key => $r) {
+            $key = (string) $key;
+            if (!is_array($r) || preg_match('/^(\d{1,9}|n\d{1,2})$/', $key) !== 1) continue;
+            $isNew = $key[0] === 'n';
+            if (!$isNew && !isset($existing[(int) $key])) continue;
+            $row = [
+                'key' => $key, 'purpose' => $isNew ? '' : $existing[(int) $key],
+                'label_en' => mb_substr(trim((string) ($r['label_en'] ?? '')), 0, 80), 'label_bn' => mb_substr(trim((string) ($r['label_bn'] ?? '')), 0, 80),
+                'email' => mb_substr(trim((string) ($r['email'] ?? '')), 0, 190),
+                'show_public' => (($r['public'] ?? '') === '1') ? 1 : 0, 'in_form' => (($r['form'] ?? '') === '1') ? 1 : 0,
+                'sort_order' => max(0, min(100000, (int) ($r['sort'] ?? 0))),
+            ];
+            if ($isNew && $row['label_en'] === '' && $row['email'] === '') { $rows[] = $row; continue; }
+            $fixed = in_array($row['purpose'], ['general', 'advertising'], true);
+            if (!$isNew && !$fixed && (($r['delete'] ?? '') === '1')) { $deletes[] = (int) $key; continue; }
+            if ($row['label_en'] === '') $errors[$key]['label_en'] = t('set.err_required');
+            if ($row['email'] !== '' && filter_var($row['email'], FILTER_VALIDATE_EMAIL) === false) $errors[$key]['email'] = t('set.err_email');
+            $rows[] = $row;
+        }
+        $used = count(array_filter($rows, fn($r) => $r['label_en'] !== '' || $r['email'] !== ''));
+        if ($used > \App\Services\ContactEmails::MAX_ROWS) $errors['_all'] = t('menus.err_max', ['max' => \App\Services\ContactEmails::MAX_ROWS]);
+        if ($errors) {
+            http_response_code(422);
+            View::render('tech/emails', ['title' => t('emails.title'), 'actor' => $actor, 'rows' => $rows, 'errors' => $errors]);
+            return;
+        }
+        $pdo = DB::pdo();
+        $pdo->beginTransaction();
+        try {
+            foreach ($deletes as $id) DB::exec('DELETE FROM contact_emails WHERE id = ?', [$id]);
+            foreach ($rows as $r) {
+                if ($r['key'][0] === 'n') {
+                    if ($r['label_en'] === '' && $r['email'] === '') continue;
+                    DB::exec('INSERT INTO contact_emails (purpose, label_en, label_bn, email, show_public, in_form, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                        ['x' . bin2hex(random_bytes(6)), $r['label_en'], nn($r['label_bn']), $r['email'], $r['show_public'], $r['in_form'], $r['sort_order']]);
+                } else {
+                    DB::exec('UPDATE contact_emails SET label_en = ?, label_bn = ?, email = ?, show_public = ?, in_form = ?, sort_order = ? WHERE id = ?',
+                        [$r['label_en'], nn($r['label_bn']), $r['email'], $r['show_public'], $r['in_form'], $r['sort_order'], (int) $r['key']]);
+                }
+            }
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
+        Audit::log('emails.updated', null, count($deletes) . ' removed');
+        Flash::add('ok', t('emails.saved'));
+        redirect('/tech/emails');
     }
 
     // ---- interface texts -----------------------------------------------------------------------

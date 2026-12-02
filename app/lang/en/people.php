@@ -1,6 +1,6 @@
 <?php
 return [
-  'profile.f.gender' => 'Gender', 'profile.f.batch' => 'Batch', 'profile.f.phone' => 'Phone',
+  'profile.f.gender' => 'Gender', 'profile.f.batch' => 'Batch', 'profile.f.phone' => 'Phone', 'profile.f.whatsapp' => 'WhatsApp number', 'profile.f.signal_no' => 'Signal number', 'profile.num_hint' => 'With the country code, for example +8801712345678.',
   'gender.male' => 'Male', 'gender.female' => 'Female',
   'users.sec_account' => 'Account', 'users.sec_person' => 'About the person', 'users.sec_academic' => 'University details', 'users.sec_contact' => 'Contact',
   'users.note_student' => 'Student: needs department, session, batch and gender. They can write, comment and get a public profile page.',

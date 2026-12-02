@@ -38,22 +38,6 @@ $wire = array_slice($latest, 6);
   </div>
 </section>
 
-<?php if (setting('home_show_features', '1') === '1'): ?>
-<section class="section">
-  <div class="wrap">
-    <h2 class="section-title"><?= e(t('feat.title')) ?></h2>
-    <div class="grid">
-      <?php foreach ($features as [$k, $default]): ?>
-        <article class="card feature">
-          <span class="card-icon"><?= icon((string) setting('home_icon_' . $k, $default)) ?></span>
-          <h3><?= e(t("feat.$k.t")) ?></h3>
-          <p class="muted"><?= e(t("feat.$k.d")) ?></p>
-        </article>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
-<?php endif; ?>
 
 <?php if (!empty($ads)): ?>
 <section class="section"><div class="wrap"><div class="sponsored" aria-label="<?= e(t('ads.title_public')) ?>">
@@ -132,6 +116,23 @@ $wire = array_slice($latest, 6);
       </div>
       <p class="center more-link"><a class="btn btn-ghost" href="/explore"><?= e(t('home.all')) ?> <?= icon('arrow-right') ?></a></p>
     <?php endif; ?>
+  </div>
+</section>
+<?php endif; ?>
+
+<?php if (setting('home_show_features', '1') === '1'): ?>
+<section class="section">
+  <div class="wrap">
+    <h2 class="section-title"><?= e(t('feat.title')) ?></h2>
+    <div class="grid">
+      <?php foreach ($features as [$k, $default]): ?>
+        <article class="card feature">
+          <span class="card-icon"><?= icon((string) setting('home_icon_' . $k, $default)) ?></span>
+          <h3><?= e(t("feat.$k.t")) ?></h3>
+          <p class="muted"><?= e(t("feat.$k.d")) ?></p>
+        </article>
+      <?php endforeach; ?>
+    </div>
   </div>
 </section>
 <?php endif; ?>

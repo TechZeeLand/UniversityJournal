@@ -19,7 +19,7 @@ final class Push
         'art_publish' => 'work', 'art_changes' => 'work', 'art_reject' => 'work', 'rev_approve' => 'work', 'rev_changes' => 'work', 'rev_reject' => 'work',
         'collab_inv' => 'work', 'collab_yes' => 'work', 'collab_no' => 'work',
         'comment' => 'social', 'reply' => 'social', 'forum_reply' => 'social', 'forum_answer' => 'social',
-        'art_submitted' => 'staff', 'rev_submitted' => 'staff', 'ad_inquiry' => 'staff', 'comment_report' => 'staff', 'forum_report' => 'staff',
+        'art_submitted' => 'staff', 'rev_submitted' => 'staff', 'ad_inquiry' => 'staff', 'contact_msg' => 'staff', 'comment_report' => 'staff', 'forum_report' => 'staff',
     ];
 
     /** Push services we are willing to contact (a person's browser tells us the address, so it must not be able to point us elsewhere). */
@@ -125,7 +125,7 @@ final class Push
         if (isset($cache[$aud])) return $cache[$aud];
         $v = self::vapid();
         if ($v === null) return null;
-        $mail = trim((string) setting('contact_email', ''));
+        $mail = ContactEmails::address('general');
         $sub = filter_var($mail, FILTER_VALIDATE_EMAIL) ? 'mailto:' . $mail : rtrim(abs_url('/'), '/');
         $head = self::b64u('{"typ":"JWT","alg":"ES256"}');
         $claims = self::b64u((string) json_encode(['aud' => $aud, 'exp' => time() + 43200, 'sub' => $sub], JSON_UNESCAPED_SLASHES));

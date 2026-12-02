@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AnalyticsController, PushController, CommunityController, AnnouncementController, NotificationController, PaletteController, PwaController, AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
+use App\Controllers\{ContactController, AnalyticsController, PushController, CommunityController, AnnouncementController, NotificationController, PaletteController, PwaController, AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
 use App\Core\{DB, I18n, Theme, View};
 
 /** @var App\Core\Router $router */
@@ -194,6 +194,8 @@ $router->post('/tech/pages', [SiteAdminController::class, 'pageCreate']);
 $router->get('/tech/pages/{id}', [SiteAdminController::class, 'pageEdit']);
 $router->post('/tech/pages/{id}', [SiteAdminController::class, 'pageUpdate']);
 $router->post('/tech/pages/{id}/delete', [SiteAdminController::class, 'pageDelete']);
+$router->get('/tech/emails', [SiteAdminController::class, 'emails']);
+$router->post('/tech/emails', [SiteAdminController::class, 'emailsSave']);
 $router->get('/tech/menus', [SiteAdminController::class, 'menus']);
 $router->post('/tech/menus', [SiteAdminController::class, 'menusSave']);
 $router->get('/tech/texts', [SiteAdminController::class, 'textsIndex']);
@@ -304,6 +306,10 @@ $router->get('/departments', [PublicController::class, 'departments']);
 $router->get('/advertise', [AdvertiseController::class, 'show']);
 $router->get('/advertise/contact', [AdvertiseController::class, 'form']);
 $router->post('/advertise/contact', [AdvertiseController::class, 'send']);
+$router->post('/contact', [ContactController::class, 'send']);
+$router->get('/moderator/messages', [ContactController::class, 'messages']);
+$router->post('/moderator/messages/{id}/status', [ContactController::class, 'status']);
+$router->post('/moderator/messages/{id}/delete', [ContactController::class, 'delete']);
 $router->get('/ads.txt', fn() => \App\Services\Gads::adsTxt());
 foreach (['collections'] as $slug) {
     $router->get('/' . $slug, fn() => View::render('pages/soon', ['title' => t('nav.' . $slug)]));

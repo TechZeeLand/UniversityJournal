@@ -7,7 +7,7 @@ use App\Core\{DB, I18n};
 /** Header and footer links, edited in Tech portal > Site content > Menus. */
 final class Menus
 {
-    public const LOCATIONS = ['header', 'footer'];
+    public const LOCATIONS = ['header', 'footer', 'legal'];
     public const MAX_PER_LOCATION = 12;
     private static array $cache = [];
 

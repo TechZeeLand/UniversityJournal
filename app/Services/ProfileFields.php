@@ -14,13 +14,13 @@ final class ProfileFields
 {
     /** Every detail that can appear on a public page, in display order. */
     public const PUBLIC = ['uid', 'full_name', 'full_name_bn', 'department_id', 'academic_session', 'batch', 'designation',
-                           'bio', 'interests', 'links', 'email', 'phone', 'address', 'blood_group', 'father_name', 'mother_name'];
+                           'bio', 'interests', 'links', 'email', 'phone', 'whatsapp', 'signal_no', 'address', 'blood_group', 'father_name', 'mother_name'];
     /** Details a person can fill in, per role (name, department, bio, interests, links, email are in the form for everybody). */
     public const EXTRA = [
-        'student'    => ['batch', 'phone', 'address', 'blood_group', 'father_name', 'mother_name'],
-        'teacher'    => ['phone', 'address', 'blood_group', 'father_name', 'mother_name'],
-        'moderator'  => ['batch', 'phone', 'address', 'blood_group', 'father_name', 'mother_name'],
-        'tech_admin' => ['phone'],
+        'student'    => ['batch', 'phone', 'whatsapp', 'signal_no', 'address', 'blood_group', 'father_name', 'mother_name'],
+        'teacher'    => ['phone', 'whatsapp', 'signal_no', 'address', 'blood_group', 'father_name', 'mother_name'],
+        'moderator'  => ['batch', 'phone', 'whatsapp', 'signal_no', 'address', 'blood_group', 'father_name', 'mother_name'],
+        'tech_admin' => ['phone', 'whatsapp', 'signal_no'],
     ];
     public const BLOOD = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
@@ -95,6 +95,10 @@ final class ProfileFields
         $add('email', $email, 'mail', filter_var($email, FILTER_VALIDATE_EMAIL) ? 'mailto:' . $email : null);
         $phone = (string) ($row['phone'] ?? '');
         $add('phone', $phone, 'phone', preg_match('/^\+?[0-9][0-9 \-]{6,28}$/', $phone) === 1 ? 'tel:' . preg_replace('/[^0-9+]/', '', $phone) : null);
+        $wa = (string) ($row['whatsapp'] ?? '');
+        $add('whatsapp', $wa, 'whatsapp', Socials::whatsappUrl($wa) ?: null);
+        $sg = (string) ($row['signal_no'] ?? '');
+        $add('signal_no', $sg, 'signal', Socials::signalUrl($sg) ?: null);
         $add('address', (string) ($row['address'] ?? ''), 'map-pin');
         $add('blood_group', (string) ($row['blood_group'] ?? ''), 'droplet');
         $add('father_name', (string) ($row['father_name'] ?? ''), 'user');

@@ -9,20 +9,20 @@ use App\Core\{Audit, Fonts, Settings, Theme};
  * whole tab is saved or rejected together. New tabs are added here.
  * Labels and hints come from the language files: set.<key> and (optional) set.<key>.hint, tab titles from settings.tab.<group>.
  * A field may carry 'heading' => 'set.h.xxx' to print a small heading above it.
- * Field types: text, textarea, int, select, bool, url, link (site path or web address), email, color, font, weights, icon, checks, secret (write-only).
+ * Field types: text, textarea, phone, int, select, bool, url, link (site path or web address), email, color, font, weights, icon, checks, secret (write-only).
  * The sign-in ID system (`id_mode`) and the logo/icon uploads have their own guarded forms and are not listed here.
  */
 final class TechSettings
 {
-    public const PROFILE_FIELDS_STUDENT = ['full_name', 'full_name_bn', 'gender', 'department_id', 'academic_session', 'batch', 'phone', 'address', 'blood_group', 'father_name', 'mother_name', 'bio', 'interests', 'links', 'photo_path'];
-    public const PROFILE_FIELDS_TEACHER = ['full_name', 'full_name_bn', 'gender', 'department_id', 'designation', 'phone', 'address', 'blood_group', 'father_name', 'mother_name', 'bio', 'interests', 'links', 'photo_path'];
+    public const PROFILE_FIELDS_STUDENT = ['full_name', 'full_name_bn', 'gender', 'department_id', 'academic_session', 'batch', 'phone', 'whatsapp', 'signal_no', 'address', 'blood_group', 'father_name', 'mother_name', 'bio', 'interests', 'links', 'photo_path'];
+    public const PROFILE_FIELDS_TEACHER = ['full_name', 'full_name_bn', 'gender', 'department_id', 'designation', 'phone', 'whatsapp', 'signal_no', 'address', 'blood_group', 'father_name', 'mother_name', 'bio', 'interests', 'links', 'photo_path'];
 
     /** @return array<string, array{icon:string, fields:list<array<string,mixed>>}> */
     public static function groups(): array
     {
         $social = [];
-        foreach (['facebook', 'x', 'youtube', 'instagram', 'linkedin', 'github', 'telegram'] as $n) {
-            $social[] = ['key' => 'social_' . $n, 'type' => 'url', 'max_len' => 255, 'default' => '', 'grp' => 'contact'];
+        foreach (array_keys(Socials::NETWORKS) as $n) {
+            $social[] = ['key' => 'social_' . $n, 'type' => in_array($n, Socials::PHONE_NETWORKS, true) ? 'phone' : 'url', 'max_len' => in_array($n, Socials::PHONE_NETWORKS, true) ? 30 : 255, 'default' => '', 'grp' => 'contact'];
         }
         $social[0]['heading'] = 'set.h.social';
 
@@ -52,6 +52,16 @@ final class TechSettings
                 ['key' => 'credit_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'general', 'heading' => 'set.h.credit'],
                 ['key' => 'credit_name', 'type' => 'text', 'max_len' => 60, 'default' => 'TechZeeLand', 'grp' => 'general'],
                 ['key' => 'credit_url', 'type' => 'url', 'max_len' => 255, 'default' => 'https://github.com/TechZeeLand', 'grp' => 'general'],
+            ]],
+            'layout' => ['icon' => 'layout-dashboard', 'fields' => [
+                ['key' => 'header_sticky', 'type' => 'bool', 'default' => '1', 'grp' => 'layout', 'heading' => 'set.h.header'],
+                ['key' => 'footer_show_more', 'type' => 'bool', 'default' => '1', 'grp' => 'layout', 'heading' => 'set.h.footer_cols'],
+                ['key' => 'footer_show_socials', 'type' => 'bool', 'default' => '1', 'grp' => 'layout'],
+                ['key' => 'footer_show_legal', 'type' => 'bool', 'default' => '1', 'grp' => 'layout'],
+                ['key' => 'footer_about', 'type' => 'textarea', 'max_len' => 240, 'default' => '', 'grp' => 'layout', 'heading' => 'set.h.footer_text'],
+                ['key' => 'footer_about_bn', 'type' => 'textarea', 'max_len' => 240, 'default' => '', 'grp' => 'layout'],
+                ['key' => 'footer_show_source', 'type' => 'bool', 'default' => '1', 'grp' => 'layout', 'heading' => 'set.h.footer_bottom'],
+                ['key' => 'footer_show_install', 'type' => 'bool', 'default' => '1', 'grp' => 'layout'],
             ]],
             'colors' => ['icon' => 'palette', 'fields' => [
                 ['key' => 'brand_primary', 'type' => 'color', 'default' => Theme::DEFAULT_PRIMARY, 'grp' => 'colors', 'heading' => 'set.h.colors_main'],
@@ -93,7 +103,8 @@ final class TechSettings
                 ['key' => 'explore_per_page', 'type' => 'int', 'min' => 6, 'max' => 48, 'default' => '12', 'grp' => 'home'],
             ], $homeIcons)],
             'contact' => ['icon' => 'mail', 'fields' => array_merge([
-                ['key' => 'contact_email', 'type' => 'email', 'default' => '', 'grp' => 'contact'],
+                ['key' => 'contact_form_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'contact', 'heading' => 'set.h.contact_form'],
+                ['key' => 'contact_form_per_hour', 'type' => 'int', 'min' => 1, 'max' => 20, 'default' => '3', 'grp' => 'contact'],
                 ['key' => 'contact_phone', 'type' => 'text', 'max_len' => 40, 'default' => '', 'grp' => 'contact'],
                 ['key' => 'contact_address', 'type' => 'textarea', 'max_len' => 300, 'default' => '', 'grp' => 'contact'],
             ], $social)],
@@ -134,7 +145,6 @@ final class TechSettings
                 ['key' => 'ads_explore_count', 'type' => 'int', 'min' => 0, 'max' => 4, 'default' => '1', 'grp' => 'ads'],
                 ['key' => 'ads_article_count', 'type' => 'int', 'min' => 0, 'max' => 4, 'default' => '1', 'grp' => 'ads'],
                 ['key' => 'ads_inquiry_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'ads', 'heading' => 'set.h.ads_contact'],
-                ['key' => 'ads_contact_email', 'type' => 'email', 'default' => '', 'grp' => 'ads'],
                 ['key' => 'ads_contact_phone', 'type' => 'text', 'max_len' => 30, 'default' => '', 'grp' => 'ads'],
                 ['key' => 'ads_inquiry_per_hour', 'type' => 'int', 'min' => 1, 'max' => 20, 'default' => '3', 'grp' => 'ads'],
                 ['key' => 'advertise_show_ads', 'type' => 'bool', 'default' => '1', 'grp' => 'ads', 'heading' => 'set.h.advertise_page'],
@@ -378,6 +388,9 @@ final class TechSettings
                     if ($v === '' ? !empty($f['required']) : (mb_strlen($v) > $f['max_len'] || !Menus::validUrl($v))) {
                         $errors[$k] = t('set.err_link');
                     }
+                    break;
+                case 'phone':
+                    if (!Socials::validPhone($v)) $errors[$k] = t('set.err_phone');
                     break;
                 case 'email':
                     if ($v !== '' && (mb_strlen($v) > 190 || filter_var($v, FILTER_VALIDATE_EMAIL) === false)) $errors[$k] = t('set.err_email');

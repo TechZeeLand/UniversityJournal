@@ -79,7 +79,7 @@ return [
 
   // menus
   'menus.title' => 'Menus', 'menus.intro' => 'Links in the header and the footer. Lower order numbers come first. Fill a spare row at the bottom to add a link; tick Remove to delete one.',
-  'menus.header' => 'Header menu', 'menus.footer' => 'Footer menu',
+  'menus.header' => 'Header menu', 'menus.footer' => 'Footer menu ("More" column)',
   'menus.label_en' => 'Label (English)', 'menus.label_bn' => 'Label (Bangla)', 'menus.url' => 'Link', 'menus.order' => 'Order', 'menus.show' => 'Show', 'menus.remove' => 'Remove',
   'menus.new_ph' => 'New link', 'menus.saved' => 'Menus saved.', 'menus.err_max' => 'At most {max} links in this menu.',
 

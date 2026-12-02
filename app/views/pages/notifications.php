@@ -1,16 +1,13 @@
 <?php /** @var list<array> $rows @var int $total @var int $per @var int $page @var bool $only @var int $unread @var ?array $push */ ?>
-<section class="section">
-  <div class="wrap narrow">
-    <div class="notif-head">
-      <h1 class="h-md"><?= icon('bell') ?> <?= e(t('notif.title')) ?><?php if ($unread > 0): ?> <span class="badge badge-ok"><?= e(t('notif.unread_n', ['n' => num($unread)])) ?></span><?php endif; ?></h1>
-      <div class="notif-actions">
+<?php ob_start(); ?>
         <?php if ($unread > 0): ?>
           <form method="post" action="/notifications/read-all" class="inline"><?= \App\Core\Csrf::field() ?><input type="hidden" name="f" value="<?= $only ? 'unread' : '' ?>"><button class="btn btn-ghost btn-sm" type="submit"><?= icon('check-double') ?> <?= e(t('notif.mark_all')) ?></button></form>
         <?php endif; ?>
         <form method="post" action="/notifications/clear-read" class="inline"><?= \App\Core\Csrf::field() ?><input type="hidden" name="f" value="<?= $only ? 'unread' : '' ?>"><button class="btn btn-ghost btn-sm" type="submit"><?= icon('trash') ?> <?= e(t('notif.clear_read')) ?></button></form>
-      </div>
-    </div>
-    <p class="lead"><?= e(t('notif.sub')) ?></p>
+<?php $actions = ob_get_clean();
+\App\Core\View::partial('partials/page_head', ['heading' => t('notif.title') . ($unread > 0 ? ' · ' . t('notif.unread_n', ['n' => num($unread)]) : ''), 'sub' => t('notif.sub'), 'icon' => 'bell', 'actions' => $actions, 'width' => 'narrow']); ?>
+<section class="section after-page-hero">
+  <div class="wrap narrow">
     <?php if (!empty($push) && $push['key'] !== ''): \App\Core\View::partial('partials/push_card', ['push' => $push]); endif; ?>
     <p class="filter-links">
       <a class="btn btn-sm <?= $only ? 'btn-ghost' : 'btn-primary' ?>" href="/notifications"><?= e(t('notif.all')) ?></a>

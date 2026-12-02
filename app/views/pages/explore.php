@@ -18,10 +18,7 @@ if ($f['period'] !== '') $active[] = [t('explore.period_' . $f['period']), $qs([
 if ($f['from'] !== '') $active[] = [t('explore.from') . ' ' . $f['from'], $qs(['from' => ''])];
 if ($f['to'] !== '') $active[] = [t('explore.to') . ' ' . $f['to'], $qs(['to' => ''])];
 ?>
-<section class="page-hero">
-  <div class="wrap">
-    <h1 class="h-md"><?= e(t('explore.title')) ?></h1>
-    <p class="lead"><?= e(t('explore.sub')) ?></p>
+<?php ob_start(); ?>
     <form method="get" action="/explore" class="explore-form" role="search" data-autosubmit data-live="grid">
       <?php if ($f['tag'] !== ''): ?><input type="hidden" name="tag" value="<?= e($f['tag']) ?>"><?php endif; ?>
       <?php if (!empty($f['author'])): ?><input type="hidden" name="author" value="<?= (int) $f['author'] ?>"><?php endif; ?>
@@ -63,8 +60,7 @@ if ($f['to'] !== '') $active[] = [t('explore.to') . ' ' . $f['to'], $qs(['to' =>
           <a class="btn btn-ghost btn-sm" href="/explore"><?= e(t('explore.reset')) ?></a></div>
       </details>
     </form>
-  </div>
-</section>
+<?php $slot = ob_get_clean(); \App\Core\View::partial('partials/page_head', ['heading' => t('explore.title'), 'sub' => t('explore.sub'), 'slot' => $slot]); ?>
 
 <section class="section tight" id="explore-results">
   <div class="wrap">

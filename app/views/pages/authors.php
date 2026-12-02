@@ -1,8 +1,7 @@
 <?php use App\Services\PublicUrl; ?>
-<section class="section">
+<?php \App\Core\View::partial('partials/page_head', ['heading' => t('pub.authors_title'), 'sub' => t('pub.authors_sub')]); ?>
+<section class="section after-page-hero">
   <div class="wrap">
-    <h1 class="h-md"><?= e(t('pub.authors_title')) ?></h1>
-    <p class="lead"><?= e(t('pub.authors_sub')) ?></p>
     <form method="get" action="/authors" class="filters toolbar" role="search">
       <div class="filters">
         <input type="search" name="q" value="<?= e($q) ?>" placeholder="<?= e(t('pub.search')) ?>" aria-label="<?= e(t('pub.search')) ?>">

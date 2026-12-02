@@ -165,6 +165,24 @@ $designations = \App\Services\Profile::lines('designations_list');
         <?= $vis('phone') ?>
       </div>
       <?php endif; ?>
+      <?php if ($has('whatsapp')): ?>
+      <div class="field">
+        <label for="whatsapp"><?= e(t('profile.f.whatsapp')) ?><?= $req('whatsapp') ?></label>
+        <input id="whatsapp" name="whatsapp" type="tel" maxlength="30" inputmode="tel" value="<?= e($old['whatsapp'] ?? '') ?>" placeholder="+8801XXXXXXXXX">
+        <p class="field-hint"><?= e(t('profile.num_hint')) ?></p>
+        <?= $fe('whatsapp') ?>
+        <?= $vis('whatsapp') ?>
+      </div>
+      <?php endif; ?>
+      <?php if ($has('signal_no')): ?>
+      <div class="field">
+        <label for="signal_no"><?= e(t('profile.f.signal_no')) ?><?= $req('signal_no') ?></label>
+        <input id="signal_no" name="signal_no" type="tel" maxlength="30" inputmode="tel" value="<?= e($old['signal_no'] ?? '') ?>" placeholder="+8801XXXXXXXXX">
+        <p class="field-hint"><?= e(t('profile.num_hint')) ?></p>
+        <?= $fe('signal_no') ?>
+        <?= $vis('signal_no') ?>
+      </div>
+      <?php endif; ?>
       <?php if ($has('address')): ?>
       <div class="field">
         <label for="address"><?= e(t('profile.f.address')) ?><?= $req('address') ?></label>

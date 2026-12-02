@@ -9,7 +9,7 @@ use App\Core\Csrf;
     <p class="muted"><?= e(t('menus.intro')) ?></p>
     <form method="post" action="/tech/menus" class="form" novalidate>
       <?= Csrf::field() ?>
-      <?php foreach (['header', 'footer'] as $loc): ?>
+      <?php foreach (\App\Services\Menus::LOCATIONS as $loc): ?>
         <div class="card pad">
           <h2 class="h-sm first"><?= e(t('menus.' . $loc)) ?></h2>
           <?php if (!empty($errors['_' . $loc])): ?><p class="field-error" role="alert"><?= e($errors['_' . $loc]) ?></p><?php endif; ?>

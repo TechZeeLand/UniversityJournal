@@ -73,7 +73,7 @@ return [
   'pages.help_tokens' => 'এগুলো আপনাআপনি বসে: {{site_name}}, {{university_name}}, {{contact_email}}, {{contact_phone}}, {{contact_address}}, {{year}}। মান খালি থাকলে সেই লাইন বাদ যায়।',
 
   'menus.title' => 'মেনু', 'menus.intro' => 'হেডার ও ফুটারের লিংক। ছোট ক্রম-সংখ্যা আগে আসে। নতুন লিংক যোগ করতে নিচের ফাঁকা সারি পূরণ করুন; মুছতে "সরান" টিক দিন।',
-  'menus.header' => 'হেডার মেনু', 'menus.footer' => 'ফুটার মেনু',
+  'menus.header' => 'হেডার মেনু', 'menus.footer' => 'ফুটার মেনু ("আরও" কলাম)',
   'menus.label_en' => 'লেবেল (ইংরেজি)', 'menus.label_bn' => 'লেবেল (বাংলা)', 'menus.url' => 'লিংক', 'menus.order' => 'ক্রম', 'menus.show' => 'দেখান', 'menus.remove' => 'সরান',
   'menus.new_ph' => 'নতুন লিংক', 'menus.saved' => 'মেনু সংরক্ষিত হয়েছে।', 'menus.err_max' => 'এই মেনুতে সর্বোচ্চ {max}টি লিংক থাকতে পারে।',
 

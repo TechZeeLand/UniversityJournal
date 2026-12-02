@@ -1,6 +1,6 @@
 <?php
 return [
-  'profile.f.gender' => 'লিঙ্গ', 'profile.f.batch' => 'ব্যাচ', 'profile.f.phone' => 'ফোন',
+  'profile.f.gender' => 'লিঙ্গ', 'profile.f.batch' => 'ব্যাচ', 'profile.f.phone' => 'ফোন', 'profile.f.whatsapp' => 'হোয়াটসঅ্যাপ নম্বর', 'profile.f.signal_no' => 'সিগন্যাল নম্বর', 'profile.num_hint' => 'দেশের কোডসহ, যেমন +8801712345678।',
   'gender.male' => 'পুরুষ', 'gender.female' => 'নারী',
   'users.sec_account' => 'অ্যাকাউন্ট', 'users.sec_person' => 'ব্যক্তির তথ্য', 'users.sec_academic' => 'বিশ্ববিদ্যালয়ের তথ্য', 'users.sec_contact' => 'যোগাযোগ',
   'users.note_student' => 'শিক্ষার্থী: বিভাগ, সেশন, ব্যাচ ও লিঙ্গ দরকার। তিনি লিখতে, মন্তব্য করতে এবং পাবলিক প্রোফাইল পেজ পেতে পারবেন।',

@@ -169,3 +169,24 @@ An open-source (GPL-3.0-or-later) article publishing platform for a university, 
 - The `uj_push` cookie (hash of the endpoint) identifies this browser's subscription; sign-out deletes it. Notification clicks go to `/notifications/{id}/go`.
 - Read statistics: `article_daily.est` holds estimated earlier reads (spread evenly from the publishing day, filled once by `Analytics::backfill()`); real reads stay in `views`.
 
+
+## Decisions added 2026-12-02 (eighteenth session: redesign, Phase 3A)
+- Redesign requests recorded (order): 3A header/footer/consistency, 3B remaining public pages + WhatsApp/Signal in profiles + several emails by purpose + Contact form, 3C cleaner author dashboard, 3D full admin portal redesign, 3E new magazine PDF. See PROGRESS.md.
+- All public pages share one heading (`partials/page_head.php`) and one accent pattern; new public pages must use it.
+- Header: signed-in people get search, bell and an account drawer (Dashboard, Reading list, Preferences with theme and language switches, Sign out with confirmation). No separate theme, language, saves, dashboard or sign-out buttons in the header when signed in.
+- Footer: four columns (brand + description, More, Socials, Legal), stacked on phones; university name and credit line at the bottom. Configurable in Tech (Header and footer tab, Menus incl. a new Legal menu, Contact and social).
+- WhatsApp and Signal are stored as phone numbers (with country code) and turned into chat links (`Socials` service); the same helper will serve people's profiles in 3B.
+- Home page order: hero, sponsored, latest articles, feature cards, Google ad slot, university card.
+
+## Decisions added 2026-12-02 (nineteenth session: Phase 3B)
+- Emails by purpose live in the `contact_emails` table (Tech > Site content > Emails): General contact, Advertising, Support, Press by default, custom purposes allowed. They replace the old `contact_email` and `ads_contact_email` settings (values migrated). Contact form messages go to the address of the chosen purpose and are kept in `contact_messages` (Moderator > Messages).
+- WhatsApp and Signal numbers are profile fields (`whatsapp`, `signal_no`) with the same visibility rules as the phone number.
+- Admin portals (Phase 3D) will use a left sidebar layout.
+
+- 2026-12-02 (twentieth session, Phase 3C): the author dashboard is now stats tiles + attention strip + recent articles + account side list.
+
+## Decisions added 2026-12-03 (twenty-first session: Phase 3D)
+- Moderator and Tech portals share ONE shell with a left sidebar (your answer of 2026-12-02). Navigation is defined once in `App\Services\AdminNav`; settings tabs are grouped into six categories there. Any new portal page must call `portal/_nav` so it gets the shell, and any new settings tab is added in `TechSettings` (it shows under "More" until it is put in a category in `AdminNav`).
+- The public footer and university bar are not shown inside the portals.
+- Sub-tab rows (Site content, University, Settings) were replaced by sidebar items.
+

@@ -1,6 +1,6 @@
 # University Journal: full summary
 
-Last updated: 2026-11-30 (twelfth session: Phase 1G-b notification bell, command palette, installable app; eleventh session: packages and prices table on the Advertise page, teacher-moderators under /teachers; tenth session: Phase 2C Advertise page, enquiries to a separate advertising email, Google Ads tab, moderator public pages; ninth session: titled links, cover colour, university presence; eighth session: Phase 2B profiles, see PROGRESS.md; earlier: seventh session Phase 2A; earlier: third session footer credit and Phase 1G-a). Status: Phase 1A built and deployed; Phases 1B, 1B+, 1E-a, 1C/1D first slice, 1E-a2 (email), 1E-b (security), your 5 requests of 2026-11-28 (footer, copy button, README, profile articles, editable colours) and Phase 1F (publishing extras) written, awaiting your build and test (no PHP in my sandbox, so only static checks were possible; `tools/static-lint.py` runs them).
+Last updated: 2026-12-03 (twenty-first session: Phase 3D left-sidebar admin portals; eighteenth session: Phase 3A redesign of header, footer and page headings; twelfth session: Phase 1G-b notification bell, command palette, installable app; eleventh session: packages and prices table on the Advertise page, teacher-moderators under /teachers; tenth session: Phase 2C Advertise page, enquiries to a separate advertising email, Google Ads tab, moderator public pages; ninth session: titled links, cover colour, university presence; eighth session: Phase 2B profiles, see PROGRESS.md; earlier: seventh session Phase 2A; earlier: third session footer credit and Phase 1G-a). Status: Phase 1A built and deployed; Phases 1B, 1B+, 1E-a, 1C/1D first slice, 1E-a2 (email), 1E-b (security), your 5 requests of 2026-11-28 (footer, copy button, README, profile articles, editable colours) and Phase 1F (publishing extras) written, awaiting your build and test (no PHP in my sandbox, so only static checks were possible; `tools/static-lint.py` runs them).
 
 ## 1. What the project is
 An article publishing site for your university where students and professors publish their work. It is a student initiative; university officials are not involved yet. Licence: **GPL-3.0-or-later** (open source). Code lives on GitHub (also the backup) and is deployed by pulling the repo into Docker through Portainer's repository option, like your other projects.
@@ -198,4 +198,14 @@ Built (untested): daily read numbers (`article_daily`, from the deploy day), "My
 
 ## 24. Seventeenth session, 2026-12-02: push notifications and two fixes
 Built (untested): browser notifications for everything the bell shows (card on the Notifications page with per-device on/off, test, and four choices; optional push with new announcements; Tech > Settings > Browser notifications tab; policies and README updated; migration 027). Fixes: the "My statistics" icon (now `bar-chart`, which exists in the icon set) and reads by period showing 0 (earlier reads are now spread as labelled estimates). This is the last planned feature; next is the all-over bug sweep in a new chat.
+
+
+
+## Redesign round (2026-12-02)
+Your requests: one consistent look on all public pages; new header (account drawer with Dashboard, theme/language switches and confirmed sign-out) and four-column footer, both configurable in the Tech portal; a cleaner author dashboard; a completely redone admin portal; a redesigned magazine PDF; cards below the articles on the home page; WhatsApp/Signal numbers in profiles and the university socials; several emails by purpose; a contact form. Phase 3A (header, footer, drawer, page headings, home order, university WhatsApp/Signal) is written and untested; 3B to 3E are next, in the order listed in PROGRESS.md.
+
+Phase 3B (contact form with emails by purpose, Messages list for moderators, WhatsApp/Signal in profiles, shared heading on the community thread page) is written and untested. Next: 3C author dashboard, 3D admin portals (left sidebar), 3E magazine PDF.
+
+## Update 2026-12-03: Phase 3D (admin portals)
+The moderator and Tech portals now use one layout with a left sidebar (groups: People, Content, Inbox, Growth, Tech, Site content, Settings in six categories, My account), live counters for open work, a filter box, breadcrumbs, a phone menu button, and redesigned overview pages. Written and lint-checked, awaiting your test. Next: Phase 3E magazine PDF redesign.
 
