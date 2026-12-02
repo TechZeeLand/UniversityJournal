@@ -1,6 +1,38 @@
 # Progress
 
-Last updated: 2026-12-02 (sixteenth session: Phase 2D analytics; fifteenth session: Phase 2C citations and references; fourteenth session: community discussions; thirteenth session: announcement pop-ups, live search, clickable authors, real policies, staff bell alerts; twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
+Last updated: 2026-12-02 (seventeenth session: push notifications, two fixes; sixteenth session: Phase 2D analytics; fifteenth session: Phase 2C citations and references; fourteenth session: community discussions; thirteenth session: announcement pop-ups, live search, clickable authors, real policies, staff bell alerts; twelfth session: Phase 1G-b bell, command palette, installable app; eleventh session: packages table and teacher-moderators; tenth: Phase 2C). You have tested every update up to Phase 2B; the ninth-session update (titled links, cover colour, university) is also in this zip and still untested. Still written WITHOUT PHP or Docker in my sandbox: static checks only (`tools/static-lint.py` passes: 193 PHP files, 1762 language keys per language, EN/BN parity, all icons exist in the icon set). Please build and test, newest first. **This update needs only a normal redeploy (migrations 017 to 021 run on start); the PDF maker container is unchanged.** The installable-app part needs the site to be opened over **HTTPS** (browsers refuse service workers on plain HTTP; the rest works on HTTP).
+
+## Seventeenth session (2026-12-02): push notifications (the last feature) and two fixes - written, UNTESTED (lint OK with your icon doc: 238 PHP files, 2185 keys per language)
+**Needs a normal redeploy (migration 027). Needs HTTPS to try the notifications. The PDF maker is unchanged.** Your answers (no referrers, no unique readers, no email digest) are recorded; none of those are built.
+
+### Fix 1: the icon of "My statistics"
+Your icon set already has **`bar-chart`**, so no SVG needs to be uploaded. I had used the name `chart-bar`, which is not in the set. Both uses (the button on My articles and the Tech settings tab) now use `bar-chart`, and the lint check against your icon doc passes with no icon problems.
+
+### Fix 2: reads by period showing 0
+Cause: daily numbers only existed from the day the previous update was deployed, and everything read before that was only a running total, so every period showed 0 or almost 0. (Reads by you on your own articles, and by robots, are also not counted any more.) Fix: the first time a statistics page (or CSV) is opened, each article's earlier reads (its total minus the days already counted) are spread evenly from its publishing day up to the day before counting began, and stored separately as **estimates**. Totals by period now include them, and the pages show a note that numbers before a given date are estimates. Real counting continues as before and is never mixed up with the estimates. Nothing in the running totals changed. If periods still show 0 for you after this, tell me and send the lines starting with `analytics` from the container log.
+
+### What push notifications do
+- **Notifications page:** a new card "Browser notifications": **Turn on / Turn off for this device**, **Send a test**, how many devices are on, and four choices (My writing; Conversations; Moderator alerts, shown to moderators only; Announcements). Everything a person already gets in the bell (decisions, co-author invitations, comments, replies, community answers, moderator alerts) is also sent as a browser notification to the devices they turned on, in the language of their account. Tapping it opens the page and marks it read. Co-author "invitation sent" confirmations are not pushed.
+- **Announcements:** when a moderator creates an announcement there is a tick box "Also send it as a browser notification now" (new announcements only, only when live now, to signed-in people who allow announcements).
+- **Sign-out:** signing out on a device stops notifications to it (a small cookie `uj_push` remembers which device is which). Signing in with another account on the same browser and pressing Turn on moves the device to that account.
+- **Tech > Settings > Browser notifications (new tab, English and Bangla):** allow on/off, include moderator alerts on/off, show the message text or only "You have a new notification" (for lock screens), hours to keep trying when a device is offline.
+- **How it works:** standard Web Push written without outside libraries (VAPID signing, aes128gcm encryption; the encryption steps were checked against the RFC 8291 test example). The server key is created automatically the first time it is needed and stored in the settings table. Messages are sent right after the page is delivered, so they never slow down what someone is doing. Dead devices (browser reports "gone") are removed automatically. Only the known browser push services are contacted (Google/FCM, Mozilla, Microsoft, Apple).
+- **Policies:** migration 027 adds a "Browser notifications" and a "Reading statistics" section to the Privacy Policy, and a "Browser notifications" section to the Cookie Policy (the `uj_push` cookie), in English and, where a Bangla text already exists, in Bangla. They are added only once and only if the section is not there yet; if you rewrote a policy page, check it in Tech > Site content > Pages. README updated (feature, HTTPS note, troubleshooting).
+
+### Test checklist
+- [ ] Redeploy; open the site over HTTPS; check Tech > Settings > App and alerts: Installable app on. Open **Notifications**: the Browser notifications card shows.
+- [ ] **Turn on for this device**, press Allow, then **Send a test**: a notification arrives within seconds. Tap it: the site opens on Notifications.
+- [ ] With a second account on another device or browser, comment on the first account's article: the first device gets "new comment" with text in its language; tapping it opens the article and the bell shows it as read.
+- [ ] Untick "Conversations", save, repeat the comment: no push (the bell still shows it). Tick it again.
+- [ ] Switch "Show the message text" off in Tech: the notification says "You have a new notification".
+- [ ] Sign out on a device: the next comment does not reach it. Sign in again: the card says off until you press Turn on.
+- [ ] Create an announcement with the tick box: signed-in people with notifications on get it.
+- [ ] Block notifications in the browser: the card explains how to allow them. On iPhone: add to Home Screen first.
+- [ ] Phone width; dark theme; Bangla interface.
+- [ ] Tech > Settings > Analytics: statistics now show numbers by period with the estimate note.
+
+### Next
+Your all-over bug sweep (new chat, as you said). Please bring this PROGRESS.md and the zip.
 
 ## Sixteenth session (2026-12-02): Phase 2D analytics - written, UNTESTED (lint OK: 233 PHP files, 2148 keys per language)
 Phase 2C (citations) is still waiting for your test; this builds on top of it. **Needs a normal redeploy (migration 026 adds the `article_daily` table).**

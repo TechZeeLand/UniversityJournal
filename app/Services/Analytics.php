@@ -72,6 +72,62 @@ final class Analytics
         return $d === null ? null : (string) $d;
     }
 
+    /**
+     * Earlier reads were only kept as a running total, so the first time statistics are opened each article's earlier reads
+     * (its total minus the days counted so far) are spread evenly from the day it was published up to the day before counting began.
+     * They are stored apart (column est) and shown as estimates. Runs once.
+     */
+    public static function backfill(): void
+    {
+        if (!self::enabled() || setting('analytics_backfill_done', '0') === '1') return;
+        try {
+            $since = self::trackingSince() ?? date('Y-m-d');
+            $endTs = strtotime($since . ' -1 day');
+            $keep = max(30, min(3650, (int) setting('analytics_keep_days', '730')));
+            $floor = strtotime('-' . $keep . ' days');
+            $rows = DB::all("SELECT a.id, a.view_count, DATE(a.published_at) AS pd,
+                                    COALESCE((SELECT SUM(d.views) FROM article_daily d WHERE d.article_id = a.id), 0) AS rv
+                               FROM articles a WHERE a.status = 'published' AND a.published_at IS NOT NULL AND a.view_count > 0");
+            $batch = [];
+            foreach ($rows as $r) {
+                $legacy = (int) $r['view_count'] - (int) $r['rv'];
+                $startTs = strtotime((string) $r['pd']);
+                if ($legacy <= 0 || $startTs === false || $endTs === false || $startTs > $endTs) continue;
+                $n = (int) round(($endTs - $startTs) / 86400) + 1;
+                $prev = 0;
+                for ($k = 0; $k < $n; $k++) {
+                    $cum = intdiv(($k + 1) * $legacy, $n);
+                    $v = $cum - $prev;
+                    $prev = $cum;
+                    if ($v <= 0) continue;
+                    $ts = strtotime(date('Y-m-d', $startTs) . ' +' . $k . ' days');
+                    if ($ts === false || $ts < $floor) continue;
+                    $batch[] = [(int) $r['id'], date('Y-m-d', $ts), $v];
+                    if (count($batch) >= 400) { self::flushEst($batch); $batch = []; }
+                }
+            }
+            if ($batch) self::flushEst($batch);
+            Settings::set('analytics_backfill_done', '1', 'analytics');
+        } catch (\Throwable $e) {
+            error_log('analytics backfill: ' . $e->getMessage());
+        }
+    }
+
+    /** @param list<array{0:int,1:string,2:int}> $batch */
+    private static function flushEst(array $batch): void
+    {
+        $par = [];
+        foreach ($batch as [$id, $d, $v]) { $par[] = $id; $par[] = $d; $par[] = $v; }
+        DB::exec('INSERT INTO article_daily (article_id, day, views, est) VALUES ' . implode(',', array_fill(0, count($batch), '(?, ?, 0, ?)'))
+            . ' ON DUPLICATE KEY UPDATE est = VALUES(est)', $par);
+    }
+
+    /** Do the last $days days include estimated numbers? */
+    public static function hasEstimates(int $days): bool
+    {
+        return DB::val('SELECT 1 FROM article_daily WHERE est > 0 AND day >= (CURDATE() - INTERVAL ' . max(1, $days - 1) . ' DAY) LIMIT 1') !== null;
+    }
+
     // ---- who can see what -----------------------------------------------------------------------------
 
     /** Articles written by the person or co-written (accepted). @return list<int> */
@@ -112,7 +168,7 @@ final class Analytics
         $out = ['days' => [], 'views' => [], 'likes' => [], 'comments' => [], 'bookmarks' => []];
         $map = ['views' => [], 'likes' => [], 'comments' => [], 'bookmarks' => []];
         [$cond, $par] = self::inScope('article_id', $ids);
-        foreach (DB::all("SELECT day AS d, SUM(views) AS n FROM article_daily WHERE day >= ? AND $cond GROUP BY day", array_merge([$from], $par)) as $r) $map['views'][$r['d']] = (int) $r['n'];
+        foreach (DB::all("SELECT day AS d, SUM(views + est) AS n FROM article_daily WHERE day >= ? AND $cond GROUP BY day", array_merge([$from], $par)) as $r) $map['views'][$r['d']] = (int) $r['n'];
         foreach (DB::all("SELECT DATE(created_at) AS d, COUNT(*) AS n FROM article_reactions WHERE value = 1 AND created_at >= ? AND $cond GROUP BY d", array_merge([$from], $par)) as $r) $map['likes'][$r['d']] = (int) $r['n'];
         foreach (DB::all("SELECT DATE(created_at) AS d, COUNT(*) AS n FROM article_comments WHERE status = 'visible' AND created_at >= ? AND $cond GROUP BY d", array_merge([$from], $par)) as $r) $map['comments'][$r['d']] = (int) $r['n'];
         foreach (DB::all("SELECT DATE(created_at) AS d, COUNT(*) AS n FROM article_bookmarks WHERE created_at >= ? AND $cond GROUP BY d", array_merge([$from], $par)) as $r) $map['bookmarks'][$r['d']] = (int) $r['n'];
@@ -141,7 +197,7 @@ final class Analytics
     public static function viewsIn(?array $ids, int $days): int
     {
         [$cond, $par] = self::inScope('article_id', $ids);
-        return (int) DB::val("SELECT COALESCE(SUM(views),0) FROM article_daily WHERE day >= (CURDATE() - INTERVAL " . ($days - 1) . " DAY) AND $cond", $par);
+        return (int) DB::val("SELECT COALESCE(SUM(views + est),0) FROM article_daily WHERE day >= (CURDATE() - INTERVAL " . ($days - 1) . " DAY) AND $cond", $par);
     }
 
     /**
@@ -159,7 +215,7 @@ final class Analytics
         return DB::all(
             "SELECT a.id, a.title, a.slug, a.lang, a.published_at, a.view_count, a.like_count, a.dislike_count, a.comment_count, a.share_count,
                     a.reading_minutes, a.privacy, a.author_id, u.uid, p.full_name, p.full_name_bn,
-                    COALESCE((SELECT SUM(d.views) FROM article_daily d WHERE d.article_id = a.id AND d.day >= (CURDATE() - INTERVAL " . ($days - 1) . " DAY)), 0) AS rv,
+                    COALESCE((SELECT SUM(d.views + d.est) FROM article_daily d WHERE d.article_id = a.id AND d.day >= (CURDATE() - INTERVAL " . ($days - 1) . " DAY)), 0) AS rv,
                     (SELECT COUNT(*) FROM article_bookmarks b WHERE b.article_id = a.id) AS bm
                FROM articles a JOIN users u ON u.id = a.author_id LEFT JOIN user_profiles p ON p.user_id = u.id
               WHERE $w ORDER BY $order, a.id DESC LIMIT $limit",
@@ -210,7 +266,7 @@ final class Analytics
     {
         return DB::all(
             "SELECT u.id, u.uid, u.role, p.full_name, p.full_name_bn, COUNT(DISTINCT a.id) AS n, COALESCE(SUM(a.view_count),0) AS v, COALESCE(SUM(a.like_count),0) AS l,
-                    COALESCE((SELECT SUM(d.views) FROM article_daily d JOIN articles a2 ON a2.id = d.article_id WHERE a2.author_id = u.id AND d.day >= (CURDATE() - INTERVAL " . ($days - 1) . " DAY)), 0) AS rv
+                    COALESCE((SELECT SUM(d.views + d.est) FROM article_daily d JOIN articles a2 ON a2.id = d.article_id WHERE a2.author_id = u.id AND d.day >= (CURDATE() - INTERVAL " . ($days - 1) . " DAY)), 0) AS rv
                FROM users u JOIN articles a ON a.author_id = u.id LEFT JOIN user_profiles p ON p.user_id = u.id
               WHERE " . Articles::LISTED . " GROUP BY u.id, u.uid, u.role, p.full_name, p.full_name_bn ORDER BY rv DESC, v DESC LIMIT " . max(1, min(50, $limit))
         );

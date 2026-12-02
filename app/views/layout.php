@@ -63,6 +63,8 @@ $unread = ($cu && isset($uiCfg['bell'])) ? \App\Services\Inbox::unread((int) $cu
 <?php endif; ?>
 <?php if ($pwaOn): ?>  <script src="<?= asset('js/pwa.js') ?>" defer></script>
 <?php endif; ?>
+<?php if ($pwaOn && $path === '/notifications'): ?>  <script src="<?= asset('js/push.js') ?>" defer></script>
+<?php endif; ?>
 <?php if ($ann): ?>  <script src="<?= asset('js/announce.js') ?>" defer></script>
 <?php endif; ?>
 </head>

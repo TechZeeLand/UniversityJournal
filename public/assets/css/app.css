@@ -828,3 +828,10 @@ html.ann-open{overflow:hidden}
 .ch-sw{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;vertical-align:-1px;background:var(--primary)}
 .ch-sw.ch-c2{background:var(--accent,#d97706)}
 .ch-sw.ch-c3{background:var(--accent-2)}
+
+/* Browser notifications card */
+.push-card{margin:0 0 1.25rem}
+.push-state{margin:.4rem 0 .8rem;font-weight:600}
+.push-prefs{margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--border);display:grid;gap:.35rem}
+.push-prefs p{margin:.2rem 0}
+.push-card [hidden]{display:none!important}

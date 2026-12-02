@@ -64,7 +64,7 @@ final class PwaController
         $cfg = [
             'offline' => $offline, 'max' => max(5, min(100, (int) setting('pwa_offline_pages', '30'))),
             'private' => ['/tech', '/moderator', '/write', '/account', '/security', '/login', '/logout', '/notifications', '/palette', '/dashboard', '/profile',
-                          '/collab', '/submissions', '/bookmarks', '/auth', '/reset', '/verify', '/advertise/contact', '/health', '/sw.js'],
+                          '/collab', '/push', '/submissions', '/bookmarks', '/auth', '/reset', '/verify', '/advertise/contact', '/health', '/sw.js'],
         ];
         $ver = substr(md5((string) filemtime($file) . '|' . Theme::version() . '|' . ($offline ? '1' : '0') . '|' . ($cfg['max'])), 0, 10);
         echo str_replace(['__VERSION__', '__CONFIG__'], [$ver, json_encode($cfg, JSON_UNESCAPED_SLASHES)], $src);

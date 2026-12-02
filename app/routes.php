@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AnalyticsController, CommunityController, AnnouncementController, NotificationController, PaletteController, PwaController, AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
+use App\Controllers\{AnalyticsController, PushController, CommunityController, AnnouncementController, NotificationController, PaletteController, PwaController, AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
 use App\Core\{DB, I18n, Theme, View};
 
 /** @var App\Core\Router $router */
@@ -39,6 +39,10 @@ $router->post('/notifications/clear-read', [NotificationController::class, 'clea
 $router->get('/notifications/{id}/go', [NotificationController::class, 'go']);
 $router->post('/notifications/{id}/read', [NotificationController::class, 'read']);
 $router->post('/notifications/{id}/delete', [NotificationController::class, 'delete']);
+$router->post('/push/subscribe', [PushController::class, 'subscribe']);
+$router->post('/push/unsubscribe', [PushController::class, 'unsubscribe']);
+$router->post('/push/prefs', [PushController::class, 'prefs']);
+$router->post('/push/test', [PushController::class, 'test']);
 $router->get('/palette/search', [PaletteController::class, 'search']);
 $router->get('/search/live', [PaletteController::class, 'live']);
 

@@ -31,7 +31,9 @@ final class Inbox
             foreach ($params as $k => $v) $clean[(string) $k] = mb_substr((string) $v, 0, 160);
             DB::exec('INSERT INTO notifications (user_id, kind, params, url) VALUES (?, ?, ?, ?)',
                 [$userId, $kind, json_encode($clean, JSON_UNESCAPED_UNICODE), mb_substr($url, 0, 255)]);
+            $nid = (int) DB::lastId();
             if (random_int(1, 40) === 1) self::prune();
+            Push::forNotification($userId, $kind, $clean, $nid);   // also a browser notification, if the person turned them on
         } catch (\Throwable) {
             // a notification is a convenience; never fail the real action
         }

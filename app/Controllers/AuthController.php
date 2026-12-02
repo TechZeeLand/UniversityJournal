@@ -184,6 +184,7 @@ final class AuthController
     {
         $u = Auth::user();
         if ($u) Audit::log('logout', Identity::loginId($u), null, (int) $u['id']);
+        if ($u) \App\Services\Push::forgetThisDevice((int) $u['id']);
         Auth::logout();
         Flash::add('ok', t('auth.logged_out'));
         redirect('/login');

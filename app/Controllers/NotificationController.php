@@ -57,7 +57,11 @@ final class NotificationController
         View::render('pages/notifications', [
             'title' => t('notif.title'), 'meta' => ['noindex' => true],
             'rows' => array_map([Inbox::class, 'view'], $found['rows']), 'total' => $found['total'], 'per' => $per, 'page' => $page,
-            'only' => $only, 'unread' => Inbox::unread((int) $u['id']),
+            'only' => $only, 'unread' => Inbox::unread((int) $u['id']), 'push' => \App\Services\Push::enabled() ? [
+                'key' => \App\Services\Push::publicKey(), 'devices' => \App\Services\Push::deviceCount((int) $u['id']),
+                'here' => \App\Services\Push::thisDevice((int) $u['id']), 'prefs' => \App\Services\Push::prefs((int) $u['id']),
+                'staff' => in_array($u['role'], ['moderator', 'tech_admin'], true),
+            ] : null,
         ]);
     }
 

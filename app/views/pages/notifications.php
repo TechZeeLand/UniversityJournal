@@ -1,4 +1,4 @@
-<?php /** @var list<array> $rows @var int $total @var int $per @var int $page @var bool $only @var int $unread */ ?>
+<?php /** @var list<array> $rows @var int $total @var int $per @var int $page @var bool $only @var int $unread @var ?array $push */ ?>
 <section class="section">
   <div class="wrap narrow">
     <div class="notif-head">
@@ -11,6 +11,7 @@
       </div>
     </div>
     <p class="lead"><?= e(t('notif.sub')) ?></p>
+    <?php if (!empty($push) && $push['key'] !== ''): \App\Core\View::partial('partials/push_card', ['push' => $push]); endif; ?>
     <p class="filter-links">
       <a class="btn btn-sm <?= $only ? 'btn-ghost' : 'btn-primary' ?>" href="/notifications"><?= e(t('notif.all')) ?></a>
       <a class="btn btn-sm <?= $only ? 'btn-primary' : 'btn-ghost' ?>" href="/notifications?f=unread"><?= e(t('notif.only_unread')) ?></a>

@@ -170,7 +170,13 @@ final class TechSettings
                 ['key' => 'forum_cooldown_sec', 'type' => 'int', 'min' => 0, 'max' => 600, 'default' => '30', 'grp' => 'community'],
                 ['key' => 'forum_edit_minutes', 'type' => 'int', 'min' => 0, 'max' => 10080, 'default' => '30', 'grp' => 'community'],
             ]],
-            'analytics' => ['icon' => 'chart-bar', 'fields' => [
+            'push' => ['icon' => 'bell-ring', 'fields' => [
+                ['key' => 'push_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'push', 'heading' => 'set.h.push'],
+                ['key' => 'push_staff', 'type' => 'bool', 'default' => '1', 'grp' => 'push'],
+                ['key' => 'push_show_text', 'type' => 'bool', 'default' => '1', 'grp' => 'push'],
+                ['key' => 'push_ttl_hours', 'type' => 'int', 'min' => 1, 'max' => 168, 'default' => '24', 'grp' => 'push'],
+            ]],
+            'analytics' => ['icon' => 'bar-chart', 'fields' => [
                 ['key' => 'analytics_enabled', 'type' => 'bool', 'default' => '1', 'grp' => 'analytics', 'heading' => 'set.h.an_count'],
                 ['key' => 'analytics_skip_bots', 'type' => 'bool', 'default' => '1', 'grp' => 'analytics'],
                 ['key' => 'analytics_skip_own', 'type' => 'bool', 'default' => '1', 'grp' => 'analytics'],

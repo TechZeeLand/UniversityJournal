@@ -37,13 +37,14 @@ final class AnalyticsController
     {
         $u = self::writer();
         [$rk, $days] = Analytics::range((string) ($_GET['range'] ?? ''));
+        Analytics::backfill();
         $ids = Analytics::authorArticleIds((int) $u['id']);
         $sort = self::sort();
         View::render('writer/stats', [
             'title' => t('analytics.mine'), 'rk' => $rk, 'days' => $days, 'sort' => $sort,
             'totals' => Analytics::totals($ids), 'inRange' => Analytics::viewsIn($ids, $days),
             'series' => Analytics::series($ids, $days), 'rows' => Analytics::articles($ids, $days, $sort),
-            'since' => Analytics::trackingSince(), 'base' => '/write/stats',
+            'since' => Analytics::trackingSince(), 'estimated' => Analytics::hasEstimates($days), 'base' => '/write/stats',
         ]);
     }
 
@@ -51,6 +52,7 @@ final class AnalyticsController
     {
         $u = self::writer();
         [, $days] = Analytics::range((string) ($_GET['range'] ?? ''));
+        Analytics::backfill();
         $ids = Analytics::authorArticleIds((int) $u['id']);
         self::export($ids, $days, 'my-statistics');
     }
@@ -61,6 +63,7 @@ final class AnalyticsController
     {
         $actor = self::moderator();
         [$rk, $days] = Analytics::range((string) ($_GET['range'] ?? ''));
+        Analytics::backfill();
         $sort = self::sort();
         View::render('portal/analytics', [
             'title' => t('analytics.title'), 'actor' => $actor, 'rk' => $rk, 'days' => $days, 'sort' => $sort,
@@ -68,7 +71,7 @@ final class AnalyticsController
             'series' => Analytics::series(null, $days), 'rows' => Analytics::articles(null, $days, $sort, Analytics::topN()),
             'authors' => Analytics::topAuthors($days, Analytics::topN()), 'site' => Analytics::site($days), 'review' => Analytics::avgReviewDays($days),
             'months' => Analytics::publishedPerMonth(), 'types' => Analytics::byType(), 'depts' => Analytics::byDept(),
-            'since' => Analytics::trackingSince(), 'base' => '/moderator/analytics',
+            'since' => Analytics::trackingSince(), 'estimated' => Analytics::hasEstimates($days), 'base' => '/moderator/analytics',
         ]);
     }
 
@@ -76,6 +79,7 @@ final class AnalyticsController
     {
         self::moderator();
         [, $days] = Analytics::range((string) ($_GET['range'] ?? ''));
+        Analytics::backfill();
         self::export(null, $days, 'site-statistics');
     }
 

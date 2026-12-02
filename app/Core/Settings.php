@@ -22,6 +22,9 @@ final class Settings
         return self::$cache;
     }
 
+    /** Forget the loaded values so the next read comes from the database again. */
+    public static function reload(): void { self::$cache = null; }
+
     public static function get(string $key, ?string $default = null): ?string
     {
         return self::all()[$key] ?? $default;

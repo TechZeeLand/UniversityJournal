@@ -59,6 +59,9 @@ $opt = static function (array $values, string $cur, string $prefix): string {
         </div>
         <div class="field"><label for="repeat_mode"><?= e(t('ann.f_repeat')) ?></label><select id="repeat_mode" name="repeat_mode"><?= $opt(Announcements::REPEATS, $val('repeat_mode', 'once'), 'ann.repeat_') ?></select><p class="muted small"><?= e(t('ann.repeat_hint')) ?></p></div>
       </div>
+      <?php if (empty($row) && \App\Services\Push::enabled()): ?>
+      <div class="field"><label class="check"><input type="checkbox" name="push_now" value="1"> <strong><?= e(t('push.ann_send')) ?></strong></label><p class="muted small"><?= e(t('push.ann_hint')) ?></p></div>
+      <?php endif; ?>
       <div class="actions"><button class="btn btn-primary" type="submit"><?= e(t('ui.save')) ?></button> <a class="btn btn-ghost" href="/moderator/announcements"><?= e(t('ui.cancel')) ?></a></div>
     </form>
   </div>

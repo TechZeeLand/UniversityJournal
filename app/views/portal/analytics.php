@@ -1,6 +1,6 @@
 <?php
 /** @var array $actor @var string $rk @var int $days @var string $sort @var array $totals @var int $inRange @var array $series @var array $rows @var array $authors
- *  @var array $site @var ?float $review @var array $months @var array $types @var array $depts @var ?string $since @var string $base */
+ *  @var array $site @var ?float $review @var array $months @var array $types @var array $depts @var ?string $since @var bool $estimated @var string $base */
 use App\Core\View;
 ?>
 <section class="section">
@@ -9,7 +9,7 @@ use App\Core\View;
     <?php View::partial('portal/_nav', ['active' => 'analytics', 'actor' => $actor]); ?>
     <h2 class="h-md"><?= e(t('analytics.title')) ?></h2>
     <?php View::partial('partials/an_range', ['base' => $base, 'rk' => $rk, 'sort' => $sort]); ?>
-    <?php if ($since !== null && $since > date('Y-m-d', strtotime('-' . ($days - 1) . ' days'))): ?>
+    <?php if (!empty($estimated) && $since !== null): ?>
       <div class="alert alert-info" role="status"><?= icon('info') ?><span><?= e(t('analytics.since', ['date' => fmt_date($since)])) ?></span></div>
     <?php endif; ?>
 

@@ -46,6 +46,35 @@ self.addEventListener('activate', function (e) {
   })());
 });
 
+// Browser notifications: the site sends a small encrypted message; show it, and open the right page when it is tapped.
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
+  var opts = {
+    body: d.b || '', icon: '/pwa-icon/192.png', badge: '/pwa-icon/192.png',
+    data: { url: d.u || '/notifications' }
+  };
+  if (d.i) opts.tag = 'uj-' + d.i;
+  if (d.l) opts.lang = d.l;
+  e.waitUntil(self.registration.showNotification(d.t || 'Notification', opts));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || '/notifications';
+  e.waitUntil((async function () {
+    var list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (c.url && new URL(c.url).origin === self.location.origin) {
+        try { await c.navigate(url); } catch (err) { /* the page may not allow it; focusing is enough */ }
+        return c.focus();
+      }
+    }
+    return self.clients.openWindow(url);
+  })());
+});
+
 self.addEventListener('message', function (e) {
   if (e.data === 'clear-pages') e.waitUntil(caches.delete(PAGES));
 });

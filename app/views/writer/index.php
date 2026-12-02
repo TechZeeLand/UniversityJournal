@@ -3,7 +3,7 @@
   <div class="wrap">
     <div class="toolbar">
       <h1 class="h-md"><?= e(t('write.my')) ?></h1>
-      <div class="actions"><?php if (\App\Services\Analytics::authorsMay()): ?><a class="btn btn-ghost" href="/write/stats"><?= icon('chart-bar') ?> <?= e(t('analytics.mine')) ?></a><?php endif; ?><a class="btn btn-primary" href="/write/new"><?= icon('square-pen') ?> <?= e(t('write.new')) ?></a></div>
+      <div class="actions"><?php if (\App\Services\Analytics::authorsMay()): ?><a class="btn btn-ghost" href="/write/stats"><?= icon('bar-chart') ?> <?= e(t('analytics.mine')) ?></a><?php endif; ?><a class="btn btn-primary" href="/write/new"><?= icon('square-pen') ?> <?= e(t('write.new')) ?></a></div>
     </div>
     <?php if (!$complete): ?>
       <div class="alert alert-warn" role="status"><?= icon('triangle-alert') ?><span><?= e(t('write.profile_incomplete')) ?> <a href="/profile"><?= e(t('dash.complete_profile')) ?></a></span></div>

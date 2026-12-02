@@ -16,7 +16,7 @@ return [
   'analytics.mine_intro' => 'পাঠকেরা আপনার লেখা কীভাবে খুঁজে পাচ্ছেন ও কেমন সাড়া দিচ্ছেন, অন্যদের সঙ্গে মিলে লেখা লেখাসহ।',
   'analytics.range' => 'সময়', 'analytics.r_7d' => '৭ দিন', 'analytics.r_30d' => '৩০ দিন', 'analytics.r_90d' => '৯০ দিন', 'analytics.r_1y' => '১ বছর',
   'analytics.csv_articles' => 'লেখা (CSV)', 'analytics.csv_daily' => 'দিনওয়ারি (CSV)',
-  'analytics.since' => 'দৈনিক সংখ্যা {date} থেকে গোনা হচ্ছে, যেদিন এই সুবিধা চালু হয়েছে। তার আগের পড়া শুধু মোট সংখ্যায় আছে।',
+  'analytics.since' => '{date}-এর আগের পড়া শুধু মোট সংখ্যা হিসেবে রাখা ছিল, তাই প্রতিটি লেখার আগের পড়া তার প্রকাশের দিন থেকে সমানভাবে ভাগ করা হয়েছে। ওই তারিখের আগের দিনগুলোর সংখ্যা আনুমানিক।',
   'analytics.views_in' => 'পড়া, {d}', 'analytics.views_total' => 'পড়া, সব সময়', 'analytics.views' => 'পড়া',
   'analytics.likes' => 'পছন্দ', 'analytics.comments' => 'মন্তব্য', 'analytics.saved' => 'সংরক্ষিত', 'analytics.shares' => 'শেয়ার',
   'analytics.activity' => 'কার্যকলাপ', 'analytics.your_articles' => 'আপনার লেখা', 'analytics.top_articles' => 'সেরা লেখা',

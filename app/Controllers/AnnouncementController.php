@@ -50,6 +50,10 @@ final class AnnouncementController
         [$d, $errors] = Announcements::clean($_POST);
         if ($errors) self::again($actor, null, $errors);
         $id = Announcements::create($d, (int) $actor['id']);
+        if (($_POST['push_now'] ?? '') === '1' && $d['audience'] !== 'guests' && Announcements::state(['status' => 'active', 'starts_at' => $d['starts_at'], 'ends_at' => $d['ends_at']]) === 'live') {
+            $row = Announcements::find($id);
+            if ($row !== null) \App\Services\Push::announce($row);
+        }
         Audit::log('announcement.created', 'announcement #' . $id . ': ' . $d['title_en']);
         Flash::add('ok', t('ann.saved'));
         redirect('/moderator/announcements');

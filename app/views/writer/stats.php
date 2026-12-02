@@ -1,5 +1,5 @@
 <?php
-/** @var string $rk @var int $days @var string $sort @var array $totals @var int $inRange @var array $series @var array $rows @var ?string $since @var string $base */
+/** @var string $rk @var int $days @var string $sort @var array $totals @var int $inRange @var array $series @var array $rows @var ?string $since @var bool $estimated @var string $base */
 use App\Core\View;
 ?>
 <section class="section">
@@ -8,7 +8,7 @@ use App\Core\View;
     <h1 class="h-md"><?= e(t('analytics.mine')) ?></h1>
     <p class="muted"><?= e(t('analytics.mine_intro')) ?></p>
     <?php View::partial('partials/an_range', ['base' => $base, 'rk' => $rk, 'sort' => $sort]); ?>
-    <?php if ($since !== null && $since > date('Y-m-d', strtotime('-' . ($days - 1) . ' days'))): ?>
+    <?php if (!empty($estimated) && $since !== null): ?>
       <div class="alert alert-info" role="status"><?= icon('info') ?><span><?= e(t('analytics.since', ['date' => fmt_date($since)])) ?></span></div>
     <?php endif; ?>
     <div class="stats">

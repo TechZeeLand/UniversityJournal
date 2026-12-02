@@ -163,3 +163,9 @@ An open-source (GPL-3.0-or-later) article publishing platform for a university, 
 - Writers see only their own and co-written articles (`/write/stats`); moderators and tech admins see the whole site (`/moderator/analytics`). Site-wide numbers use `Articles::LISTED` (public, published, active writer).
 - Charts are server-drawn SVG (`partials/chart.php`), no JavaScript. CSV files carry a byte-order mark and are formula-safe (`Analytics::csv`). New Tech tab "Analytics" (`analytics_*` keys).
 
+## Decisions added 2026-12-02 (seventeenth session: push notifications)
+- `App\Services\Push`: Web Push without libraries (VAPID ES256 JWT, aes128gcm encryption, curl_multi sending). Server key pair is created on first use (`push_vapid_public`, `push_vapid_private` in settings, guarded by a database lock). Subscriptions live in `push_subscriptions` (one row per device, unique by endpoint hash; at most 10 per person), choices in `push_prefs` (groups work, social, staff, news; no row = all on).
+- Every bell notification goes through `Inbox::add`, which calls `Push::forNotification`; messages are queued and sent in a shutdown function after `fastcgi_finish_request()`. Only known push-service hosts are contacted (`Push::HOSTS`). Text is built per device in the account language with `I18n::using`.
+- The `uj_push` cookie (hash of the endpoint) identifies this browser's subscription; sign-out deletes it. Notification clicks go to `/notifications/{id}/go`.
+- Read statistics: `article_daily.est` holds estimated earlier reads (spread evenly from the publishing day, filled once by `Analytics::backfill()`); real reads stay in `views`.
+

@@ -76,7 +76,7 @@ I can't see my own token count, so I refresh `PROJECT.md` and `PROGRESS.md` afte
 | 2A | Community discussions (threads in categories, moderation, reports) | **Built (fourteenth session), untested** |
 | 2C | Citations: DOI and references per article, Cite this article (APA, MLA, Chicago, BibTeX, RIS), Google Scholar tags | **Built (fifteenth session), untested** |
 | 2D | Analytics: daily reads, writer and moderator dashboards, charts, CSV | **Built (sixteenth session), untested** |
-| 2 | Push notifications | Planned; peer review and Phase 3 ideas scrapped; ads page, versions and PDF export already done |
+| 3 | Push (browser) notifications | **Built (seventeenth session), untested** | Planned; peer review and Phase 3 ideas scrapped; ads page, versions and PDF export already done |
 | 3 | Further ideas from your ideas file (collections and journals, ORCID, collaboration, etc.) | Planned |
 
 ## 6. What exists now (Phase 1A + 1B)
@@ -195,4 +195,7 @@ Built (untested): DOI and references fields in the editor (kept with edits and v
 
 ## 23. Sixteenth session, 2026-12-02: Phase 2D analytics
 Built (untested): daily read numbers (`article_daily`, from the deploy day), "My statistics" for writers, a moderator Analytics page (cards, line and bar charts, top articles, top writers, by type and department, workflow counts), CSV downloads, robot and own-visit filtering of the read counter, and a Tech > Settings > Analytics tab. Migration 026. Details, test checklist and open questions in PROGRESS.md. Next: push notifications.
+
+## 24. Seventeenth session, 2026-12-02: push notifications and two fixes
+Built (untested): browser notifications for everything the bell shows (card on the Notifications page with per-device on/off, test, and four choices; optional push with new announcements; Tech > Settings > Browser notifications tab; policies and README updated; migration 027). Fixes: the "My statistics" icon (now `bar-chart`, which exists in the icon set) and reads by period showing 0 (earlier reads are now spread as labelled estimates). This is the last planned feature; next is the all-over bug sweep in a new chat.
 

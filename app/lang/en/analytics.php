@@ -16,7 +16,7 @@ return [
   'analytics.mine_intro' => 'How readers are finding and responding to your articles, including articles you wrote together with others.',
   'analytics.range' => 'Period', 'analytics.r_7d' => '7 days', 'analytics.r_30d' => '30 days', 'analytics.r_90d' => '90 days', 'analytics.r_1y' => '1 year',
   'analytics.csv_articles' => 'Articles (CSV)', 'analytics.csv_daily' => 'Per day (CSV)',
-  'analytics.since' => 'Daily numbers are counted from {date}, when this feature started. Earlier reads only exist in the running totals.',
+  'analytics.since' => 'Reads before {date} were only kept as a total, so each article’s earlier reads are spread evenly from its publishing day. Numbers for days before that date are estimates.',
   'analytics.views_in' => 'Reads, {d}', 'analytics.views_total' => 'Reads, all time', 'analytics.views' => 'Reads',
   'analytics.likes' => 'Likes', 'analytics.comments' => 'Comments', 'analytics.saved' => 'Saved', 'analytics.shares' => 'Shares',
   'analytics.activity' => 'Activity', 'analytics.your_articles' => 'Your articles', 'analytics.top_articles' => 'Top articles',
