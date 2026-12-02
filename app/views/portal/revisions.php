@@ -3,12 +3,7 @@
   <div class="wrap">
     <h1 class="h-md"><?= e(t('portal.mod_title')) ?></h1>
     <?php \App\Core\View::partial('portal/_nav', ['active' => 'articles', 'actor' => $actor]); ?>
-    <nav class="portal-nav sub" aria-label="<?= e(t('review.title')) ?>">
-      <?php foreach (['submitted', 'changes_requested', 'published', 'rejected', 'archived'] as $s): ?>
-        <a href="/moderator/articles?status=<?= $s ?>"><?= e(t('art.status_' . $s)) ?> (<?= e(num($counts[$s])) ?>)</a>
-      <?php endforeach; ?>
-      <a href="/moderator/revisions" aria-current="page"><?= e(t('rev.title')) ?> (<?= e(num(count($rows))) ?>)</a>
-    </nav>
+    <?php \App\Core\View::partial('portal/_articles_tabs', ['current' => 'edits', 'counts' => $counts, 'editsN' => count($rows)]); ?>
     <p class="muted"><?= e(t('rev.intro')) ?> <?= e(t('rev.mode_now', ['mode' => t('set.opt.' . Revisions::mode())])) ?></p>
     <?php if (!$rows): ?><p class="muted"><?= e(t('rev.none')) ?></p><?php else: ?>
       <div class="table-wrap card"><table class="tbl">

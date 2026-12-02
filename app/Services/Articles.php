@@ -348,6 +348,24 @@ final class Articles
         );
     }
 
+    /** Every article that has left the draft stage, newest activity first, for the moderators' "All" tab. @return array{0:array,1:int} [rows, total] */
+    public static function allForReview(string $q, int $page, int $per): array
+    {
+        $where = "a.status <> 'draft'"; $args = [];
+        if ($q !== '') {
+            $like = '%' . addcslashes(mb_substr($q, 0, 80), '%_\\') . '%';
+            $where .= ' AND (a.title LIKE ? OR u.uid LIKE ? OR p.full_name LIKE ? OR p.full_name_bn LIKE ?)';
+            $args = [$like, $like, $like, $like];
+        }
+        $total = (int) DB::val('SELECT COUNT(*) ' . self::FROM . ' WHERE ' . $where, $args);
+        $rows = DB::all(
+            'SELECT ' . self::SELECT . ", (SELECT COUNT(*) FROM article_revisions r WHERE r.article_id = a.id AND r.status = 'pending') AS pending_edits "
+            . self::FROM . ' WHERE ' . $where . ' ORDER BY a.updated_at DESC, a.id DESC LIMIT ' . (int) $per . ' OFFSET ' . (int) (max(1, $page) - 1) * (int) $per,
+            $args
+        );
+        return [$rows, $total];
+    }
+
     public static function counts(): array
     {
         $out = ['draft' => 0, 'submitted' => 0, 'changes_requested' => 0, 'published' => 0, 'rejected' => 0, 'archived' => 0];

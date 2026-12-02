@@ -12,8 +12,16 @@ final class ModerationController
     public static function articles(): void
     {
         $actor = self::actor();
-        $status = in_array($_GET['status'] ?? '', ['submitted', 'changes_requested', 'published', 'rejected', 'archived'], true) ? (string) $_GET['status'] : 'submitted';
-        View::render('portal/articles', ['title' => t('review.title'), 'actor' => $actor, 'status' => $status, 'rows' => Articles::queue($status), 'counts' => Articles::counts()]);
+        $status = in_array($_GET['status'] ?? '', ['all', 'submitted', 'changes_requested', 'published', 'rejected', 'archived'], true) ? (string) $_GET['status'] : 'submitted';
+        $data = ['title' => t('review.title'), 'actor' => $actor, 'status' => $status, 'counts' => Articles::counts(), 'q' => '', 'total' => 0, 'page' => 1, 'per' => 25];
+        if ($status === 'all') {
+            $data['q'] = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
+            $data['page'] = max(1, (int) ($_GET['p'] ?? 1));
+            [$data['rows'], $data['total']] = Articles::allForReview($data['q'], $data['page'], $data['per']);
+        } else {
+            $data['rows'] = Articles::queue($status);
+        }
+        View::render('portal/articles', $data);
     }
 
     public static function articleShow(string $id): void

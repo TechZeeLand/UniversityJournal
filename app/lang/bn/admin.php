@@ -23,4 +23,8 @@ return [
   'adm.tg_site' => 'ওয়েবসাইট',
   'adm.tg_system' => 'সিস্টেম',
   'adm.find_d' => 'সব সেটিং এক অনুসন্ধানযোগ্য তালিকায়।',
+  'review.tab_all' => 'সব',
+  'review.search' => 'শিরোনাম, লেখকের নাম বা আইডি দিয়ে খুঁজুন',
+  'review.count' => '{n}টি লেখা',
+  'review.edit_pending' => 'সম্পাদনা অপেক্ষমাণ',
 ];

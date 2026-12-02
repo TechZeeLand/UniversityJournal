@@ -21,7 +21,7 @@ $crumbs = [$portalName];
 if ($grp && $grp['label'] !== '') $crumbs[] = $grp['label'];
 if ($item && $item['label'] !== $portalName) $crumbs[] = $item['label'];
 ?>
-<div class="adm" data-adm>
+<div class="adm<?= setting('header_sticky', '1') === '1' ? '' : ' adm-hstatic' ?>" data-adm>
   <button class="adm-scrim" type="button" data-adm-close aria-label="<?= e(t('adm.close_menu')) ?>" hidden></button>
   <aside class="adm-side" id="adm-side" aria-label="<?= e(t('portal.nav')) ?>">
     <div class="adm-side-top">
@@ -56,8 +56,11 @@ if ($item && $item['label'] !== $portalName) $crumbs[] = $item['label'];
   </aside>
 
   <div class="adm-main">
-    <header class="adm-head">
+    <div class="adm-bar">
       <button class="btn btn-ghost btn-sm adm-menu" type="button" data-adm-open aria-controls="adm-side" aria-expanded="false"><?= icon('menu') ?> <span><?= e(t('adm.menu')) ?></span></button>
+      <span class="adm-bar-title"><?= e($label) ?></span>
+    </div>
+    <header class="adm-head">
       <nav class="adm-crumbs" aria-label="<?= e(t('adm.breadcrumb')) ?>">
         <?php foreach ($crumbs as $i => $c): ?><?= $i > 0 ? '<span class="adm-sep" aria-hidden="true">/</span>' : '' ?><span<?= $i === count($crumbs) - 1 ? ' aria-current="page"' : '' ?>><?= e($c) ?></span><?php endforeach; ?>
       </nav>

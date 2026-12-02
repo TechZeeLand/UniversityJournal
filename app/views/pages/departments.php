@@ -7,8 +7,9 @@
   <?php if (!$tree): ?>
     <p class="muted"><?= e(t('dept.none')) ?></p>
   <?php endif; ?>
-  <?php foreach ($tree as $f): ?>
-    <h2 class="section-title"><?= e($f['name']) ?></h2>
+  <?php foreach ($tree as $fi => $f): ?>
+    <section class="fac-block" aria-labelledby="fac-<?= (int) $fi ?>">
+    <h2 class="fac-title" id="fac-<?= (int) $fi ?>"><span><?= e($f['name']) ?></span><span class="badge"><?= e(num(count($f['departments']))) ?></span></h2>
     <div class="grid">
       <?php foreach ($f['departments'] as $d): ?>
         <article class="card pad">
@@ -21,5 +22,6 @@
         </article>
       <?php endforeach; ?>
     </div>
+    </section>
   <?php endforeach; ?>
 </div></section>

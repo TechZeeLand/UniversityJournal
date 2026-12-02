@@ -209,3 +209,4 @@ Phase 3B (contact form with emails by purpose, Messages list for moderators, Wha
 ## Update 2026-12-03: Phase 3D (admin portals)
 The moderator and Tech portals now use one layout with a left sidebar (groups: People, Content, Inbox, Growth, Tech, Site content, Settings in six categories, My account), live counters for open work, a filter box, breadcrumbs, a phone menu button, and redesigned overview pages. Written and lint-checked, awaiting your test. Next: Phase 3E magazine PDF redesign.
 
+## Update 2026-12-03 (second): Phase 3E dropped; articles "All" tab for moderators, sticky Menu button on phones, spacing fixes (university card, Departments, article page). Awaiting your test.

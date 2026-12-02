@@ -23,4 +23,8 @@ return [
   'adm.tg_site' => 'The website',
   'adm.tg_system' => 'System',
   'adm.find_d' => 'Every setting in one searchable list.',
+  'review.tab_all' => 'All',
+  'review.search' => 'Search by title, author name or ID',
+  'review.count' => '{n} article(s)',
+  'review.edit_pending' => 'Edit pending',
 ];

@@ -190,3 +190,6 @@ An open-source (GPL-3.0-or-later) article publishing platform for a university, 
 - The public footer and university bar are not shown inside the portals.
 - Sub-tab rows (Site content, University, Settings) were replaced by sidebar items.
 
+## Decisions added 2026-12-03 (twenty-second session)
+- Phase 3E (magazine PDF redesign) is dropped: the user says the PDF is fine.
+- Moderator article lists have an "All" tab (non-draft articles, with status and pending-edit badges, search, paging).
