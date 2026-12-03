@@ -22,6 +22,7 @@ if ($count['changes_requested'] > 0) $attention[] = ['pencil', t('art.status_cha
 ob_start(); ?>
 <?php if ($canWrite): ?><a class="btn btn-primary" href="/write/new"><?= icon('square-pen') ?> <?= e(t('write.new')) ?></a>
 <a class="btn btn-ghost" href="/write"><?= icon('newspaper') ?> <?= e(t('write.my')) ?></a><?php endif; ?>
+<?php if ($canWrite): ?><a class="btn btn-ghost" href="/dashboard/how-to"><?= icon('info') ?> <?= e(t('howto.title')) ?></a><?php endif; ?>
 <?php $actions = ob_get_clean();
 View::partial('partials/page_head', ['heading' => t('dash.welcome', ['name' => $who]), 'sub' => role_label((string) $u['role']), 'icon' => 'layout-dashboard', 'eyebrow' => t('dash.title'), 'actions' => $actions]);
 ?>

@@ -11,6 +11,7 @@ Fixed:
 3. **Big magazine PDFs** could end in a 504 (nginx waited only 60 s while the site waits up to 180 s): nginx and PHP now allow 200 s; PHP memory raised to 384 MB for large photo uploads.
 4. **Portal sidebar** left a gap on desktop when the header is not sticky.
 5. README: the privacy line no longer says "no analytics" (the site counts reads itself; Google Ads is optional) and a security checklist was added; `data/README.md` added; the old `storage/` folder and the empty data sub-folders removed from the project; the real `.env` is no longer included in the zip.
+6. **How-to guides (new):** `app/docs/author-guide.md` is shown to authors at `/dashboard/how-to` (buttons on the Dashboard and My articles, a link in the editor); `app/docs/moderator-guide.md` is shown at `/moderator/how-to` (sidebar item "How-to" under Overview). Both are plain Markdown files rendered by `App\Services\Guide` with a contents list; edit the files to change the text (rebuild the image). The guides use only what the site's Markdown supports (no tables, no nested lists). English only for now; a Bangla version is possible.
 Still open (not bugs): the icon check needs the icon docs file: `python3 tools/static-lint.py techzeeland-icons-docs.md`.
 
 ## Twenty-second session (2026-12-03): small requests after Phase 3D - written, UNTESTED (lint OK: 252 PHP files, 2311 keys per language)

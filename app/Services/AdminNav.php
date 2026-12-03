@@ -45,6 +45,7 @@ final class AdminNav
         $g = [];
         $g[] = ['key' => 'home', 'label' => '', 'icon' => '', 'items' => [
             $i('overview', '/moderator', t('portal.overview'), 'layout-dashboard'),
+            $i('howto', '/moderator/how-to', t('howto.title'), 'info'),
         ]];
         $g[] = ['key' => 'people', 'label' => t('adm.g_people'), 'icon' => 'users', 'items' => [
             $i('users', '/moderator/users', t('users.title'), 'users'),

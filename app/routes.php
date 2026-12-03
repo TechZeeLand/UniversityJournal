@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{ContactController, AnalyticsController, PushController, CommunityController, AnnouncementController, NotificationController, PaletteController, PwaController, AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController};
+use App\Controllers\{ContactController, AnalyticsController, PushController, CommunityController, AnnouncementController, NotificationController, PaletteController, PwaController, AdvertiseController, AccountController, ArticleController, AuthController, CollabController, EmailController, SecurityController, SeoController, ModeratorController, ModerationController, PublicController, ReaderController, AdsController, MagazineController, SiteAdminController, TechController, UniversityController, WriterController, GuideController};
 use App\Core\{DB, I18n, Theme, View};
 
 /** @var App\Core\Router $router */
@@ -89,6 +89,7 @@ $router->post('/security/sessions/others', [SecurityController::class, 'sessions
 $router->post('/security/sessions/{id}/revoke', [SecurityController::class, 'sessionRevoke']);
 
 $router->get('/dashboard', [AccountController::class, 'dashboard']);
+$router->get('/dashboard/how-to', [GuideController::class, 'author']);        // the author's guide
 $router->get('/account/password', [AccountController::class, 'passwordForm']);
 $router->post('/account/password', [AccountController::class, 'passwordSave']);
 $router->get('/profile', [AccountController::class, 'profileForm']);
@@ -107,6 +108,7 @@ $router->get('/feed.xml', [SeoController::class, 'feed']);
 
 // ---- moderator portal (specific paths first, {id} last) ----
 $router->get('/moderator', [ModeratorController::class, 'index']);
+$router->get('/moderator/how-to', [GuideController::class, 'moderator']);     // the moderator's guide
 $router->get('/moderator/users', [ModeratorController::class, 'users']);
 $router->get('/moderator/users/new', [ModeratorController::class, 'userNewForm']);
 $router->post('/moderator/users', [ModeratorController::class, 'userCreate']);

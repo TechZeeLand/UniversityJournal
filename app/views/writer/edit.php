@@ -8,7 +8,7 @@ $autosaveUrl = $autosaveUrl ?? '/write/autosave';
 ?>
 <section class="section">
   <div class="wrap">
-    <p><a href="/write">‹ <?= e(t('write.my')) ?></a></p>
+    <p><a href="/write">‹ <?= e(t('write.my')) ?></a> &nbsp;·&nbsp; <a href="/dashboard/how-to" target="_blank" rel="noopener"><?= icon('info') ?> <?= e(t('howto.help')) ?></a></p>
     <h1 class="h-md"><?= e($isRev ? t('write.edit_published') : ($a['id'] ? t('write.edit') : t('write.new'))) ?></h1>
     <?php if ($isRev): ?><div class="alert alert-info" role="status"><?= icon('info') ?><span><?= e(t(Revisions::mode() === 'live' ? 'write.rev_info_live' : 'write.rev_info')) ?> <a href="<?= e(Articles::url($a)) ?>" target="_blank" rel="noopener"><?= e(t('write.rev_view_live')) ?></a></span></div><?php endif; ?>
     <?php if (($a['status'] ?? '') === 'archived'): ?><div class="alert alert-info" role="status"><?= icon('info') ?><span><?= e(t('write.archived_info')) ?></span></div><?php endif; ?>

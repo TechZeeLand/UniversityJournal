@@ -2,3 +2,4 @@
 .env
 data
 *.md
+!app/docs/*.md
