@@ -30,16 +30,16 @@ Think of it as a campus magazine that runs itself: writers write, moderators rev
 - Write in the built-in editor: Markdown with a toolbar, live preview, pictures, a cover image, drafts and an "unsaved changes" warning. Pick an article type (research paper, essay, opinion, tutorial, campus news, interview, review, creative writing), a department and a language.
 - Submit for review. A moderator publishes it (optionally with a review label), asks for changes (with a note) or declines it. You are emailed at each decision.
 - Protect your account with **two-step sign-in** (authenticator app or email code), backup codes, trusted browsers, and a list of every browser you are signed in on.
-- A complete **How-to** guide for authors is built into the dashboard (`/dashboard/how-to`).
+- A complete **How-to** guide for authors (English and Bangla) is built into the dashboard (`/dashboard/how-to`).
 
 ### If you are a moderator (the magazine team)
 - Create and manage student and teacher accounts (one by one, or by importing a CSV file), approve password resets, review submitted articles, feature stories, and moderate comments and reader accounts.
 - Run **ads** (paid, sponsored articles with an Ad badge, featured on the home page, in Explore and under articles) and an **Advertise page** where businesses can send an enquiry to a separate advertising email, optional **Google Ads** (AdSense) in a few subtle places, and build the printed **magazine**: pick articles and ads, add text and picture pages, and download a print-ready PDF with a cover, contents, editorial and a QR code on every article. Magazines are never published on the site.
 
-- A complete **How-to** guide for moderators is built into the moderator portal (`/moderator/how-to`, also in the sidebar).
+- A complete **How-to** guide for moderators (English and Bangla) is built into the moderator portal (`/moderator/how-to`, also in the sidebar).
 
 ### If you are the technical administrator
-- A separate portal for **everything technical**, so the code rarely needs touching: the university's **faculties, departments and article types**, article **printing / PDF** options, branding (logo, favicon), the colour theme (palettes, light and dark, every surface and text colour), fonts, home page, menus, your own pages (About, Contact, Privacy, Terms and more, in English and Bangla), every wording on the site, sign-in rules, upload limits, email (SMTP), reader sign-up and Google sign-in, two-step sign-in rules, search and RSS, backups, and an audit log of who changed what.
+- A separate portal for **everything technical**, so the code rarely needs touching (including editing the **How-to guides** for authors and moderators, in both languages): the university's **faculties, departments and article types**, article **printing / PDF** options, branding (logo, favicon), the colour theme (palettes, light and dark, every surface and text colour), fonts, home page, menus, your own pages (About, Contact, Privacy, Terms and more, in English and Bangla), every wording on the site, sign-in rules, upload limits, email (SMTP), reader sign-up and Google sign-in, two-step sign-in rules, search and RSS, backups, and an audit log of who changed what.
 
 ---
 
@@ -66,7 +66,7 @@ Rules you will see throughout:
 
 ### Folder map
 ```
-app/          the PHP code: Core (engine), Controllers, Services, views (pages), lang (English and Bangla texts), docs (the two How-to guides, plain Markdown)
+app/          the PHP code: Core (engine), Controllers, Services, views (pages), lang (English and Bangla texts), docs (the How-to guides in English and Bangla, plain Markdown; the Tech portal can edit them)
 public/       what the web server serves: CSS, JavaScript, the entry file index.php
 migrations/   numbered SQL files that build and upgrade the database automatically
 docker/       nginx, PHP, MariaDB and supervisor settings, start-up script

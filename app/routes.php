@@ -192,6 +192,10 @@ $router->post('/tech/university/types/{id}/delete', [UniversityController::class
 $router->post('/tech/university/types/{id}/move', [UniversityController::class, 'typeMove']);
 
 // site content: pages, menus, texts, backups (Tech portal)
+$router->get('/tech/guides', [GuideController::class, 'adminIndex']);               // edit the two How-to guides
+$router->get('/tech/guides/{slug}', [GuideController::class, 'adminEdit']);
+$router->post('/tech/guides/{slug}', [GuideController::class, 'adminSave']);
+$router->post('/tech/guides/{slug}/reset', [GuideController::class, 'adminReset']);
 $router->get('/tech/pages', [SiteAdminController::class, 'pagesIndex']);
 $router->get('/tech/pages/new', [SiteAdminController::class, 'pageNew']);
 $router->post('/tech/pages', [SiteAdminController::class, 'pageCreate']);

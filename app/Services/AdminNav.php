@@ -81,6 +81,7 @@ final class AdminNav
                 $i('menus', '/tech/menus', t('menus.title'), 'list'),
                 $i('emails', '/tech/emails', t('emails.title'), 'mail'),
                 $i('texts', '/tech/texts', t('texts.title'), 'type'),
+                $i('guides', '/tech/guides', t('guides.title'), 'info'),
             ]];
             $defs = TechSettings::groups();
             $used = [];

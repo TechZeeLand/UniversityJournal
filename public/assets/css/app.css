@@ -1065,3 +1065,5 @@ a.stat:hover{border-color:var(--primary)}
 .howto-body ol li,.howto-body ul li{margin:.3rem 0}
 @media (max-width:980px){.howto-body h3{scroll-margin-top:150px}}
 @media print{.howto-toc{display:none}}
+.howto-body[lang="bn"] ol,.howto-toc[lang="bn"] ol{list-style-type:bengali}
+.howto-body[lang="bn"],.howto-toc[lang="bn"]{line-height:1.85}
