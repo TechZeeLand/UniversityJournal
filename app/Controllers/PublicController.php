@@ -19,7 +19,6 @@ final class PublicController
         ]);
     }
 
-    /** /authors: everyone whose public page is switched on and complete. */
     /** Faculties and their departments, each with the number of published articles and of authors. */
     public static function departments(): void
     {
@@ -42,6 +41,7 @@ final class PublicController
         View::render('pages/departments', ['title' => t('nav.departments'), 'tree' => $tree]);
     }
 
+    /** /authors: everyone whose public page is switched on and complete. */
     public static function authors(): void
     {
         $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80);

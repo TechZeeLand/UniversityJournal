@@ -91,7 +91,7 @@ http {
       fastcgi_param SCRIPT_FILENAME $document_root/index.php;
       fastcgi_param HTTPS $http_x_forwarded_proto_https;
       fastcgi_pass unix:/run/php-fpm.sock;
-      fastcgi_read_timeout 60s;
+      fastcgi_read_timeout 200s;   # a big magazine PDF can take a while
     }
 
     # Any other .php file is blocked

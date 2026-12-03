@@ -54,8 +54,10 @@ $router->get('/health', function () {
 $router->get('/lang/{code}', function (string $code) {
     I18n::set($code);
     $back = $_SERVER['HTTP_REFERER'] ?? '/';
-    $host = parse_url($back, PHP_URL_HOST);
-    redirect(($host && $host !== ($_SERVER['HTTP_HOST'] ?? '')) ? '/' : $back);
+    // Only go back to a page of this same site (the host is compared without the port, which HTTP_HOST may carry).
+    $host = strtolower((string) parse_url($back, PHP_URL_HOST));
+    $mine = strtolower((string) preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+    redirect(($host !== '' && $host !== $mine) ? '/' : $back);
 });
 
 // ---- accounts (Phase 1B) ----

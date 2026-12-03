@@ -12,6 +12,9 @@ final class Pages
         'login', 'logout', 'forgot', 'dashboard', 'profile', 'account', 'moderator', 'tech', 'lang', 'theme.css', 'health',
         'assets', 'uploads', 'students', 'teachers', 'authors', 'explore', 'departments', 'collections', 'community',
         'advertise', 'tzl-fonts', 'icons-cdn', 'index.php', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'api', 'admin',
+        // addresses the site itself uses (a page with one of these would never be shown)
+        'bookmarks', 'notifications', 'security', 'write', 'register', 'offline', 'feed.xml', 'sw.js', 'manifest.webmanifest', 'ads.txt',
+        'brand-logo.svg', 'submissions', 'collab', 'article', 'auth', 'comment', 'push', 'palette', 'search', 'verify', 'reset', 'pwa-icon',
     ];
 
     public static function validSlug(string $s): bool

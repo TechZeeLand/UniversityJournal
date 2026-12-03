@@ -996,6 +996,7 @@ body.has-adm main{padding:0}
 .adm-side-foot{padding:.75rem 1rem;border-top:1px solid var(--border)}
 .adm-site{display:flex;align-items:center;gap:.5rem;color:var(--muted);text-decoration:none;font-size:.9rem}
 .adm-site:hover{color:var(--text)}
+.adm-hstatic .adm-side{top:0;height:100vh}
 .adm-main{min-width:0;padding:1.25rem clamp(1rem,3vw,2.25rem) 3rem}
 .adm-head{display:grid;gap:.35rem;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
 .adm-bar{display:none}

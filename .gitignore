@@ -3,8 +3,5 @@
 /data/*
 !/data/.gitkeep
 !/data/README.md
-# old layout
-storage/*
-!storage/.gitkeep
 *.log
 .DS_Store

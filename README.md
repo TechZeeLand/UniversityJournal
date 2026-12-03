@@ -56,7 +56,7 @@ The aim was a site that a small volunteer team can understand, host cheaply and 
 | PDF files | A separate small **PDF maker** container (`pdf/`, Python + WeasyPrint, with Bangla and Arabic fonts) | Articles and magazines become PDFs without weighing down the site; it can be updated or reused on its own |
 
 Rules you will see throughout:
-- **Privacy first.** No analytics, trackers or third-party scripts. Passwords are hashed, authenticator secrets are encrypted, login attempts are rate limited, and every form is protected against forged requests.
+- **Privacy first.** No third-party trackers and no outside scripts by default; reading statistics are counted by the site itself, without cookies or profiling (robots and your own visits are not counted). The only optional exception is Google Ads, which stays off until an administrator switches it on (with a consent banner). Passwords are hashed, authenticator secrets are encrypted, login attempts are rate limited, and every form is protected against forged requests.
 - **Everything editable.** If a visitor can see it, an administrator can change it without code, including the whole colour theme.
 - **Two languages.** Every screen exists in English and Bangla.
 - **One data folder.** Everything the site stores is in a single folder (section 4).
@@ -108,6 +108,13 @@ cp .env.example .env     # edit it: APP_URL, APP_KEY, DB_PASSWORD, INITIAL_ADMIN
 docker compose --env-file .env up --build
 ```
 Open `http://localhost:8090` and sign in with the administrator you chose.
+
+### Before you go live (security checklist)
+- Use **long random values** for `APP_KEY` and `DB_PASSWORD` (they should differ from each other and from any password a person uses), for example `openssl rand -base64 36`. Never put a real `.env` file in Git or in a zip you share; it is already in `.gitignore` and `.dockerignore`.
+- Serve the site only over **HTTPS** (needed for secure cookies, the installable app and browser notifications).
+- Change the first administrator's password at the first sign-in (the site forces it), then turn on **two-step sign-in** for administrators (Settings > Two-factor).
+- Set up **email** (Settings > Email) and send the test message, so password resets and notices work.
+- Check **Settings > Backups** (automatic dumps) and copy the data folder and `APP_KEY` to a second place.
 
 ### First steps after it starts
 1. Sign in as the technical administrator and choose a new password.
